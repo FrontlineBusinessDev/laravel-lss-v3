@@ -12,6 +12,7 @@
         "lint:check": "eslint .",
         "types:check": "tsc --noEmit",
         "dev:php": "php artisan serve"
+       
     },
     "devDependencies": {
         "@eslint/js": "^9.19.0",
