@@ -8,14 +8,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AcademicLevel extends Model
 {
-    use HasFactory;
+    // use HasFactory;
 
     protected $table = 'app_settings_academic_level';
 
     protected $fillable = [
         'status',
         'name',
-        'year_level',
         'description',
     ];
 

@@ -1,10 +1,11 @@
 <?php
 
-use App\Http\Controllers\v1\developer\CronController;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schedule;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -12,6 +13,13 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__ . '/../routes/web.php',
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
+        then: function () {
+            // routes/cron.php was previously never loaded at all (no web/api
+            // param covers it), so GET /cron/{token} 404'd unconditionally —
+            // registered here, deliberately outside the `web` middleware
+            // group, so it stays session/CSRF-free for external cron pingers.
+            Route::group([], __DIR__ . '/../routes/cron.php');
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Behind the FrankenPHP/Octane (and platform) proxy, trust forwarded
@@ -39,6 +47,19 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn(Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        // Capture real application errors to the System Log (app_loggers) with
+        // actor + stack trace. Skip HTTP-status exceptions (404/429/403/etc.)
+        // and validation failures — those are expected control flow, not bugs,
+        // and would otherwise flood the log with every broken link or bad form.
+        $exceptions->report(function (\Throwable $e) {
+            if ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface
+                || $e instanceof \Illuminate\Validation\ValidationException
+                || $e instanceof \Illuminate\Auth\AuthenticationException
+                || $e instanceof \Illuminate\Auth\Access\AuthorizationException) {
+                return;
+            }
+            \App\Support\ActivityLogger::logError($e);
+        });
         // 429 - Too Many Requests
         $exceptions->render(function (\Illuminate\Http\Exceptions\ThrottleRequestsException $e) {
             /** @disregard P1013 */ // this disregard the error below but it works
@@ -60,6 +81,32 @@ return Application::configure(basePath: dirname(__DIR__))
             ])->toResponse(request())->setStatusCode(404);
         });
     })->withSchedule(function () {
-        // Call your controller directly every minute (or change to your preferred frequency)
-        Schedule::call(new CronController)->everyMinute();
+        // Native cron entry point (`* * * * * php artisan schedule:run`). If the
+        // host has no real crontab access, GET /cron/{token} (routes/cron.php,
+        // CronController) triggers the same schedule:run externally instead —
+        // do NOT also schedule CronController here, or a schedule:run triggered
+        // via that route would recursively re-invoke schedule:run on every tick.
+        Schedule::command('announcements:dispatch-scheduled')->everyMinute();
+
+        // Guaranteed queue drain: rides the same confirmed-working per-minute
+        // schedule:run tick, independent of whether a separate long-running
+        // queue:work worker service/container is correctly deployed. Bounded
+        // to exit once the jobs table is empty (or after --max-time) so it
+        // never blocks this synchronous per-minute tick indefinitely.
+        //
+        // Deliberately Schedule::call() + Artisan::call() rather than
+        // Schedule::command() — the latter shells out to a subprocess with
+        // its output redirected to /dev/null, which would silently swallow
+        // the mail-outcome logging in AppServiceProvider::logMailQueueOutcomes()
+        // before it ever reached wherever schedule:run's own output is
+        // captured (Coolify's Scheduled Task log viewer). Running in-process
+        // shares schedule:run's own stdio instead.
+        Schedule::call(function () {
+            Artisan::call('queue:work', [
+                '--stop-when-empty' => true,
+                '--max-time' => 50,
+                '--tries' => 3,
+                '--backoff' => 10,
+            ]);
+        })->name('scheduled-queue-drain')->everyMinute()->withoutOverlapping(2);
     })->create();

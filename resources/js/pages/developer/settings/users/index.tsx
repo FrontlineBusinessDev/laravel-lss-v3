@@ -1,3 +1,22 @@
+import { userService } from '@/api-service-layer/admin/user';
+import { useGlobalModal } from '@/components/global-modal';
+import type { RowMenuAction } from '@/components/RowMenu';
+import {
+    AddRecordButton,
+    SettingsListHeader,
+    SettingsRow,
+    TextCell,
+} from '@/components/settings';
+import { StatusBadge } from '@/components/StatusBadge';
+import type { CardActions, ColumnDef } from '@/components/table';
+import { DataTableCardField } from '@/components/table/DataTableCardField';
+import { useToast } from '@/components/Toast';
+import { useAuth } from '@/hooks/use-auth';
+import SettingsPrimaryLayout from '@/layouts/settings/SettingsPrimaryLayout';
+import SettingsUsersLayout from '@/layouts/settings/SettingsUsersLayout';
+import type { StatusKind } from '@/types/reusable/status-kind';
+import { ROLE_FILTER_PAIRS } from '@/types/reusable/roles';
+import { STATUS_FILTER_PAIRS } from '@/types/reusable/status';
 import { usePage } from '@inertiajs/react';
 import {
     KeyRound,
@@ -7,148 +26,87 @@ import {
     UserCheck,
     UserRoundX,
 } from 'lucide-react';
-import type { RowMenuAction } from '@/components/RowMenu';
-import {
-    SettingsListHeader,
-    SettingsRow,
-    TextCell,
-} from '@/components/settings';
-import { StatusBadge } from '@/components/StatusBadge';
-import type { CardActions, ColumnDef, FieldDef } from '@/components/table';
-import DataTableField from '@/components/table';
-import { useAuth } from '@/hooks/use-auth';
-import { useToast } from '@/hooks/use-toast';
-import SettingsPrimaryLayout from '@/layouts/settings/SettingsPrimaryLayout';
-import SettingsUsersLayout from '@/layouts/settings/SettingsUsersLayout';
-import { apiFetchJson } from '@/lib/apiFetch';
-import type { StatusKind } from '@/types';
-import { ROLE_FILTER_PAIRS } from '@/types/reusable/roles';
-import { STATUS_FILTER_PAIRS } from '@/types/reusable/status';
+import { useMemo } from 'react';
+import type { UserRow } from './UserModal';
+import UserModal from './UserModal';
 
-/** Row shape returned by UserResource. Index signature satisfies DataTableField. */
-interface UserRow extends Record<string, unknown> {
-    id: number;
-    name: string;
-    email: string;
-    role: string | null;
-    status: string;
+const PERMISSION = 'manage users';
+
+const ADMIN_LIKE_ROLES = ['admin', 'developer'];
+
+function buildColumns(actorRole: string): ColumnDef<UserRow>[] {
+    return [
+        {
+            key: 'status',
+            label: 'Status',
+            sortable: true,
+            filterable: true,
+            type: 'select',
+            typeData: STATUS_FILTER_PAIRS,
+            exactFilters: true,
+        },
+        {
+            key: 'roles',
+            label: 'Role',
+            sortable: false,
+            filterable: true,
+            type: 'select',
+            typeData:
+                actorRole === 'developer'
+                    ? ROLE_FILTER_PAIRS
+                    : ROLE_FILTER_PAIRS.filter((pair) => pair.value !== 'developer'),
+        },
+        { key: 'first_name', label: 'Name', sortable: true, filterable: true },
+        { key: 'email', label: 'Email', sortable: true, filterable: true },
+    ];
 }
-
-const columns: ColumnDef<UserRow>[] = [
-    {
-        key: 'status',
-        label: 'Status',
-        sortable: true,
-        filterable: true,
-        type: 'select',
-        typeData: STATUS_FILTER_PAIRS,
-        exactFilters: true,
-    },
-    {
-        key: 'roles',
-        label: 'Role',
-        sortable: false,
-        filterable: true,
-        type: 'select',
-        typeData: ROLE_FILTER_PAIRS,
-    },
-    { key: 'first_name', label: 'Name', sortable: true, filterable: true },
-    { key: 'email', label: 'Email', sortable: true, filterable: true },
-];
 
 const cap = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
-/** Creator-scoped role matrix (mirrors UserController::assignableRoles). */
-function roleOptions(actorRole: string) {
-    const roles =
-        actorRole === 'developer'
-            ? ['developer', 'admin', 'trainer']
-            : actorRole === 'admin'
-              ? ['admin', 'trainer']
-              : [];
-
-    return roles.map((r) => ({ value: r, label: cap(r) }));
-}
+const listHeader = (
+    <SettingsListHeader
+        labels={['Name', 'Email', 'Role', 'Status']}
+        data-cy="index-settings-list-header-1"
+    />
+);
 
 export default function index() {
     const { role } = useAuth();
-    const { toast } = useToast();
+    const { showToast } = useToast();
     const currentUserId = usePage().props.auth?.user?.id;
+    const modal = useGlobalModal<UserRow | null>('settingsUser', null);
+    const columns = useMemo(() => buildColumns(role), [role]);
 
-    // Admin action: queue the reset/setup email for a user (server route
-    // POST /settings/users/{id}/reset-password). Archived accounts are blocked
-    // server-side, so the menu item is disabled for them below.
+    // Admin action: queue the reset/setup email for a user. Archived accounts
+    // are blocked server-side, so the menu item is disabled for them below.
     const sendPasswordReset = async (row: UserRow) => {
         try {
-            await apiFetchJson(`/settings/users/${row.id}/reset-password`, {
-                method: 'POST',
-            });
-            toast({
-                title: 'Password reset email sent',
-                description: `A reset link was sent to ${row.email}.`,
-                variant: 'success',
-            });
+            await userService.sendPasswordReset(row.id);
+            showToast(`A reset link was sent to ${row.email}.`, 'success');
         } catch (err) {
-            toast({
-                title: 'Could not send reset email',
-                description:
-                    err instanceof Error ? err.message : 'Please try again.',
-                variant: 'error',
-            });
+            showToast(
+                err instanceof Error
+                    ? err.message
+                    : 'Could not send reset email',
+                'error',
+            );
         }
     };
-    const fields: FieldDef<UserRow>[] = [
-        {
-            key: 'first_name',
-            label: 'First name',
-            type: 'text',
-            required: true,
-            placeholder: 'Juan',
-            colSpan: 2,
-        },
-        {
-            key: 'last_name',
-            label: 'Last name',
-            type: 'text',
-            required: true,
-            placeholder: 'Dela Cruz',
-            colSpan: 2,
-        },
-        {
-            key: 'email',
-            label: 'Email address',
-            type: 'email',
-            required: true,
-            placeholder: 'name@frontlinebusiness.com.ph',
-            colSpan: 2,
-            disabled: (mode) => mode === 'edit',
-        },
-        {
-            key: 'role',
-            label: 'Role',
-            type: 'select',
-            required: true,
-            colSpan: 2,
-            options: roleOptions(role),
-            defaultValue: roleOptions(role)[0]?.value,
-        },
-    ];
-
-    const listHeader = (
-        <SettingsListHeader labels={['Name', 'Email', 'Role', 'Status']} />
-    );
 
     const renderRow = (row: UserRow, actions: CardActions) => {
         const isSelf = row.id === currentUserId;
         const isArchived = row.status !== 'active';
         const badge: StatusKind = isArchived ? 'suspended' : 'active';
+        const isTrainee = row.role === 'trainee';
         const menu: RowMenuAction[] = [
-            {
-                label: 'Edit user',
-                icon: Pencil,
-                onClick: actions.onEdit,
-                disabled: !actions.canEdit,
-            },
+            isTrainee
+                ? null
+                : {
+                      label: 'Edit user',
+                      icon: Pencil,
+                      onClick: actions.onEdit,
+                      disabled: !actions.canEdit,
+                  },
             {
                 label: 'Send password reset',
                 icon: KeyRound,
@@ -181,22 +139,46 @@ export default function index() {
         return (
             <SettingsRow
                 isArchived={isArchived}
-                badge={<StatusBadge status={badge} />}
+                badge={
+                    <StatusBadge
+                        status={badge}
+                        data-cy="index-status-badge-3"
+                    />
+                }
                 menu={menu}
+                data-cy="index-settings-row-2"
             >
-                <div className="flex items-center gap-1.5 font-medium text-ink">
-                    <span className="truncate">{row.name}</span>
+                <div
+                    className="flex items-center gap-1.5 font-medium text-ink"
+                    data-cy="index-div-4"
+                >
+                    <span className="truncate" data-cy="index-span-5">
+                        {row.name}
+                    </span>
                     {isSelf && (
-                        <span className="rounded-pill bg-brand-50 px-1.5 py-0.5 text-[10px] font-medium text-brand-700">
+                        <span
+                            className="rounded-pill bg-brand-50 px-1.5 py-0.5 text-[10px] font-medium text-brand-700"
+                            data-cy="index-span-you"
+                        >
                             You
                         </span>
                     )}
                 </div>
-                <TextCell muted>{row.email}</TextCell>
-                <div className="inline-flex items-center gap-1 text-sm text-neutral-600">
-                    {row.role === 'admin' && (
-                        <ShieldCheck size={12} className="text-brand-500" />
-                    )}
+                <TextCell muted data-cy="index-text-cell-7">
+                    {row.email}
+                </TextCell>
+                <div
+                    className="inline-flex items-center gap-1 text-sm text-neutral-600"
+                    data-cy="index-div-8"
+                >
+                    {row.role === 'admin' &&
+                        row.email == 'contact@frontlinebusiness.com.ph' && (
+                            <ShieldCheck
+                                size={12}
+                                className="text-brand-500"
+                                data-cy="index-shield-check-9"
+                            />
+                        )}
                     {row.role ? cap(row.role) : '—'}
                 </div>
             </SettingsRow>
@@ -205,25 +187,46 @@ export default function index() {
 
     return (
         <>
-            <SettingsPrimaryLayout>
-                <SettingsUsersLayout>
-                    <DataTableField<UserRow>
+            <SettingsPrimaryLayout
+                data-cy="index-settings-primary-layout-10"
+                actionNode={
+                    <AddRecordButton
+                        label="Add user"
+                        permission={PERMISSION}
+                        onClick={() => {
+                            modal.setData(null);
+                            modal.setOpen(true);
+                        }}
+                    />
+                }
+            >
+                <SettingsUsersLayout data-cy="index-settings-users-layout-11">
+                    <DataTableCardField<UserRow>
                         apiUrl="/settings/users"
                         apiQueryKey="settings-users"
                         columns={columns}
-                        fields={fields}
-                        enableSuspend={true}
-                        createLabel="Add user"
-                        modalTitle={(s) =>
-                            s.mode === 'create' ? 'Add user' : 'Edit user'
-                        }
                         defaultSortBy="first_name"
-                        createPermission="manage users"
-                        editPermission="manage users"
-                        archivePermission="manage users"
-                        deletePermission="manage users"
+                        editPermission={PERMISSION}
+                        archivePermission={PERMISSION}
+                        deletePermission={PERMISSION}
+                        deleteConfirmText={(row) =>
+                            ADMIN_LIKE_ROLES.includes(row.role ?? '')
+                                ? row.email
+                                : undefined
+                        }
                         listHeader={listHeader}
                         renderCard={renderRow}
+                        onEditRow={(row) => {
+                            modal.setData(row);
+                            modal.setOpen(true);
+                        }}
+                        data-cy="index-data-table-field-12"
+                    />
+                    <UserModal
+                        open={modal.open}
+                        onClose={() => modal.setOpen(false)}
+                        row={modal.data}
+                        actorRole={role}
                     />
                 </SettingsUsersLayout>
             </SettingsPrimaryLayout>

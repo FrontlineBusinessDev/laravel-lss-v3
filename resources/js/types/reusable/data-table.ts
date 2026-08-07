@@ -3,7 +3,7 @@
  * The full prop surface + supporting contracts for <DataTableField>.
  */
 
-import type { ReactNode } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import type { CardActions } from '@/types/reusable/card';
 import type { FieldDef, FieldOption, ModalMode } from '@/types/reusable/fields';
 import type { PaginationMeta } from '@/types/reusable/pagination';
@@ -21,16 +21,32 @@ export interface ColumnDef<T = object> {
     width?: string;
     type?: string;
     typeData?: string[] | Record<string, unknown>[];
+    /**
+     * Drives automatic value formatting in `formatCell` (see
+     * components/table/utils) instead of a bespoke `render` callback:
+     * 'date' → formatDate, 'datetime' → formatDateTime, 'date-short' →
+     * formatDateShort (all from '@/lib/date'). Ignored when `render` is set.
+     */
+    formatType?: 'date' | 'datetime' | 'date-short';
     exactFilters?: boolean;
     // | { label: string; value: unknown }[];
     render?: (value: unknown, row: T) => ReactNode;
-    /** Async option loader for a `type: 'async-select'` filterable column. */
+    /** Async option loader for a `type: 'async-select'`/`'async-multi-select'` filterable column. */
     loadOptions?: (query: string) => Promise<FieldOption[]>;
     /**
      * When this column's filter changes, also clear these column filters
      * (e.g. changing Industry clears the dependent Program filter).
      */
     filterResets?: string[];
+    /**
+     * Controls whether this filter is shown in the filter panel, based on the
+     * current values of every column filter. Omit to always show it.
+     * Lets one column's filter conditionally reveal another's (e.g. an
+     * "audience_batch_id" filter that only appears once "audience_type" is
+     * set to "batch") without hard-coding that relationship into the table
+     * components — any module can reuse this the same way.
+     */
+    showWhen?: (filters: Record<string, string | string[]>) => boolean;
 }
 
 /** A single segment of the status filter segmented control. */
@@ -38,6 +54,12 @@ export interface StatusFilterTab {
     value: string;
     label: string;
 }
+
+/** Presentation mode for <DataTableCardField>: a table or a stack of cards. */
+export type TableViewType = 'table' | 'card';
+
+/** Whether paging is driven by the server or sliced from the fetched set. */
+export type PaginationMode = 'server' | 'client';
 
 /** Create/edit modal state owned by DataTableField. */
 export interface ModalState<T> {
@@ -72,15 +94,14 @@ export interface DataTableProps<T> {
     fields?: FieldDef<T>[];
     title?: string;
     description?: string;
-    actions?: ReactNode;
+    actions?: ReactNode | boolean;
     actionsCreateClassName?: string;
     renderCard?: (row: T, actions: CardActions) => ReactNode;
     renderModal?: (props: RenderModalProps<T>) => ReactNode;
     createUrl?:
-        | string
-        | ((payload: Partial<Record<string, unknown>>) => string);
+        string | ((payload: Partial<Record<string, unknown>>) => string);
     updateUrl?: (row: T) => string;
-    updateMethod?: 'PUT' | 'PATCH';
+    updateMethod?: 'POST' | 'PUT' | 'PATCH';
     enableCreate?: boolean;
     /** Label for the default create button (defaults to "New"). */
     createLabel?: string;
@@ -88,6 +109,8 @@ export interface DataTableProps<T> {
     restoreUrl?: (row: T) => string;
     archiveUrl?: (row: T) => string;
     deleteUrl?: (row: T) => string;
+    /** When set, the delete modal requires typing this exact value before Delete unlocks (GitHub-style). Return undefined to skip the typed-confirm requirement for a given row. */
+    deleteConfirmText?: (row: T) => string | undefined;
     modalTitle?: (state: ModalState<T>) => string;
     onRestore?: (row: T, url: string) => Promise<void>;
     onArchive?: (row: T, url: string) => Promise<void>;
@@ -110,4 +133,38 @@ export interface DataTableProps<T> {
     editPermission?: string;
     archivePermission?: string;
     deletePermission?: string;
+    localModalState?: { mode: ModalMode; row?: T } | null;
+    setLocalModalState?: Dispatch<
+        SetStateAction<{ mode: ModalMode; row?: T } | null>
+    >;
+    /** Initial presentation mode. Defaults to 'table'. */
+    viewType?: TableViewType;
+    /** Show a Table/Card segmented toggle in the toolbar row. */
+    enableViewToggle?: boolean;
+    /** Server-driven paging (default) or client-side slicing of the fetched set. */
+    paginationMode?: PaginationMode;
+    /**
+     * Custom row/card renderer. When provided, the default row/card output is
+     * bypassed. In table view the column headers are still rendered above it;
+     * in card view all table chrome is hidden and only this content shows.
+     */
+    children?: ReactNode;
+    /**
+     * When provided, a row's Edit action bubbles up to the caller (e.g. to open
+     * a page-owned <FormModal>) instead of DataTableCardField managing an
+     * internal edit modal. Only consumed by DataTableCardField; DataTableField
+     * ignores it.
+     */
+    onEditRow?: (row: T) => void;
+    /**
+     * Fires whenever the (debounced) search or column filters settle, with
+     * the values currently driving the table's fetch. Lets a page mirror the
+     * table's own filter state into an independent request — e.g. an
+     * unpaginated export/print fetch that must reflect the same filters
+     * without being capped by the table's page size.
+     */
+    onFiltersChange?: (
+        filters: Record<string, string | string[]>,
+        search: string,
+    ) => void;
 }

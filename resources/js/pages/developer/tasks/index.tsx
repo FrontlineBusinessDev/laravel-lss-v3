@@ -1,964 +1,352 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
     Plus,
-    Printer,
     Lock,
+    LockOpen,
     CheckCircle2,
-    FolderOpen,
+    RotateCcw,
+    Users,
     Trash2,
-    X,
-    Info,
 } from 'lucide-react';
 import { Button } from '@/components/Button';
-import { Modal } from '@/components/Modal';
-import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { Dropdown } from '@/components/Dropdown';
-import { MultiSelectDropdown } from '@/components/MultiSelectDropdown';
-import { TooltipIconButton } from '@/components/TooltipIconButton';
+import type { RowMenuAction } from '@/components/RowMenu';
+import { RowMenu } from '@/components/RowMenu';
+import { SettingsListHeader, TextCell } from '@/components/settings';
+import { TaskPriorityBadge } from '@/components/task/TaskPriorityBadge';
+import type { CardActions } from '@/types/reusable/card';
+import type { ColumnDef } from '@/types/reusable/data-table';
+import { DataTableCardField } from '@/components/table/DataTableCardField';
 import { useToast } from '@/components/Toast';
-import { taskRecords as initialTaskRecords, appUsers } from '@/data/mockData';
-import { useBatches } from '@/context/BatchesContext';
-import type { TaskRecord } from '@/types';
+import { apiFetchJson } from '@/lib/apiFetch';
+import { loadLookupOptions, type FieldOption } from '@/types/reusable/fields';
 import { cn } from '@/lib/utils';
+import TasksPrimaryLayout from '@/layouts/tasks/TasksPrimaryLayout';
+import {
+    type ApiTaskGroup,
+    GROUP_STATUS_LABEL,
+    GROUP_STATUS_STYLE,
+    TASK_PRIORITY_OPTIONS,
+    TASK_STATUS_FILTER_OPTIONS,
+} from '@/types/task';
 import {
     AddTaskModal,
-    type TaskFormValues,
+    type TaskSavePayload,
 } from '@/pages/developer/tasks/AddTaskModal';
-import { DailyTaskSheetPrint } from '@/pages/developer/tasks/DailyTaskSheetPrint';
+import { TaskRosterModal } from '@/pages/developer/tasks/TaskRosterModal';
 
-const TABS = ['Task management', 'Daily task sheet'] as const;
+const PERMISSION = 'manage tasks';
 
-const STATUS_STYLE: Record<string, string> = {
-    open: 'bg-warning-50 text-warning-800',
-    completed: 'bg-success-50 text-success-800',
-    locked: 'bg-neutral-100 text-neutral-600',
-};
-const STATUS_LABEL: Record<string, string> = {
-    open: 'Open',
-    completed: 'Completed',
-    locked: 'Locked',
-};
-
-const trainerNames = Array.from(
-    new Set(
-        appUsers
-            .filter((u) => u.role === 'Trainer')
-            .map((u) => u.name)
-            .concat(['Sir Ralph', 'Sir Roy', 'Sir Mon', 'Ms. Thea']),
-    ),
-)
-    .filter((v, i, arr) => arr.indexOf(v) === i)
-    .sort();
-
-/** Draft vs. applied filter state for the Daily Task Sheet tab, per the Filter / Cancel workflow. */
-interface ReportFilters {
-    dateFrom: string;
-    dateTo: string;
-    batch: string;
-    trainees: string[];
-    trainers: string[];
+function personName(
+    p: {
+        first_name: string;
+        last_name: string;
+    } | null,
+): string {
+    return p ? `${p.first_name} ${p.last_name}`.trim() : '—';
 }
-const EMPTY_FILTERS: ReportFilters = {
-    dateFrom: '',
-    dateTo: '',
-    batch: '',
-    trainees: [],
-    trainers: [],
-};
 
-/** Pending destructive/state-changing action awaiting confirmation. */
-type PendingAction = {
-    kind: 'complete' | 'lock' | 'delete';
-    task: TaskRecord;
-} | null;
+async function loadTrainerFilterOptions(query: string): Promise<FieldOption[]> {
+    const res =
+        await apiFetchJson<
+            { id: number; first_name: string; last_name: string }[]
+        >('/tasks/trainers');
+    const options = (res.data ?? []).map((p) => ({
+        value: String(p.id),
+        label: personName(p),
+    }));
+    const q = query.trim().toLowerCase();
+    return q
+        ? options.filter((o) => o.label.toLowerCase().includes(q))
+        : options;
+}
+async function loadTraineeFilterOptions(query: string): Promise<FieldOption[]> {
+    const res = await apiFetchJson<
+        { id: number; first_name: string; last_name: string }[]
+    >(
+        `/trainees/lookup?status=active&per_page=50&q=${encodeURIComponent(query)}`,
+    );
+    return (res.data ?? []).map((p) => ({
+        value: String(p.id),
+        label: personName(p),
+    }));
+}
 
-const ACTION_COPY: Record<
-    NonNullable<PendingAction>['kind'],
+const columns: ColumnDef<ApiTaskGroup>[] = [
+    { key: 'task', label: 'Task', searchable: true },
     {
-        title: string;
-        body: (t: string) => string;
-        confirmLabel: string;
-        tone: 'danger' | 'default';
-    }
-> = {
-    complete: {
-        title: 'Mark task as complete',
-        body: (t) =>
-            `Mark "${t}" as complete? The trainee's time spent will be locked in for reporting.`,
-        confirmLabel: 'Mark complete',
-        tone: 'default',
+        key: 'priority',
+        label: 'Priority',
+        type: 'select',
+        filterable: true,
+        typeData: TASK_PRIORITY_OPTIONS,
     },
-    lock: {
-        title: 'Lock task',
-        body: (t) =>
-            `Lock "${t}"? Locked tasks can no longer be edited or completed.`,
-        confirmLabel: 'Lock task',
-        tone: 'default',
+    {
+        key: 'batch_id',
+        label: 'Batch',
+        type: 'async-multi-select',
+        filterable: true,
+        loadOptions: (q) => loadLookupOptions('/batches', q, 'batch_code'),
     },
-    delete: {
-        title: 'Delete task',
-        body: (t) => `Delete "${t}"? This cannot be undone.`,
-        confirmLabel: 'Delete',
-        tone: 'danger',
+    {
+        key: 'trainee_id',
+        label: 'Trainee',
+        type: 'async-multi-select',
+        filterable: true,
+        loadOptions: loadTraineeFilterOptions,
     },
-};
+    {
+        key: 'trainer_id',
+        label: 'Trainer',
+        type: 'async-multi-select',
+        filterable: true,
+        loadOptions: loadTrainerFilterOptions,
+    },
+    {
+        key: 'date',
+        label: 'Date',
+        type: 'date-range',
+        filterable: true,
+        sortable: true,
+    },
+    { key: 'created_at', label: 'Date created', sortable: true },
+];
+
+const customGRID =
+    'sm:grid-cols-[0.7fr_0.7fr_0.7fr_1fr_1.2fr_0.6fr_0.9fr_0.9fr_0.7fr_2.5rem]!';
+const listHeader = (
+    <SettingsListHeader
+        grid={customGRID}
+        labels={[
+            'Status',
+            'Priority',
+            'Batch',
+            'Task',
+            'Description',
+            'Time goal',
+            'Trainees',
+            'Trainer',
+            'Date',
+        ]}
+        data-cy="index-settings-list-header-1"
+    />
+);
 
 export default function TasksPage() {
-    const { trainees, batches } = useBatches();
     const { showToast } = useToast();
-    const traineeNames = useMemo(
-        () => Array.from(new Set(trainees.map((t) => t.name))).sort(),
-        [trainees],
-    );
-    const batchNumbers = useMemo(
-        () => batches.map((b) => b.batchNo),
-        [batches],
-    );
-    const [tab, setTab] = useState<(typeof TABS)[number]>('Task management');
-    const [records, setRecords] = useState<TaskRecord[]>(initialTaskRecords);
+    const queryClient = useQueryClient();
     const [addModalOpen, setAddModalOpen] = useState(false);
-    const [viewTask, setViewTask] = useState<TaskRecord | null>(null);
-    const [managementBatchFilter, setManagementBatchFilter] = useState('');
-    const [pendingAction, setPendingAction] = useState<PendingAction>(null);
+    const [rosterGroup, setRosterGroup] = useState<ApiTaskGroup | null>(null);
 
-    const [draftFilters, setDraftFilters] =
-        useState<ReportFilters>(EMPTY_FILTERS);
-    const [appliedFilters, setAppliedFilters] =
-        useState<ReportFilters>(EMPTY_FILTERS);
+    const invalidateTasks = () =>
+        queryClient.invalidateQueries({ queryKey: [['tasks']] });
 
-    const managementRows = useMemo(
-        () =>
-            records.filter((t) =>
-                !managementBatchFilter || managementBatchFilter === 'Batch'
-                    ? true
-                    : t.batchNo === managementBatchFilter,
-            ),
-        [records, managementBatchFilter],
-    );
-
-    // Task Report / Daily Task Sheet is a reporting surface for completed work
-    // (per spec: "display completed task records"), so it's scoped to
-    // status === 'completed' before any user-chosen filters are applied.
-    const completedRecords = useMemo(
-        () => records.filter((t) => t.status === 'completed'),
-        [records],
-    );
-
-    const reportRows = useMemo(() => {
-        return completedRecords.filter((t) => {
-            if (appliedFilters.dateFrom && t.date < appliedFilters.dateFrom)
-                return false;
-            if (appliedFilters.dateTo && t.date > appliedFilters.dateTo)
-                return false;
-            if (
-                appliedFilters.batch &&
-                appliedFilters.batch !== 'Batch' &&
-                t.batchNo !== appliedFilters.batch
-            )
-                return false;
-            if (
-                appliedFilters.trainees.length &&
-                !appliedFilters.trainees.includes(t.trainee)
-            )
-                return false;
-            if (
-                appliedFilters.trainers.length &&
-                !appliedFilters.trainers.includes(t.trainer)
-            )
-                return false;
-            return true;
-        });
-    }, [completedRecords, appliedFilters]);
-
-    const totalTimeSpent = reportRows.reduce((sum, t) => sum + t.timeSpent, 0);
-
-    const applyFilters = () => setAppliedFilters(draftFilters);
-    const cancelFilters = () => {
-        setDraftFilters(EMPTY_FILTERS);
-        setAppliedFilters(EMPTY_FILTERS);
-    };
-
-    function handleAddTask(values: TaskFormValues) {
-        const newTask: TaskRecord = {
-            id: `tk-${Date.now()}`,
-            batchNo: values.batchNo,
-            task: values.task.trim(),
-            description: values.description.trim(),
-            timeGoal: Number(values.timeGoal),
-            timeSpent: 0,
-            trainee: values.trainee,
-            trainer: values.trainer,
-            date: values.date,
-            status: 'open',
-            onLeave: false,
-        };
-        setRecords((prev) => [newTask, ...prev]);
-        setAddModalOpen(false);
-        showToast(
-            `Task "${newTask.task}" assigned to ${newTask.trainee}.`,
-            'success',
-        );
-    }
-
-    function requestAction(
-        kind: NonNullable<PendingAction>['kind'],
-        task: TaskRecord,
-    ) {
-        setPendingAction({ kind, task });
-    }
-
-    function confirmPendingAction() {
-        if (!pendingAction) return;
-        const { kind, task } = pendingAction;
-        if (kind === 'delete') {
-            setRecords((prev) => prev.filter((t) => t.id !== task.id));
-            showToast(`"${task.task}" was deleted.`, 'error');
-        } else {
-            const status = kind === 'complete' ? 'completed' : 'locked';
-            setRecords((prev) =>
-                prev.map((t) => (t.id === task.id ? { ...t, status } : t)),
-            );
-            showToast(
-                `"${task.task}" ${kind === 'complete' ? 'marked as complete' : 'locked'}.`,
-                'success',
-            );
+    async function handleCreate(payload: TaskSavePayload) {
+        if (payload.mode !== 'create') return;
+        try {
+            const { mode: _mode, ...body } = payload;
+            await apiFetchJson('/tasks', {
+                method: 'POST',
+                body: JSON.stringify(body),
+            });
+            showToast(`Task "${payload.task}" assigned.`, 'success');
+            setAddModalOpen(false);
+            invalidateTasks();
+        } catch {
+            showToast('Failed to save task.', 'error');
         }
-        setPendingAction(null);
+    }
+    async function runGroupComplete(row: ApiTaskGroup) {
+        try {
+            await apiFetchJson(`/tasks/groups/${row.group_id}/complete`, {
+                method: 'PATCH',
+            });
+            showToast(`"${row.task}" marked as complete.`, 'success');
+            invalidateTasks();
+        } catch {
+            showToast('Failed to complete task(s).', 'error');
+        }
+    }
+    async function runGroupLock(row: ApiTaskGroup) {
+        try {
+            await apiFetchJson(`/tasks/groups/${row.group_id}/lock`, {
+                method: 'PATCH',
+            });
+            showToast(`"${row.task}" locked.`, 'success');
+            invalidateTasks();
+        } catch {
+            showToast('Failed to lock task(s).', 'error');
+        }
+    }
+    async function runGroupUncomplete(row: ApiTaskGroup) {
+        try {
+            await apiFetchJson(`/tasks/groups/${row.group_id}/uncomplete`, {
+                method: 'PATCH',
+            });
+            showToast(`"${row.task}" marked as open.`, 'success');
+            invalidateTasks();
+        } catch {
+            showToast('Failed to reopen task(s).', 'error');
+        }
+    }
+    async function runGroupUnlock(row: ApiTaskGroup) {
+        try {
+            await apiFetchJson(`/tasks/groups/${row.group_id}/unlock`, {
+                method: 'PATCH',
+            });
+            showToast(`"${row.task}" unlocked.`, 'success');
+            invalidateTasks();
+        } catch {
+            showToast('Failed to unlock task(s).', 'error');
+        }
     }
 
-    const updateTimeSpent = (id: string, value: number) => {
-        setRecords((prev) =>
-            prev.map((t) => (t.id === id ? { ...t, timeSpent: value } : t)),
+    const renderRow = (row: ApiTaskGroup, actions: CardActions) => {
+        const menu: RowMenuAction[] = [
+            {
+                label: 'View roster',
+                icon: Users,
+                onClick: () => setRosterGroup(row),
+            },
+            {
+                label: 'Complete all',
+                icon: CheckCircle2,
+                onClick: () => runGroupComplete(row),
+                disabled: row.status === 'completed' || row.status === 'locked',
+            },
+            {
+                label: 'Lock all',
+                icon: Lock,
+                onClick: () => runGroupLock(row),
+                disabled: row.status === 'locked',
+            },
+            {
+                label: 'Uncomplete all',
+                icon: RotateCcw,
+                onClick: () => runGroupUncomplete(row),
+                disabled: row.completed_count === 0,
+            },
+            {
+                label: 'Unlock all',
+                icon: LockOpen,
+                onClick: () => runGroupUnlock(row),
+                disabled: row.locked_count === 0,
+            },
+            {
+                label: 'Delete',
+                icon: Trash2,
+                danger: true,
+                onClick: () => void actions.onDelete(),
+            },
+        ];
+
+        return (
+            <div
+                className={cn(
+                    'flex flex-col gap-1 px-4 py-3',
+                    'sm:grid sm:items-center sm:gap-2',
+                    customGRID,
+                )}
+                data-cy="index-div-row"
+            >
+                <div data-cy="index-div-status">
+                    <span
+                        className={cn(
+                            'inline-flex items-center rounded-pill px-2.5 py-0.5 text-xs font-medium',
+                            GROUP_STATUS_STYLE[row.status],
+                        )}
+                        data-cy="index-span-status"
+                    >
+                        {GROUP_STATUS_LABEL[row.status]}
+                    </span>
+                </div>
+                <div data-cy="index-div-priority">
+                    <TaskPriorityBadge
+                        priority={row.priority}
+                        data-cy="index-badge-priority"
+                    />
+                </div>
+                <TextCell muted data-cy="index-text-cell-batch">
+                    {row.batch?.batch_code ?? '—'}
+                </TextCell>
+                <TextCell muted data-cy="index-text-cell-task">
+                    {row.task}
+                </TextCell>
+                <TextCell muted data-cy="index-text-cell-description">
+                    {row.description ?? '—'}
+                </TextCell>
+                <TextCell muted data-cy="index-text-cell-time-goal">
+                    {Number(row.time_goal)}h
+                </TextCell>
+                <button
+                    type="button"
+                    className="text-left text-sm text-brand-600 underline-offset-2 hover:underline"
+                    onClick={() => setRosterGroup(row)}
+                    data-cy="index-button-trainee-count"
+                >
+                    {row.completed_count}/{row.trainee_count} completed
+                </button>
+                <TextCell muted data-cy="index-text-cell-trainer">
+                    {personName(row.trainer)}
+                </TextCell>
+                <TextCell muted data-cy="index-text-cell-date">
+                    {row.date?.slice(0, 10)}
+                </TextCell>
+                <div
+                    className="flex items-center justify-end sm:justify-self-end"
+                    data-cy="index-div-actions"
+                >
+                    <RowMenu actions={menu} data-cy="index-row-menu" />
+                </div>
+            </div>
         );
     };
-
-    const updateRemarks = (id: string, value: string) => {
-        setRecords((prev) =>
-            prev.map((t) => (t.id === id ? { ...t, remarks: value } : t)),
-        );
-    };
-
-    const commitRemarks = (task: TaskRecord) => {
-        showToast(
-            `Remarks saved for ${task.trainee}\u2019s "${task.task}".`,
-            'success',
-        );
-    };
-
-    const remarksFor = (t: TaskRecord) =>
-        t.onLeave ? (t.leaveReason ?? 'On approved leave') : (t.remarks ?? '');
-
-    const dateRangeLabel =
-        appliedFilters.dateFrom || appliedFilters.dateTo
-            ? `${appliedFilters.dateFrom || 'Start'} \u2013 ${appliedFilters.dateTo || 'Present'}`
-            : 'All dates';
-    const printGeneratedAt = new Date().toLocaleString('en-PH', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-    });
 
     return (
-        <div>
-            <div className="no-print mb-4 flex items-center justify-between">
-                <div>
-                    <h1 className="text-xl font-semibold text-ink">Tasks</h1>
-                    <p className="text-sm text-neutral-500">
-                        Daily trainee task assignment and reporting
-                    </p>
-                </div>
-                {tab === 'Task management' && (
-                    <Button
-                        variant="primary"
-                        icon={Plus}
-                        onClick={() => setAddModalOpen(true)}
-                    >
-                        Add task
-                    </Button>
-                )}
+        <TasksPrimaryLayout
+            data-cy="index-tasks-primary-layout-1"
+            actionNode={
+                <Button
+                    variant="primary"
+                    icon={Plus}
+                    onClick={() => setAddModalOpen(true)}
+                    data-cy="index-button-set-add-modal-open"
+                >
+                    Add tasks
+                </Button>
+            }
+        >
+            <div data-cy="index-div-1">
+                <DataTableCardField<ApiTaskGroup>
+                    apiUrl="/tasks"
+                    apiQueryKey="tasks"
+                    columns={columns}
+                    listHeader={listHeader}
+                    renderCard={renderRow}
+                    enableStatusFilter
+                    statusFilterOptions={TASK_STATUS_FILTER_OPTIONS}
+                    deletePermission={PERMISSION}
+                    deleteUrl={(row) => `/tasks/groups/${row.group_id}`}
+                    data-cy="index-data-table-card-field-1"
+                />
+                {/* Add task modal — creates a new batch-assignment (fan-out). */}
+                <AddTaskModal
+                    open={addModalOpen}
+                    editingTask={null}
+                    onClose={() => setAddModalOpen(false)}
+                    onSave={handleCreate}
+                    data-cy="index-add-task-modal-set-add-modal-open"
+                />
+                {/* Per-trainee roster behind the group row ("View roster" action). */}
+                <TaskRosterModal
+                    open={!!rosterGroup}
+                    groupId={rosterGroup?.group_id ?? null}
+                    groupTask={rosterGroup?.task ?? ''}
+                    onClose={() => setRosterGroup(null)}
+                    onChanged={invalidateTasks}
+                    data-cy="index-task-roster-modal-1"
+                />
             </div>
-
-            <div className="no-print mb-4 flex gap-5 border-b border-neutral-200 pl-0.5">
-                {TABS.map((t) => (
-                    <button
-                        key={t}
-                        onClick={() => setTab(t)}
-                        className={cn(
-                            'pb-2.5 text-xs font-medium transition-colors',
-                            tab === t
-                                ? 'border-b-2 border-brand-500 font-semibold text-ink'
-                                : 'text-neutral-500 hover:text-neutral-700',
-                        )}
-                    >
-                        {t}
-                    </button>
-                ))}
-            </div>
-
-            {/* ── Task management ─────────────────────────────────────────── */}
-            {tab === 'Task management' && (
-                <>
-                    <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-neutral-200 bg-white p-3">
-                        <Dropdown
-                            options={['Batch', ...batchNumbers]}
-                            placeholder="Batch"
-                            onChange={setManagementBatchFilter}
-                            className="sm:w-44"
-                        />
-                        <span className="ml-auto text-xs text-neutral-400">
-                            {managementRows.length} task
-                            {managementRows.length === 1 ? '' : 's'}
-                        </span>
-                    </div>
-
-                    <div className="hidden overflow-hidden rounded-lg border border-neutral-200 bg-white sm:block">
-                        <div className="lss-scrollbar overflow-x-auto">
-                            <table className="w-full min-w-[880px] border-collapse text-sm">
-                                <thead>
-                                    <tr className="bg-neutral-50 text-left text-xs font-medium text-neutral-500">
-                                        <th className="px-4 py-2.5 font-medium">
-                                            Status
-                                        </th>
-                                        <th className="px-4 py-2.5 font-medium">
-                                            Batch
-                                        </th>
-                                        <th className="px-4 py-2.5 font-medium">
-                                            Task
-                                        </th>
-                                        <th className="px-4 py-2.5 font-medium">
-                                            Description
-                                        </th>
-                                        <th className="px-4 py-2.5 font-medium">
-                                            Time goal
-                                        </th>
-                                        <th className="px-4 py-2.5 font-medium">
-                                            Trainee
-                                        </th>
-                                        <th className="px-4 py-2.5 font-medium">
-                                            Trainer
-                                        </th>
-                                        <th className="px-4 py-2.5 font-medium">
-                                            Date
-                                        </th>
-                                        <th className="px-4 py-2.5 text-right font-medium">
-                                            Actions
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {managementRows.map((t) => (
-                                        <tr
-                                            key={t.id}
-                                            className="border-t border-neutral-100 transition-colors hover:bg-neutral-50"
-                                        >
-                                            <td className="px-4 py-2.5">
-                                                <span
-                                                    className={cn(
-                                                        'inline-flex items-center rounded-pill px-2.5 py-0.5 text-xs font-medium',
-                                                        STATUS_STYLE[t.status],
-                                                    )}
-                                                >
-                                                    {STATUS_LABEL[t.status]}
-                                                </span>
-                                            </td>
-                                            <td className="px-4 py-2.5 font-mono text-xs text-neutral-600">
-                                                {t.batchNo}
-                                            </td>
-                                            <td className="px-4 py-2.5 font-medium text-ink">
-                                                {t.task}
-                                            </td>
-                                            <td
-                                                className="max-w-[220px] truncate px-4 py-2.5 text-xs text-neutral-500"
-                                                title={t.description}
-                                            >
-                                                {t.description}
-                                            </td>
-                                            <td className="px-4 py-2.5 font-mono text-xs text-neutral-600">
-                                                {t.timeGoal}h
-                                            </td>
-                                            <td className="px-4 py-2.5 text-neutral-600">
-                                                {t.trainee}
-                                            </td>
-                                            <td className="px-4 py-2.5 text-neutral-600">
-                                                {t.trainer}
-                                            </td>
-                                            <td className="px-4 py-2.5 font-mono text-xs text-neutral-600">
-                                                {t.date}
-                                            </td>
-                                            <td className="px-4 py-2.5">
-                                                <div className="flex justify-end gap-0.5">
-                                                    <TooltipIconButton
-                                                        icon={FolderOpen}
-                                                        label="Open"
-                                                        onClick={() =>
-                                                            setViewTask(t)
-                                                        }
-                                                    />
-                                                    <TooltipIconButton
-                                                        icon={CheckCircle2}
-                                                        label="Complete"
-                                                        disabled={
-                                                            t.status ===
-                                                                'completed' ||
-                                                            t.status ===
-                                                                'locked'
-                                                        }
-                                                        onClick={() =>
-                                                            requestAction(
-                                                                'complete',
-                                                                t,
-                                                            )
-                                                        }
-                                                    />
-                                                    <TooltipIconButton
-                                                        icon={Lock}
-                                                        label="Lock"
-                                                        disabled={
-                                                            t.status ===
-                                                            'locked'
-                                                        }
-                                                        onClick={() =>
-                                                            requestAction(
-                                                                'lock',
-                                                                t,
-                                                            )
-                                                        }
-                                                    />
-                                                    <TooltipIconButton
-                                                        icon={Trash2}
-                                                        label="Delete"
-                                                        danger
-                                                        onClick={() =>
-                                                            requestAction(
-                                                                'delete',
-                                                                t,
-                                                            )
-                                                        }
-                                                    />
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                    {managementRows.length === 0 && (
-                                        <tr>
-                                            <td
-                                                colSpan={9}
-                                                className="px-4 py-10 text-center text-xs text-neutral-400"
-                                            >
-                                                No tasks match this filter.
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    {/* Mobile cards */}
-                    <div className="flex flex-col gap-2 sm:hidden">
-                        {managementRows.map((t) => (
-                            <div
-                                key={t.id}
-                                className="rounded-lg border border-neutral-200 bg-white p-3.5"
-                            >
-                                <button
-                                    onClick={() => setViewTask(t)}
-                                    className="flex w-full items-start justify-between gap-2 text-left"
-                                >
-                                    <div className="min-w-0">
-                                        <p className="truncate text-sm font-semibold text-ink">
-                                            {t.task}
-                                        </p>
-                                        <p className="truncate text-xs text-neutral-500">
-                                            {t.batchNo} · {t.trainee}
-                                        </p>
-                                    </div>
-                                    <span
-                                        className={cn(
-                                            'shrink-0 rounded-pill px-2 py-0.5 text-[11px] font-medium',
-                                            STATUS_STYLE[t.status],
-                                        )}
-                                    >
-                                        {STATUS_LABEL[t.status]}
-                                    </span>
-                                </button>
-                                <p className="mt-1.5 text-xs text-neutral-500">
-                                    {t.trainer} · {t.timeGoal}h goal · {t.date}
-                                </p>
-                                <div className="mt-2.5 flex gap-2 border-t border-neutral-100 pt-2.5">
-                                    <TooltipIconButton
-                                        icon={CheckCircle2}
-                                        label="Complete"
-                                        disabled={
-                                            t.status === 'completed' ||
-                                            t.status === 'locked'
-                                        }
-                                        onClick={() =>
-                                            requestAction('complete', t)
-                                        }
-                                    />
-                                    <TooltipIconButton
-                                        icon={Lock}
-                                        label="Lock"
-                                        disabled={t.status === 'locked'}
-                                        onClick={() => requestAction('lock', t)}
-                                    />
-                                    <TooltipIconButton
-                                        icon={Trash2}
-                                        label="Delete"
-                                        danger
-                                        onClick={() =>
-                                            requestAction('delete', t)
-                                        }
-                                    />
-                                </div>
-                            </div>
-                        ))}
-                        {managementRows.length === 0 && (
-                            <div className="rounded-lg border border-neutral-200 bg-white p-8 text-center text-xs text-neutral-400">
-                                No tasks match this filter.
-                            </div>
-                        )}
-                    </div>
-                </>
-            )}
-
-            {/* ── Daily task sheet ─────────────────────────────────────────── */}
-            {tab === 'Daily task sheet' && (
-                <>
-                    <div className="no-print mb-3 flex flex-col gap-3 rounded-lg border border-neutral-200 bg-white p-3">
-                        <div className="flex flex-wrap items-end gap-2">
-                            <div>
-                                <label className="mb-1 block text-[11px] font-medium text-neutral-500">
-                                    Date from
-                                </label>
-                                <input
-                                    type="date"
-                                    value={draftFilters.dateFrom}
-                                    onChange={(e) =>
-                                        setDraftFilters((f) => ({
-                                            ...f,
-                                            dateFrom: e.target.value,
-                                        }))
-                                    }
-                                    className="h-9 rounded-md border border-neutral-200 px-2.5 text-xs text-ink focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
-                                />
-                            </div>
-                            <div>
-                                <label className="mb-1 block text-[11px] font-medium text-neutral-500">
-                                    Date to
-                                </label>
-                                <input
-                                    type="date"
-                                    value={draftFilters.dateTo}
-                                    onChange={(e) =>
-                                        setDraftFilters((f) => ({
-                                            ...f,
-                                            dateTo: e.target.value,
-                                        }))
-                                    }
-                                    className="h-9 rounded-md border border-neutral-200 px-2.5 text-xs text-ink focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
-                                />
-                            </div>
-                            <div className="w-full sm:w-44">
-                                <label className="mb-1 block text-[11px] font-medium text-neutral-500">
-                                    Batch
-                                </label>
-                                <Dropdown
-                                    options={['Batch', ...batchNumbers]}
-                                    value={draftFilters.batch}
-                                    placeholder="Batch"
-                                    onChange={(v) =>
-                                        setDraftFilters((f) => ({
-                                            ...f,
-                                            batch: v,
-                                        }))
-                                    }
-                                />
-                            </div>
-                            <div className="w-full sm:w-52">
-                                <label className="mb-1 block text-[11px] font-medium text-neutral-500">
-                                    Trainee
-                                </label>
-                                <MultiSelectDropdown
-                                    options={traineeNames}
-                                    value={draftFilters.trainees}
-                                    placeholder="Trainee"
-                                    onChange={(v) =>
-                                        setDraftFilters((f) => ({
-                                            ...f,
-                                            trainees: v,
-                                        }))
-                                    }
-                                />
-                            </div>
-                            <div className="w-full sm:w-52">
-                                <label className="mb-1 block text-[11px] font-medium text-neutral-500">
-                                    Trainer
-                                </label>
-                                <MultiSelectDropdown
-                                    options={trainerNames}
-                                    value={draftFilters.trainers}
-                                    placeholder="Trainer"
-                                    onChange={(v) =>
-                                        setDraftFilters((f) => ({
-                                            ...f,
-                                            trainers: v,
-                                        }))
-                                    }
-                                />
-                            </div>
-                            <div className="ml-auto flex gap-2">
-                                <Button
-                                    variant="secondary"
-                                    size="sm"
-                                    icon={X}
-                                    onClick={cancelFilters}
-                                >
-                                    Cancel
-                                </Button>
-                                <Button
-                                    variant="primary"
-                                    size="sm"
-                                    onClick={applyFilters}
-                                >
-                                    Filter
-                                </Button>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-1.5 text-[11px] text-neutral-400">
-                            <Info size={12} className="mt-0.5 shrink-0" />
-                            {
-                                'Showing completed tasks only. Open or locked tasks aren\u2019t part of the Daily Task Sheet report.'
-                            }
-                        </div>
-                    </div>
-
-                    <div className="no-print mb-3 flex items-center justify-between">
-                        <span className="text-xs text-neutral-500">
-                            {reportRows.length} record
-                            {reportRows.length === 1 ? '' : 's'}
-                        </span>
-                        <Button
-                            variant="secondary"
-                            size="sm"
-                            icon={Printer}
-                            onClick={() => window.print()}
-                            disabled={reportRows.length === 0}
-                        >
-                            Print daily task sheet
-                        </Button>
-                    </div>
-
-                    <div className="no-print overflow-hidden rounded-lg border border-neutral-200 bg-white">
-                        <div className="lss-scrollbar overflow-x-auto">
-                            <table className="w-full min-w-[1020px] border-collapse text-sm">
-                                <thead>
-                                    <tr className="bg-neutral-50 text-left text-xs font-medium text-neutral-500">
-                                        <th className="px-4 py-2.5 font-medium">
-                                            Batch
-                                        </th>
-                                        <th className="px-4 py-2.5 font-medium">
-                                            Task
-                                        </th>
-                                        <th className="px-4 py-2.5 font-medium">
-                                            Description
-                                        </th>
-                                        <th className="px-4 py-2.5 font-medium">
-                                            Time goal
-                                        </th>
-                                        <th className="px-4 py-2.5 font-medium">
-                                            Time spent
-                                        </th>
-                                        <th className="px-4 py-2.5 font-medium">
-                                            Remarks
-                                        </th>
-                                        <th className="px-4 py-2.5 font-medium">
-                                            Trainee
-                                        </th>
-                                        <th className="px-4 py-2.5 font-medium">
-                                            Trainer
-                                        </th>
-                                        <th className="px-4 py-2.5 font-medium">
-                                            Date
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {reportRows.map((t) => (
-                                        <tr
-                                            key={t.id}
-                                            className="border-t border-neutral-100"
-                                        >
-                                            <td className="px-4 py-2.5 font-mono text-xs text-neutral-600">
-                                                {t.batchNo}
-                                            </td>
-                                            <td className="px-4 py-2.5 font-medium text-ink">
-                                                {t.task}
-                                            </td>
-                                            <td
-                                                className="max-w-[200px] truncate px-4 py-2.5 text-xs text-neutral-500"
-                                                title={t.description}
-                                            >
-                                                {t.description}
-                                            </td>
-                                            <td className="px-4 py-2.5 font-mono text-xs text-neutral-600">
-                                                {t.timeGoal}h
-                                            </td>
-                                            <td className="px-4 py-2.5">
-                                                {t.onLeave ? (
-                                                    <span className="font-mono text-xs text-neutral-400">
-                                                        0h
-                                                    </span>
-                                                ) : (
-                                                    <input
-                                                        type="number"
-                                                        min={0}
-                                                        value={t.timeSpent}
-                                                        onChange={(e) =>
-                                                            updateTimeSpent(
-                                                                t.id,
-                                                                Number(
-                                                                    e.target
-                                                                        .value,
-                                                                ),
-                                                            )
-                                                        }
-                                                        className="h-8 w-16 rounded-md border border-neutral-200 px-2 font-mono text-xs focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
-                                                    />
-                                                )}
-                                            </td>
-                                            <td className="max-w-[220px] px-4 py-2.5">
-                                                {t.onLeave ? (
-                                                    <span
-                                                        className="inline-flex items-center rounded-pill bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600"
-                                                        title={remarksFor(t)}
-                                                    >
-                                                        {remarksFor(t)}
-                                                    </span>
-                                                ) : (
-                                                    <input
-                                                        type="text"
-                                                        defaultValue={
-                                                            t.remarks ?? ''
-                                                        }
-                                                        placeholder="Add remarks..."
-                                                        onChange={(e) =>
-                                                            updateRemarks(
-                                                                t.id,
-                                                                e.target.value,
-                                                            )
-                                                        }
-                                                        onBlur={(e) => {
-                                                            if (
-                                                                e.target.value.trim() !==
-                                                                (
-                                                                    t.remarks ??
-                                                                    ''
-                                                                ).trim()
-                                                            )
-                                                                commitRemarks({
-                                                                    ...t,
-                                                                    remarks:
-                                                                        e.target
-                                                                            .value,
-                                                                });
-                                                        }}
-                                                        className="h-8 w-full min-w-[140px] rounded-md border border-transparent px-2 text-xs text-neutral-600 transition-colors hover:border-neutral-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
-                                                    />
-                                                )}
-                                            </td>
-                                            <td className="px-4 py-2.5 text-neutral-600">
-                                                {t.trainee}
-                                            </td>
-                                            <td className="px-4 py-2.5 text-neutral-600">
-                                                {t.trainer}
-                                            </td>
-                                            <td className="px-4 py-2.5 font-mono text-xs text-neutral-600">
-                                                {t.date}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                    {reportRows.length === 0 && (
-                                        <tr>
-                                            <td
-                                                colSpan={9}
-                                                className="px-4 py-10 text-center text-xs text-neutral-400"
-                                            >
-                                                No completed records match your
-                                                filters.
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div className="no-print mt-3 flex justify-end text-xs text-neutral-500">
-                        Total time spent (filtered):{' '}
-                        <span className="ml-1 font-mono font-semibold text-ink">
-                            {totalTimeSpent}h
-                        </span>
-                    </div>
-
-                    <DailyTaskSheetPrint
-                        rows={reportRows}
-                        generatedAt={printGeneratedAt}
-                        dateRangeLabel={dateRangeLabel}
-                    />
-                </>
-            )}
-
-            {/* ── Add task modal ──────────────────────────────────────────── */}
-            <AddTaskModal
-                open={addModalOpen}
-                onClose={() => setAddModalOpen(false)}
-                onSave={handleAddTask}
-                batchOptions={batchNumbers}
-                traineeOptions={traineeNames}
-                trainerOptions={trainerNames}
-            />
-
-            {/* ── View task modal ("Open" action) ─────────────────────────── */}
-            <Modal
-                open={!!viewTask}
-                onClose={() => setViewTask(null)}
-                title={viewTask?.task ?? ''}
-                maxWidth={440}
-            >
-                {viewTask && (
-                    <div className="flex flex-col gap-3 text-sm">
-                        <div className="flex items-center gap-2">
-                            <span
-                                className={cn(
-                                    'inline-flex items-center rounded-pill px-2.5 py-0.5 text-xs font-medium',
-                                    STATUS_STYLE[viewTask.status],
-                                )}
-                            >
-                                {STATUS_LABEL[viewTask.status]}
-                            </span>
-                            <span className="font-mono text-xs text-neutral-500">
-                                {viewTask.batchNo}
-                            </span>
-                        </div>
-                        <p className="text-neutral-600">
-                            {viewTask.description}
-                        </p>
-                        <div className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-md bg-neutral-50 p-3 text-xs">
-                            <div>
-                                <span className="text-neutral-500">
-                                    Trainee
-                                </span>
-                                <div className="font-medium text-ink">
-                                    {viewTask.trainee}
-                                </div>
-                            </div>
-                            <div>
-                                <span className="text-neutral-500">
-                                    Trainer
-                                </span>
-                                <div className="font-medium text-ink">
-                                    {viewTask.trainer}
-                                </div>
-                            </div>
-                            <div>
-                                <span className="text-neutral-500">Date</span>
-                                <div className="font-mono font-medium text-ink">
-                                    {viewTask.date}
-                                </div>
-                            </div>
-                            <div>
-                                <span className="text-neutral-500">
-                                    Time goal
-                                </span>
-                                <div className="font-mono font-medium text-ink">
-                                    {viewTask.timeGoal}h
-                                </div>
-                            </div>
-                            <div>
-                                <span className="text-neutral-500">
-                                    Time spent
-                                </span>
-                                <div className="font-mono font-medium text-ink">
-                                    {viewTask.onLeave
-                                        ? '0h'
-                                        : `${viewTask.timeSpent}h`}
-                                </div>
-                            </div>
-                        </div>
-                        <div>
-                            <label className="mb-1.5 block text-xs font-medium text-neutral-600">
-                                Remarks
-                            </label>
-                            {viewTask.onLeave ? (
-                                <span className="inline-flex items-center rounded-pill bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-600">
-                                    {remarksFor(viewTask)}
-                                </span>
-                            ) : (
-                                <textarea
-                                    key={viewTask.id}
-                                    defaultValue={viewTask.remarks ?? ''}
-                                    placeholder="Add remarks..."
-                                    rows={3}
-                                    onChange={(e) =>
-                                        updateRemarks(
-                                            viewTask.id,
-                                            e.target.value,
-                                        )
-                                    }
-                                    className="w-full resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-2 text-sm text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
-                                />
-                            )}
-                        </div>
-                        <div className="mt-1 flex justify-end gap-2">
-                            <Button
-                                variant="secondary"
-                                onClick={() => setViewTask(null)}
-                            >
-                                Close
-                            </Button>
-                            {!viewTask.onLeave && (
-                                <Button
-                                    variant="primary"
-                                    onClick={() => {
-                                        commitRemarks(viewTask);
-                                        setViewTask(null);
-                                    }}
-                                >
-                                    Save remarks
-                                </Button>
-                            )}
-                        </div>
-                    </div>
-                )}
-            </Modal>
-
-            {/* ── Confirm status change / delete ──────────────────────────── */}
-            <ConfirmDialog
-                open={!!pendingAction}
-                onClose={() => setPendingAction(null)}
-                onConfirm={confirmPendingAction}
-                title={
-                    pendingAction ? ACTION_COPY[pendingAction.kind].title : ''
-                }
-                description={
-                    pendingAction
-                        ? ACTION_COPY[pendingAction.kind].body(
-                              pendingAction.task.task,
-                          )
-                        : ''
-                }
-                confirmLabel={
-                    pendingAction
-                        ? ACTION_COPY[pendingAction.kind].confirmLabel
-                        : 'Confirm'
-                }
-                tone={
-                    pendingAction
-                        ? ACTION_COPY[pendingAction.kind].tone
-                        : 'default'
-                }
-            />
-        </div>
+        </TasksPrimaryLayout>
     );
 }

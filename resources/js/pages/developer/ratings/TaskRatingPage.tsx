@@ -1,149 +1,216 @@
-import { useMemo, useState } from 'react';
-import { History, Printer, ClipboardList } from 'lucide-react';
-import { Dropdown } from '@/components/Dropdown';
+import { taskRatingsService } from '@/api-service-layer/admin/task-ratings';
+import { formatDateTime } from '@/lib/date';
 import { Button } from '@/components/Button';
 import { Modal } from '@/components/Modal';
-import { StatCard } from '@/components/StatCard';
 import { RatingInput } from '@/components/RatingInput';
+import { StatCard } from '@/components/StatCard';
 import { useToast } from '@/components/Toast';
-import {
-    taskRecords,
-    taskRatingRecords as initialRatings,
-    TODAY,
-    currentUser,
-} from '@/data/mockData';
-import { useBatches } from '@/context/BatchesContext';
-import type { TaskRating } from '@/types';
-import { toDateInputValue } from '@/lib/utils';
-import { RatingSheetPrint } from '@/pages/developer/ratings/RatingSheetPrint';
+import { AsyncSelectField } from '@/hooks/use-async-select-field';
+import { apiFetchJson } from '@/lib/apiFetch';
+import type {
+    TaskRating,
+    TaskRatingHistoryEntry,
+} from '@/types/modules/ratings/task-rating';
+import type {
+    TaskRatingEntry,
+    TaskRatingHistoryApiEntry,
+    TaskRatingPerson,
+} from '@/types/modules/ratings/task-rating';
+import type { FieldOption } from '@/types/reusable/fields';
+import { ClipboardList, History, Printer } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { RatingSheetPrint } from './RatingSheetPrint';
 
-export default function TaskRatingPage() {
-    const { batches, trainees } = useBatches();
+interface BatchOption {
+    id: number;
+    batch_code: string;
+}
+function personName(p: TaskRatingPerson | null): string {
+    return p ? `${p.first_name} ${p.last_name}`.trim() : '—';
+}
+function toTaskRating(r: TaskRatingEntry): TaskRating {
+    return {
+        id: String(r.id),
+        batchNo: '',
+        taskName: r.task_name,
+        traineeId: String(r.trainee_id),
+        traineeName: personName(r.trainee),
+        rating: r.rating,
+        comments: r.comments ?? '',
+        evaluator: personName(r.evaluator),
+        ratedAt: r.rated_at?.slice(0, 10),
+        history: [],
+    };
+}
+function toHistoryEntry(h: TaskRatingHistoryApiEntry): TaskRatingHistoryEntry {
+    return {
+        rating: h.rating,
+        comments: h.comments ?? '',
+        evaluator: personName(h.evaluator),
+        ratedAt: h.rated_at?.slice(0, 10),
+    };
+}
+
+interface TaskRatingPageProps {
+    /** Batch options source for the picker — trainer pages pass their own
+     * scoped `/trainer/batches/lookup` so the dropdown never lists batches
+     * outside what the backend would actually let them rate. */
+    batchLookupUrl?: string;
+}
+
+export default function TaskRatingPage({
+    batchLookupUrl = '/batches/lookup',
+}: TaskRatingPageProps) {
     const { showToast } = useToast();
-    const [ratings, setRatings] = useState<TaskRating[]>(initialRatings);
-
-    const [batchNo, setBatchNo] = useState('');
+    const [batchesCache, setBatchesCache] = useState<BatchOption[]>([]);
+    const [batchTrainees, setBatchTrainees] = useState<TaskRatingPerson[]>([]);
+    const [taskOptions, setTaskOptions] = useState<string[]>([]);
+    const [ratings, setRatings] = useState<TaskRatingEntry[]>([]);
+    const [batchId, setBatchId] = useState('');
     const [taskName, setTaskName] = useState('');
     const [draftByTrainee, setDraftByTrainee] = useState<
-        Record<string, { rating: number; comments: string }>
+        Record<
+            string,
+            {
+                rating: number;
+                comments: string;
+                description: string;
+            }
+        >
     >({});
-    const [historyFor, setHistoryFor] = useState<TaskRating | null>(null);
+    const [historyFor, setHistoryFor] = useState<TaskRatingEntry | null>(null);
+    const [history, setHistory] = useState<TaskRatingHistoryEntry[]>([]);
 
-    const taskOptions = useMemo(() => {
-        if (!batchNo) return [];
-        return [
-            ...new Set(
-                taskRecords
-                    .filter((t) => t.batchNo === batchNo)
-                    .map((t) => t.task),
-            ),
-        ];
-    }, [batchNo]);
+    const loadBatchOptions = useCallback(
+        async (q: string): Promise<FieldOption[]> => {
+            const res = await apiFetchJson<BatchOption[]>(
+                `${batchLookupUrl}?status=active&q=${encodeURIComponent(q)}&per_page=50`,
+            );
+            const data = res.data ?? [];
+            setBatchesCache((prev) => {
+                const merged = [...prev];
+                data.forEach((b) => {
+                    if (!merged.some((m) => m.id === b.id)) merged.push(b);
+                });
+                return merged;
+            });
+            return data.map((b) => ({ value: String(b.id), label: b.batch_code }));
+        },
+        [batchLookupUrl],
+    );
+    const getBatchLabel = useCallback(
+        (v: unknown) =>
+            batchesCache.find((b) => String(b.id) === String(v))?.batch_code ?? '',
+        [batchesCache],
+    );
+    const batchLabel = getBatchLabel(batchId);
 
-    const batchTrainees = useMemo(
-        () => trainees.filter((t) => t.batchNo === batchNo && !t.archived),
-        [batchNo],
+    const loadTaskOptions = useCallback(
+        async (q: string): Promise<FieldOption[]> => {
+            const filtered = q
+                ? taskOptions.filter((t) => t.toLowerCase().includes(q.toLowerCase()))
+                : taskOptions;
+            return filtered.map((t) => ({ value: t, label: t }));
+        },
+        [taskOptions],
     );
 
-    const ratingsForTask = useMemo(
-        () =>
-            ratings.filter(
-                (r) => r.batchNo === batchNo && r.taskName === taskName,
-            ),
-        [ratings, batchNo, taskName],
-    );
+    useEffect(() => {
+        if (!batchId) {
+            setTaskOptions([]);
+            setBatchTrainees([]);
+            return;
+        }
+        taskRatingsService.taskOptions(batchId).then(setTaskOptions);
+        taskRatingsService.trainees(batchId).then(setBatchTrainees);
+    }, [batchId]);
 
+    useEffect(() => {
+        if (!batchId || !taskName) {
+            setRatings([]);
+            return;
+        }
+        taskRatingsService.entries(batchId, taskName).then(setRatings);
+    }, [batchId, taskName]);
+
+    const ratingsForTask = useMemo(() => ratings.map(toTaskRating), [ratings]);
     const average = ratingsForTask.length
-        ? ratingsForTask.reduce((sum, r) => sum + r.rating, 0) /
-          ratingsForTask.length
+        ? ratingsForTask.reduce((sum, r) => sum + r.rating, 0) / ratingsForTask.length
         : 0;
-
-    function draftFor(traineeId: string, existing?: TaskRating) {
+    function draftFor(traineeId: string, existing?: TaskRatingEntry) {
         return (
             draftByTrainee[traineeId] ?? {
                 rating: existing?.rating ?? 0,
                 comments: existing?.comments ?? '',
+                description: existing?.description ?? '',
             }
         );
     }
-
     function setDraft(
         traineeId: string,
-        patch: Partial<{ rating: number; comments: string }>,
-        existing?: TaskRating,
+        patch: Partial<{
+            rating: number;
+            comments: string;
+            description: string;
+        }>,
+        existing?: TaskRatingEntry,
     ) {
         setDraftByTrainee((prev) => ({
             ...prev,
-            [traineeId]: { ...draftFor(traineeId, existing), ...patch },
+            [traineeId]: {
+                ...draftFor(traineeId, existing),
+                ...patch,
+            },
         }));
     }
-
-    function saveRating(traineeId: string, traineeName: string) {
-        const existing = ratings.find(
-            (r) =>
-                r.batchNo === batchNo &&
-                r.taskName === taskName &&
-                r.traineeId === traineeId,
-        );
+    async function saveRating(traineeId: string, traineeName: string) {
+        if (!batchId) return;
+        const existing = ratings.find((r) => r.trainee_id === Number(traineeId));
         const draft = draftFor(traineeId, existing);
         if (!draft.rating) {
-            showToast(
-                'Enter a rating between 1 and 100 before saving.',
-                'error',
-            );
+            showToast('Enter a rating between 1 and 100 before saving.', 'error');
             return;
         }
-        const ratedAt = toDateInputValue(TODAY);
-        const historyEntry = {
-            rating: draft.rating,
-            comments: draft.comments,
-            evaluator: currentUser.name,
-            ratedAt,
-        };
-
-        setRatings((prev) => {
-            if (existing) {
-                return prev.map((r) =>
-                    r.id === existing.id
-                        ? {
-                              ...r,
-                              rating: draft.rating,
-                              comments: draft.comments,
-                              evaluator: currentUser.name,
-                              ratedAt,
-                              history: [...r.history, historyEntry],
-                          }
-                        : r,
-                );
-            }
-            const created: TaskRating = {
-                id: `rt-${Date.now()}`,
-                batchNo,
-                taskName,
-                traineeId,
-                traineeName,
+        try {
+            await taskRatingsService.submit({
+                batch_id: batchId,
+                task_name: taskName,
+                trainee_id: Number(traineeId),
                 rating: draft.rating,
                 comments: draft.comments,
-                evaluator: currentUser.name,
-                ratedAt,
-                history: [historyEntry],
-            };
-            return [...prev, created];
-        });
-        showToast(
-            existing
-                ? `Rating updated for ${traineeName}.`
-                : `Rating saved for ${traineeName}.`,
-            'success',
-        );
+                description: draft.description,
+                hours_spent: null,
+            });
+            const entries = await taskRatingsService.entries(batchId, taskName);
+            setRatings(entries);
+            showToast(
+                existing ? `Rating updated for ${traineeName}.` : `Rating saved for ${traineeName}.`,
+                'success',
+            );
+        } catch {
+            showToast('Failed to save rating.', 'error');
+        }
     }
-
+    async function openHistory(rating: TaskRatingEntry) {
+        setHistoryFor(rating);
+        try {
+            const entries = await taskRatingsService.history(rating.id);
+            setHistory(entries.map(toHistoryEntry));
+        } catch {
+            setHistory([]);
+        }
+    }
     const canPrint = !!taskName && ratingsForTask.length > 0;
-
     return (
-        <div>
-            <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm text-neutral-500">
+        <div data-cy="task-rating-page-div-1">
+            <div
+                className="no-print mb-4 flex flex-wrap items-center justify-between gap-3"
+                data-cy="task-rating-page-div-2"
+            >
+                <p
+                    className="text-sm text-neutral-500"
+                    data-cy="task-rating-page-p-evaluate-trainees-on-completed-tasks-projects"
+                >
                     Evaluate trainees on completed tasks, projects, and
                     deliverables.
                 </p>
@@ -153,50 +220,50 @@ export default function TaskRatingPage() {
                     icon={Printer}
                     disabled={!canPrint}
                     onClick={() => window.print()}
+                    data-cy="task-rating-page-button-4"
                 >
                     Print rating sheet
                 </Button>
             </div>
 
             {/* Step 1 + 2 — Batch → Task/Project */}
-            <div className="no-print mb-4 flex flex-wrap items-end gap-3 rounded-lg border border-neutral-200 bg-white p-3.5">
-                <div className="w-56">
-                    <label className="mb-1 block text-[11px] font-medium text-neutral-500">
+            <div
+                className="no-print mb-4 flex flex-wrap items-end gap-3 rounded-lg border border-neutral-200 bg-white p-3.5"
+                data-cy="task-rating-page-div-5"
+            >
+                <div className="w-56" data-cy="task-rating-page-div-6">
+                    <label
+                        className="mb-1 block text-[11px] font-medium text-neutral-500"
+                        data-cy="task-rating-page-label-1-batch"
+                    >
                         1. Batch
                     </label>
-                    <Dropdown
-                        options={[
-                            'Select batch',
-                            ...batches.map((b) => b.batchNo),
-                        ]}
-                        value={batchNo}
+                    <AsyncSelectField
+                        value={batchId}
                         placeholder="Select batch"
+                        loadOptions={loadBatchOptions}
+                        getOptionLabel={getBatchLabel}
                         onChange={(v) => {
-                            setBatchNo(v === 'Select batch' ? '' : v);
+                            setBatchId((v as string) ?? '');
                             setTaskName('');
                             setDraftByTrainee({});
                         }}
                     />
                 </div>
-                <div className="w-64">
-                    <label className="mb-1 block text-[11px] font-medium text-neutral-500">
+                <div className="w-64" data-cy="task-rating-page-div-9">
+                    <label
+                        className="mb-1 block text-[11px] font-medium text-neutral-500"
+                        data-cy="task-rating-page-label-2-task-project"
+                    >
                         2. Task / project
                     </label>
-                    <Dropdown
-                        options={
-                            taskOptions.length
-                                ? ['Select task', ...taskOptions]
-                                : ['No tasks for this batch']
-                        }
+                    <AsyncSelectField
                         value={taskName}
                         placeholder="Select task"
+                        disabled={!batchId}
+                        loadOptions={loadTaskOptions}
                         onChange={(v) => {
-                            setTaskName(
-                                v === 'Select task' ||
-                                    v === 'No tasks for this batch'
-                                    ? ''
-                                    : v,
-                            );
+                            setTaskName((v as string) ?? '');
                             setDraftByTrainee({});
                         }}
                     />
@@ -207,23 +274,31 @@ export default function TaskRatingPage() {
                         value={average ? `${average.toFixed(1)} / 100` : '—'}
                         tone="accent"
                         className="w-44"
+                        data-cy="task-rating-page-stat-card-task-average-rating"
                     />
                 )}
             </div>
 
-            {!batchNo && (
-                <div className="no-print rounded-lg border border-dashed border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500">
+            {!batchId && (
+                <div
+                    className="no-print rounded-lg border border-dashed border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500"
+                    data-cy="task-rating-page-div-select-a-batch-then-a-task"
+                >
                     <ClipboardList
                         size={22}
                         className="mx-auto mb-2 text-neutral-300"
+                        data-cy="task-rating-page-clipboard-list-14"
                     />
                     Select a batch, then a task or project, to start rating
                     trainees.
                 </div>
             )}
 
-            {batchNo && !taskName && (
-                <div className="no-print rounded-lg border border-dashed border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500">
+            {batchId && !taskName && (
+                <div
+                    className="no-print rounded-lg border border-dashed border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500"
+                    data-cy="task-rating-page-div-15"
+                >
                     {taskOptions.length === 0
                         ? 'This batch has no tasks yet. Add tasks in Task Module › Task Management first.'
                         : 'Select a task or project to view and rate trainees in this batch.'}
@@ -231,68 +306,128 @@ export default function TaskRatingPage() {
             )}
 
             {/* Step 3 + 4 — Trainees → Ratings */}
-            {batchNo && taskName && (
+            {batchId && taskName && (
                 <>
-                    <div className="no-print mb-3 rounded-lg border border-neutral-200 bg-brand-50 px-4 py-3">
-                        <div className="text-[11px] font-medium tracking-wide text-brand-600 uppercase">
+                    <div
+                        className="no-print mb-3 rounded-lg border border-neutral-200 bg-brand-50 px-4 py-3"
+                        data-cy="task-rating-page-div-16"
+                    >
+                        <div
+                            className="text-[11px] font-medium tracking-wide text-brand-600 uppercase"
+                            data-cy="task-rating-page-div-rating-task"
+                        >
                             Rating task
                         </div>
-                        <div className="text-lg font-semibold text-ink">
+                        <div
+                            className="text-lg font-semibold text-ink"
+                            data-cy="task-rating-page-div-18"
+                        >
                             {taskName}
                         </div>
                     </div>
 
-                    <div className="no-print hidden overflow-hidden rounded-lg border border-neutral-200 bg-white sm:block">
-                        <div className="lss-scrollbar overflow-x-auto">
-                            <table className="w-full min-w-[720px] border-collapse text-sm">
-                                <thead>
-                                    <tr className="bg-neutral-50 text-left text-xs font-medium text-neutral-500">
-                                        <th className="px-4 py-2.5 font-medium">
+                    <div
+                        className="no-print hidden overflow-hidden rounded-lg border border-neutral-200 bg-white sm:block"
+                        data-cy="task-rating-page-div-19"
+                    >
+                        <div
+                            className="lss-scrollbar overflow-x-auto"
+                            data-cy="task-rating-page-div-20"
+                        >
+                            <table
+                                className="w-full min-w-[720px] border-collapse text-sm"
+                                data-cy="task-rating-page-table-21"
+                            >
+                                <thead data-cy="task-rating-page-thead-22">
+                                    <tr
+                                        className="bg-neutral-50 text-left text-xs font-medium text-neutral-500"
+                                        data-cy="task-rating-page-tr-23"
+                                    >
+                                        <th
+                                            className="px-4 py-2.5 font-medium"
+                                            data-cy="task-rating-page-th-trainee"
+                                        >
                                             Trainee
                                         </th>
-                                        <th className="px-4 py-2.5 font-medium">
+                                        <th
+                                            className="px-4 py-2.5 font-medium"
+                                            data-cy="task-rating-page-th-rating"
+                                        >
                                             Rating
                                         </th>
-                                        <th className="px-4 py-2.5 font-medium">
+                                        <th
+                                            className="px-4 py-2.5 font-medium"
+                                            data-cy="task-rating-page-th-description-optional"
+                                        >
+                                            Description (optional)
+                                        </th>
+                                        <th
+                                            className="px-4 py-2.5 font-medium"
+                                            data-cy="task-rating-page-th-comments-optional"
+                                        >
                                             Comments (optional)
                                         </th>
-                                        <th className="px-4 py-2.5 text-right font-medium">
+                                        <th
+                                            className="px-4 py-2.5 text-right font-medium"
+                                            data-cy="task-rating-page-th-actions"
+                                        >
                                             Actions
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody data-cy="task-rating-page-tbody-28">
                                     {batchTrainees.map((tr) => {
-                                        const existing = ratingsForTask.find(
-                                            (r) => r.traineeId === tr.id,
+                                        const traineeId = String(tr.id);
+                                        const existingApi = ratings.find(
+                                            (r) => r.trainee_id === tr.id,
                                         );
-                                        const draft = draftFor(tr.id, existing);
+                                        const existing = existingApi
+                                            ? toTaskRating(existingApi)
+                                            : undefined;
+                                        const draft = draftFor(
+                                            traineeId,
+                                            existingApi,
+                                        );
+                                        const name = personName(tr);
                                         return (
                                             <tr
-                                                key={tr.id}
+                                                key={traineeId}
                                                 className="border-t border-neutral-100 align-top"
+                                                data-cy="task-rating-page-tr-29"
                                             >
-                                                <td className="px-4 py-3">
-                                                    <div className="font-medium text-ink">
-                                                        {tr.name}
-                                                    </div>
-                                                    <div className="text-xs text-neutral-400">
-                                                        {tr.school}
+                                                <td
+                                                    className="px-4 py-3"
+                                                    data-cy="task-rating-page-td-30"
+                                                >
+                                                    <div
+                                                        className="font-medium text-ink"
+                                                        data-cy="task-rating-page-div-31"
+                                                    >
+                                                        {name}
                                                     </div>
                                                 </td>
-                                                <td className="px-4 py-3">
+                                                <td
+                                                    className="px-4 py-3"
+                                                    data-cy="task-rating-page-td-33"
+                                                >
                                                     <RatingInput
                                                         value={draft.rating}
                                                         onChange={(v) =>
                                                             setDraft(
-                                                                tr.id,
-                                                                { rating: v },
-                                                                existing,
+                                                                traineeId,
+                                                                {
+                                                                    rating: v,
+                                                                },
+                                                                existingApi,
                                                             )
                                                         }
+                                                        data-cy="task-rating-page-rating-input-set-draft"
                                                     />
                                                     {existing && (
-                                                        <div className="mt-1 text-[11px] text-neutral-400">
+                                                        <div
+                                                            className="mt-1 text-[11px] text-neutral-400"
+                                                            data-cy="task-rating-page-div-last-saved"
+                                                        >
                                                             Last saved{' '}
                                                             {existing.ratedAt}{' '}
                                                             by{' '}
@@ -300,69 +435,103 @@ export default function TaskRatingPage() {
                                                         </div>
                                                     )}
                                                 </td>
-                                                <td className="px-4 py-3">
+                                                <td
+                                                    className="px-4 py-3"
+                                                    data-cy="task-rating-page-td-description"
+                                                >
+                                                    <textarea
+                                                        rows={2}
+                                                        value={
+                                                            draft.description
+                                                        }
+                                                        onChange={(e) =>
+                                                            setDraft(
+                                                                traineeId,
+                                                                {
+                                                                    description:
+                                                                        e.target
+                                                                            .value,
+                                                                },
+                                                                existingApi,
+                                                            )
+                                                        }
+                                                        placeholder="What this task involved..."
+                                                        className="w-full min-w-[180px] resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                                                        data-cy="task-rating-page-textarea-description"
+                                                    />
+                                                </td>
+                                                <td
+                                                    className="px-4 py-3"
+                                                    data-cy="task-rating-page-td-36"
+                                                >
                                                     <textarea
                                                         rows={2}
                                                         value={draft.comments}
                                                         onChange={(e) =>
                                                             setDraft(
-                                                                tr.id,
+                                                                traineeId,
                                                                 {
                                                                     comments:
                                                                         e.target
                                                                             .value,
                                                                 },
-                                                                existing,
+                                                                existingApi,
                                                             )
                                                         }
                                                         placeholder="Feedback for this trainee on this task..."
                                                         className="w-full min-w-[220px] resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                                                        data-cy="task-rating-page-textarea-set-draft"
                                                     />
                                                 </td>
-                                                <td className="px-4 py-3">
-                                                    <div className="flex flex-col items-end gap-1.5">
+                                                <td
+                                                    className="px-4 py-3"
+                                                    data-cy="task-rating-page-td-38"
+                                                >
+                                                    <div
+                                                        className="flex flex-col items-end gap-1.5"
+                                                        data-cy="task-rating-page-div-39"
+                                                    >
                                                         <Button
                                                             size="sm"
                                                             variant="primary"
                                                             onClick={() =>
                                                                 saveRating(
-                                                                    tr.id,
-                                                                    tr.name,
+                                                                    traineeId,
+                                                                    name,
                                                                 )
                                                             }
+                                                            data-cy="task-rating-page-button-save-rating"
                                                         >
                                                             {existing
                                                                 ? 'Update'
                                                                 : 'Save'}
                                                         </Button>
-                                                        {existing &&
-                                                            existing.history
-                                                                .length > 0 && (
-                                                                <Button
-                                                                    size="sm"
-                                                                    variant="ghost"
-                                                                    icon={
-                                                                        History
-                                                                    }
-                                                                    onClick={() =>
-                                                                        setHistoryFor(
-                                                                            existing,
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    History
-                                                                </Button>
-                                                            )}
+                                                        {existingApi && (
+                                                            <Button
+                                                                size="sm"
+                                                                variant="ghost"
+                                                                icon={History}
+                                                                onClick={() =>
+                                                                    openHistory(
+                                                                        existingApi,
+                                                                    )
+                                                                }
+                                                                data-cy="task-rating-page-button-set-history-for"
+                                                            >
+                                                                History
+                                                            </Button>
+                                                        )}
                                                     </div>
                                                 </td>
                                             </tr>
                                         );
                                     })}
                                     {batchTrainees.length === 0 && (
-                                        <tr>
+                                        <tr data-cy="task-rating-page-tr-42">
                                             <td
                                                 colSpan={4}
                                                 className="px-4 py-10 text-center text-xs text-neutral-400"
+                                                data-cy="task-rating-page-td-no-trainees-found-in-this-batch"
                                             >
                                                 No trainees found in this batch.
                                             </td>
@@ -374,38 +543,59 @@ export default function TaskRatingPage() {
                     </div>
 
                     {/* Mobile stacked cards — same rating form, one trainee per card */}
-                    <div className="no-print flex flex-col gap-3 sm:hidden">
+                    <div
+                        className="no-print flex flex-col gap-3 sm:hidden"
+                        data-cy="task-rating-page-div-44"
+                    >
                         {batchTrainees.map((tr) => {
-                            const existing = ratingsForTask.find(
-                                (r) => r.traineeId === tr.id,
+                            const traineeId = String(tr.id);
+                            const existingApi = ratings.find(
+                                (r) => r.trainee_id === tr.id,
                             );
-                            const draft = draftFor(tr.id, existing);
+                            const existing = existingApi
+                                ? toTaskRating(existingApi)
+                                : undefined;
+                            const draft = draftFor(traineeId, existingApi);
+                            const name = personName(tr);
                             return (
                                 <div
-                                    key={tr.id}
+                                    key={traineeId}
                                     className="rounded-lg border border-neutral-200 bg-white p-3.5"
+                                    data-cy="task-rating-page-div-45"
                                 >
-                                    <div className="mb-2">
-                                        <div className="font-medium text-ink">
-                                            {tr.name}
-                                        </div>
-                                        <div className="text-xs text-neutral-400">
-                                            {tr.school}
+                                    <div
+                                        className="mb-2"
+                                        data-cy="task-rating-page-div-46"
+                                    >
+                                        <div
+                                            className="font-medium text-ink"
+                                            data-cy="task-rating-page-div-47"
+                                        >
+                                            {name}
                                         </div>
                                     </div>
-                                    <div className="mb-2">
+                                    <div
+                                        className="mb-2"
+                                        data-cy="task-rating-page-div-49"
+                                    >
                                         <RatingInput
                                             value={draft.rating}
                                             onChange={(v) =>
                                                 setDraft(
-                                                    tr.id,
-                                                    { rating: v },
-                                                    existing,
+                                                    traineeId,
+                                                    {
+                                                        rating: v,
+                                                    },
+                                                    existingApi,
                                                 )
                                             }
+                                            data-cy="task-rating-page-rating-input-set-draft-2"
                                         />
                                         {existing && (
-                                            <div className="mt-1 text-[11px] text-neutral-400">
+                                            <div
+                                                className="mt-1 text-[11px] text-neutral-400"
+                                                data-cy="task-rating-page-div-last-saved-2"
+                                            >
                                                 Last saved {existing.ratedAt} by{' '}
                                                 {existing.evaluator}
                                             </div>
@@ -413,47 +603,74 @@ export default function TaskRatingPage() {
                                     </div>
                                     <textarea
                                         rows={2}
+                                        value={draft.description}
+                                        onChange={(e) =>
+                                            setDraft(
+                                                traineeId,
+                                                {
+                                                    description:
+                                                        e.target.value,
+                                                },
+                                                existingApi,
+                                            )
+                                        }
+                                        placeholder="What this task involved..."
+                                        className="mb-2.5 w-full resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                                        data-cy="task-rating-page-textarea-description-2"
+                                    />
+                                    <textarea
+                                        rows={2}
                                         value={draft.comments}
                                         onChange={(e) =>
                                             setDraft(
-                                                tr.id,
-                                                { comments: e.target.value },
-                                                existing,
+                                                traineeId,
+                                                {
+                                                    comments: e.target.value,
+                                                },
+                                                existingApi,
                                             )
                                         }
                                         placeholder="Feedback for this trainee on this task..."
                                         className="mb-2.5 w-full resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                                        data-cy="task-rating-page-textarea-set-draft-2"
                                     />
-                                    <div className="flex gap-2">
+                                    <div
+                                        className="flex gap-2"
+                                        data-cy="task-rating-page-div-53"
+                                    >
                                         <Button
                                             size="sm"
                                             variant="primary"
                                             className="flex-1"
                                             onClick={() =>
-                                                saveRating(tr.id, tr.name)
+                                                saveRating(traineeId, name)
                                             }
+                                            data-cy="task-rating-page-button-save-rating-2"
                                         >
                                             {existing ? 'Update' : 'Save'}
                                         </Button>
-                                        {existing &&
-                                            existing.history.length > 0 && (
-                                                <Button
-                                                    size="sm"
-                                                    variant="ghost"
-                                                    icon={History}
-                                                    onClick={() =>
-                                                        setHistoryFor(existing)
-                                                    }
-                                                >
-                                                    History
-                                                </Button>
-                                            )}
+                                        {existingApi && (
+                                            <Button
+                                                size="sm"
+                                                variant="ghost"
+                                                icon={History}
+                                                onClick={() =>
+                                                    openHistory(existingApi)
+                                                }
+                                                data-cy="task-rating-page-button-set-history-for-2"
+                                            >
+                                                History
+                                            </Button>
+                                        )}
                                     </div>
                                 </div>
                             );
                         })}
                         {batchTrainees.length === 0 && (
-                            <div className="rounded-lg border border-neutral-200 bg-white p-8 text-center text-xs text-neutral-400">
+                            <div
+                                className="rounded-lg border border-neutral-200 bg-white p-8 text-center text-xs text-neutral-400"
+                                data-cy="task-rating-page-div-no-trainees-found-in-this-batch"
+                            >
                                 No trainees found in this batch.
                             </div>
                         )}
@@ -465,31 +682,54 @@ export default function TaskRatingPage() {
             <Modal
                 open={!!historyFor}
                 onClose={() => setHistoryFor(null)}
-                title={`Rating history \u2013 ${historyFor?.traineeName ?? ''}`}
+                title={`Rating history – ${historyFor ? personName(historyFor.trainee) : ''}`}
                 maxWidth={480}
+                data-cy="task-rating-page-modal-set-history-for"
             >
                 {historyFor && (
-                    <div className="flex flex-col gap-2.5">
-                        <p className="mb-1 text-xs text-neutral-500">
-                            {historyFor.taskName} · {historyFor.batchNo}
+                    <div
+                        className="flex flex-col gap-2.5"
+                        data-cy="task-rating-page-div-58"
+                    >
+                        <p
+                            className="mb-1 text-xs text-neutral-500"
+                            data-cy="task-rating-page-p-59"
+                        >
+                            {historyFor.task_name} · {batchLabel}
                         </p>
-                        {[...historyFor.history].reverse().map((h, i) => (
+                        {history.map((h, i) => (
                             <div
                                 key={i}
                                 className="rounded-md border border-neutral-200 p-3"
+                                data-cy="task-rating-page-div-60"
                             >
-                                <div className="mb-1 flex items-center justify-between">
-                                    <RatingInput value={h.rating} />
-                                    <span className="text-[11px] text-neutral-400">
+                                <div
+                                    className="mb-1 flex items-center justify-between"
+                                    data-cy="task-rating-page-div-61"
+                                >
+                                    <RatingInput
+                                        value={h.rating}
+                                        data-cy="task-rating-page-rating-input-62"
+                                    />
+                                    <span
+                                        className="text-[11px] text-neutral-400"
+                                        data-cy="task-rating-page-span-63"
+                                    >
                                         {h.ratedAt}
                                     </span>
                                 </div>
                                 {h.comments && (
-                                    <p className="text-xs text-neutral-600">
+                                    <p
+                                        className="text-xs text-neutral-600"
+                                        data-cy="task-rating-page-p-64"
+                                    >
                                         {h.comments}
                                     </p>
                                 )}
-                                <div className="mt-1 text-[11px] text-neutral-400">
+                                <div
+                                    className="mt-1 text-[11px] text-neutral-400"
+                                    data-cy="task-rating-page-div-evaluated-by"
+                                >
                                     Evaluated by {h.evaluator}
                                 </div>
                             </div>
@@ -501,14 +741,12 @@ export default function TaskRatingPage() {
             {/* Print layout */}
             {taskName && (
                 <RatingSheetPrint
-                    batchNo={batchNo}
+                    batchNo={batchLabel}
                     taskName={taskName}
                     ratings={ratingsForTask}
                     average={average}
-                    generatedAt={new Date().toLocaleString('en-PH', {
-                        dateStyle: 'medium',
-                        timeStyle: 'short',
-                    })}
+                    generatedAt={formatDateTime(new Date())}
+                    data-cy="task-rating-page-rating-sheet-print-66"
                 />
             )}
         </div>

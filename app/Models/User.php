@@ -6,6 +6,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -36,6 +37,7 @@ class User extends Authenticatable
         'email',
         'password',
         'status',
+        'role_id',
     ];
 
     /**
@@ -72,6 +74,21 @@ class User extends Authenticatable
     public function scopeInactive($query)
     {
         return $query->where('status', 'inactive');
+    }
+    public function assignedBatches(): BelongsToMany
+    {
+        return $this->belongsToMany(Batches::class, 'app_batch_trainer', 'trainer_id', 'batch_id');
+    }
+
+    protected static function booted(): void
+    {
+        // app_announcement.created_by_id has no DB-level FK (see that
+        // migration's comment re: SQLite table-rebuild issues), so it can't
+        // rely on ON DELETE SET NULL — null it out here instead, mirroring
+        // what every other FK to users.id does on delete.
+        static::deleting(function (User $user) {
+            Announcement::where('created_by_id', $user->id)->update(['created_by_id' => null]);
+        });
     }
     /**
      * Prepare the user data payload for Inertia.

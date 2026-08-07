@@ -22,11 +22,14 @@ export function SettingsListHeader({
                 grid,
                 'hidden bg-neutral-50 px-4 py-2.5 text-xs font-medium text-neutral-500',
             )}
+            data-cy="settings-list-header-div-1"
         >
             {labels.map((label) => (
-                <span key={label}>{label}</span>
+                <span key={label} data-cy="settings-list-header-span-2">
+                    {label}
+                </span>
             ))}
-            <span />
+            <span data-cy="settings-list-header-span-3" />
         </div>
     );
 }

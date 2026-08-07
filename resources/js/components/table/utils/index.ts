@@ -4,6 +4,7 @@
  * Nothing here imports React or touches the DOM — safe to unit-test in Node.
  */
 
+import { formatDate, formatDateShort, formatDateTime } from '@/lib/date';
 import type { ColumnDef, FieldDef, FieldType, ModalMode } from '../types';
 
 // ─── Formatting ───────────────────────────────────────────────────────────────
@@ -11,11 +12,25 @@ import type { ColumnDef, FieldDef, FieldType, ModalMode } from '../types';
 /**
  * Converts any cell value to a display string.
  * Returns an em-dash for empty / null / undefined values so cards
- * always render something legible.
+ * always render something legible. Pass a column's `formatType` to run the
+ * value through the matching '@/lib/date' formatter instead of `String()`.
  */
-export function formatCell(value: unknown): string {
+export function formatCell(
+    value: unknown,
+    formatType?: ColumnDef['formatType'],
+): string {
     if (value === null || value === undefined) {
         return '—';
+    }
+
+    if (formatType === 'date') {
+        return formatDate(value as string);
+    }
+    if (formatType === 'datetime') {
+        return formatDateTime(value as string);
+    }
+    if (formatType === 'date-short') {
+        return formatDateShort(value as string);
     }
 
     if (typeof value === 'boolean') {
@@ -145,4 +160,30 @@ export function getCsrfToken(): string {
         (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)
             ?.content ?? ''
     );
+}
+
+// ─── Query keys ───────────────────────────────────────────────────────────────
+
+/**
+ * Normalizes an `apiQueryKey` (string or string[]) into a stable string array.
+ * A bare string is wrapped (`['x']`), never spread (`[...'x']`) which would
+ * explode into characters and break cache matching. Mirrors the logic in
+ * DataTableField and use-card-table-controller so all three agree.
+ */
+export function normalizeQueryKey(apiQueryKey: string | string[]): string[] {
+    return Array.isArray(apiQueryKey)
+        ? apiQueryKey.map(String)
+        : [String(apiQueryKey)];
+}
+
+/**
+ * The invalidation key(s) that match a table's `useCrud` list query. `useCrud`
+ * keys its list as `[normalizeQueryKey(apiQueryKey), queryParams]`, so the
+ * partial-match prefix is `[normalizeQueryKey(apiQueryKey)]`. Wrap in an array
+ * for <FormModal>'s `invalidateKeys` prop, which invalidates each entry.
+ */
+export function tableListInvalidateKeys(
+    apiQueryKey: string | string[],
+): unknown[][] {
+    return [[normalizeQueryKey(apiQueryKey)]];
 }

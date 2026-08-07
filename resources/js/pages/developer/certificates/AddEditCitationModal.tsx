@@ -1,58 +1,95 @@
-import { useEffect, useState } from 'react'
-import { Modal } from '@/components/Modal'
-import { Button } from '@/components/Button'
-import { TextField, TextAreaField, InfoNote } from '@/components/FormField'
-import { Info } from 'lucide-react'
-import type { CertificateCitation } from '@/types'
-import { cn } from '@/lib/utils'
+import { useEffect, useState } from 'react';
+import { Info } from 'lucide-react';
+import { Modal } from '@/components/Modal';
+import { Button } from '@/components/Button';
+import { TextField, TextAreaField, InfoNote } from '@/components/FormField';
+import { useToast } from '@/components/Toast';
+import { apiFetchJson } from '@/lib/apiFetch';
+import { cn } from '@/lib/utils';
+import type { CertificateAppliesTo, CertificateCitation } from './types';
 
-export interface CitationFormValues {
-  title: string
-  appliesTo: 'Trainee' | 'Seminar' | 'Both'
-  bodyText: string
-  critical: boolean
+interface FormValues {
+  title: string;
+  applies_to: CertificateAppliesTo;
+  body_text: string;
+  critical: boolean;
 }
 
-const EMPTY: CitationFormValues = { title: '', appliesTo: 'Trainee', bodyText: '', critical: false }
+const EMPTY: FormValues = {
+  title: '',
+  applies_to: 'trainee',
+  body_text: '',
+  critical: false,
+};
 
-const TOKENS = ['{{name}}', '{{school}}', '{{program}}', '{{industry}}', '{{hours}}', '{{dateStarted}}', '{{dateCompleted}}', '{{seminarTopic}}', '{{date}}']
+const TOKENS = ['{{name}}', '{{school}}', '{{hours}}', '{{seminarTopic}}', '{{date}}'];
 
 interface AddEditCitationModalProps {
-  open: boolean
-  onClose: () => void
-  onSave: (values: CitationFormValues) => void
-  initial?: CertificateCitation | null
+  open: boolean;
+  initial?: CertificateCitation | null;
+  onClose: () => void;
+  onSaved: () => void;
 }
 
-export function AddEditCitationModal({ open, onClose, onSave, initial }: AddEditCitationModalProps) {
-  const isEdit = !!initial
-  const [values, setValues] = useState<CitationFormValues>(EMPTY)
-  const [errors, setErrors] = useState<{ title?: string; bodyText?: string }>({})
+export function AddEditCitationModal({ open, initial, onClose, onSaved }: AddEditCitationModalProps) {
+  const { showToast } = useToast();
+  const isEdit = !!initial;
+  const [values, setValues] = useState<FormValues>(EMPTY);
+  const [errors, setErrors] = useState<{ title?: string; body_text?: string }>({});
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (open) {
       setValues(
         initial
-          ? { title: initial.title, appliesTo: initial.appliesTo, bodyText: initial.bodyText, critical: !!initial.critical }
+          ? {
+              title: initial.title,
+              applies_to: initial.applies_to,
+              body_text: initial.body_text,
+              critical: !!initial.critical,
+            }
           : EMPTY,
-      )
-      setErrors({})
+      );
+      setErrors({});
     }
-  }, [open, initial])
+  }, [open, initial]);
 
   function insertToken(token: string) {
-    setValues((v) => ({ ...v, bodyText: v.bodyText ? `${v.bodyText} ${token}` : token }))
+    setValues((v) => ({ ...v, body_text: v.body_text ? `${v.body_text} ${token}` : token }));
   }
 
-  function handleSubmit() {
-    const nextErrors: typeof errors = {}
-    if (!values.title.trim()) nextErrors.title = 'Citation title is required.'
-    if (!values.bodyText.trim()) nextErrors.bodyText = 'Citation text is required.'
+  async function handleSubmit() {
+    const nextErrors: typeof errors = {};
+    if (!values.title.trim()) nextErrors.title = 'Citation title is required.';
+    if (!values.body_text.trim()) nextErrors.body_text = 'Citation text is required.';
     if (Object.keys(nextErrors).length) {
-      setErrors(nextErrors)
-      return
+      setErrors(nextErrors);
+      return;
     }
-    onSave({ title: values.title.trim(), appliesTo: values.appliesTo, bodyText: values.bodyText.trim(), critical: values.critical })
+
+    setSaving(true);
+    try {
+      const payload = {
+        title: values.title.trim(),
+        applies_to: values.applies_to,
+        body_text: values.body_text.trim(),
+        critical: values.critical,
+        status: initial?.status ?? 'active',
+      };
+      if (isEdit && initial) {
+        await apiFetchJson(`/certificates/citations/${initial.id}`, { method: 'POST', body: JSON.stringify(payload) });
+        showToast(`"${payload.title}" was updated.`, 'success');
+      } else {
+        await apiFetchJson('/certificates/citations', { method: 'POST', body: JSON.stringify(payload) });
+        showToast(`"${payload.title}" was added.`, 'success');
+      }
+      onSaved();
+      onClose();
+    } catch {
+      showToast('Failed to save citation.', 'error');
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -62,29 +99,31 @@ export function AddEditCitationModal({ open, onClose, onSave, initial }: AddEdit
       title={isEdit ? 'Edit citation' : 'Add citation'}
       description="Citations are the write-ups printed on trainee and seminar certificates. Use tokens below to auto-fill recipient details at generation time."
       maxWidth={520}
+      data-cy="add-edit-citation-modal-modal"
     >
       <TextField
         label="Citation title"
         placeholder="e.g. Standard OJT Completion"
         value={values.title}
         onChange={(e) => {
-          setValues((v) => ({ ...v, title: e.target.value }))
-          setErrors((er) => ({ ...er, title: undefined }))
+          setValues((v) => ({ ...v, title: e.target.value }));
+          setErrors((er) => ({ ...er, title: undefined }));
         }}
+        data-cy="add-edit-citation-modal-text-field-title"
       />
       {errors.title && <p className="-mt-2.5 mb-3.5 text-xs font-medium text-danger-600">{errors.title}</p>}
 
       <div className="mb-3.5">
         <label className="mb-1.5 block text-xs font-medium text-neutral-600">Applies to</label>
         <div className="flex overflow-hidden rounded-md border border-neutral-200">
-          {(['Trainee', 'Seminar', 'Both'] as const).map((opt) => (
+          {(['trainee', 'seminar', 'both'] as const).map((opt) => (
             <button
               key={opt}
               type="button"
-              onClick={() => setValues((v) => ({ ...v, appliesTo: opt }))}
+              onClick={() => setValues((v) => ({ ...v, applies_to: opt }))}
               className={cn(
-                'flex-1 px-2.5 py-1.5 text-xs font-medium transition-colors',
-                values.appliesTo === opt ? 'bg-brand-500 text-white' : 'bg-white text-neutral-600 hover:bg-neutral-50',
+                'flex-1 px-2.5 py-1.5 text-xs font-medium capitalize transition-colors',
+                values.applies_to === opt ? 'bg-brand-500 text-white' : 'bg-white text-neutral-600 hover:bg-neutral-50',
               )}
             >
               {opt}
@@ -97,13 +136,14 @@ export function AddEditCitationModal({ open, onClose, onSave, initial }: AddEdit
         label="Citation text"
         placeholder='e.g. This is to certify that {{name}} has successfully completed {{hours}} hours...'
         rows={5}
-        value={values.bodyText}
+        value={values.body_text}
         onChange={(e) => {
-          setValues((v) => ({ ...v, bodyText: e.target.value }))
-          setErrors((er) => ({ ...er, bodyText: undefined }))
+          setValues((v) => ({ ...v, body_text: e.target.value }));
+          setErrors((er) => ({ ...er, body_text: undefined }));
         }}
+        data-cy="add-edit-citation-modal-text-area-field-body"
       />
-      {errors.bodyText && <p className="-mt-2.5 mb-2 text-xs font-medium text-danger-600">{errors.bodyText}</p>}
+      {errors.body_text && <p className="-mt-2.5 mb-2 text-xs font-medium text-danger-600">{errors.body_text}</p>}
 
       <div className="mb-4 flex flex-wrap gap-1.5">
         {TOKENS.map((t) => (
@@ -118,7 +158,7 @@ export function AddEditCitationModal({ open, onClose, onSave, initial }: AddEdit
         ))}
       </div>
 
-      <InfoNote>
+      <InfoNote data-cy="add-edit-citation-modal-info-note">
         <Info size={14} className="mt-0.5 shrink-0 text-neutral-400" />
         <span>Tokens are replaced automatically with each recipient&rsquo;s details when a certificate is generated or printed.</span>
       </InfoNote>
@@ -131,19 +171,19 @@ export function AddEditCitationModal({ open, onClose, onSave, initial }: AddEdit
           className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded accent-brand-500"
         />
         <span>
-          <strong className="text-neutral-700">Mark as critical.</strong> Critical citations are protected from permanent
-          deletion — they can only be archived, to preserve the historical record of certificates already issued using them.
+          <strong className="text-neutral-700">Mark as critical.</strong> Critical citations are protected from permanent deletion — they can only be
+          archived, to preserve the historical record of certificates already issued using them.
         </span>
       </label>
 
       <div className="flex gap-2">
-        <Button variant="secondary" className="flex-1" onClick={onClose}>
+        <Button variant="secondary" className="flex-1" onClick={onClose} data-cy="add-edit-citation-modal-button-close">
           Cancel
         </Button>
-        <Button variant="primary" className="flex-1" onClick={handleSubmit}>
+        <Button variant="primary" className="flex-1" disabled={saving} onClick={handleSubmit} data-cy="add-edit-citation-modal-button-submit">
           {isEdit ? 'Save changes' : 'Add citation'}
         </Button>
       </div>
     </Modal>
-  )
+  );
 }

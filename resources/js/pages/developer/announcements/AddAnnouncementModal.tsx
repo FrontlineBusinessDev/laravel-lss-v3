@@ -1,147 +1,243 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Info } from 'lucide-react'
-import { Modal } from '@/components/Modal'
-import { Button } from '@/components/Button'
-import { TextField, TextAreaField, SelectField, InfoNote } from '@/components/FormField'
-import { MultiSelectDropdown } from '@/components/MultiSelectDropdown'
-import type { AnnouncementAudience, Trainee } from '@/types'
-
-const AUDIENCE_OPTIONS: AnnouncementAudience[] = [
-  'All trainees',
-  'Specific batch',
-  'Trainees with incomplete documents',
-  'Custom group',
-]
-
-export interface AnnouncementFormValues {
-  title: string
-  body: string
-  audience: AnnouncementAudience
-  batchNo: string
-  groupTraineeNames: string[]
-}
+import { Button } from '@/components/Button';
+import {
+    SelectField,
+    TextAreaField,
+    TextField,
+} from '@/components/FormField';
+import { Modal } from '@/components/Modal';
+import { AsyncMultiSelectField } from '@/hooks/use-async-multi-select-field';
+import { AsyncSelectField } from '@/hooks/use-async-select-field';
+import type {
+    AnnouncementInput,
+    Announcements,
+} from '@/types/modules/announcements/announcements';
+import {
+    AUDIENCE_ROLE_OPTIONS,
+    AUDIENCE_TYPE_OPTIONS,
+    loadTraineeOptions,
+} from '@/types/modules/announcements/announcements';
+import { loadLookupOptions } from '@/types/reusable/fields';
+import { useEffect, useState } from 'react';
 
 interface AddAnnouncementModalProps {
-  open: boolean
-  onClose: () => void
-  onSave: (values: AnnouncementFormValues) => void
-  batchOptions: string[]
-  traineeOptions: string[]
-  trainees: Trainee[]
-  /** Given the current form state, resolve how many trainees will actually receive this announcement. */
-  resolveRecipientCount: (values: Pick<AnnouncementFormValues, 'audience' | 'batchNo' | 'groupTraineeNames'>, trainees: Trainee[]) => number
+    open: boolean;
+    mode: 'create' | 'edit';
+    announcement?: Announcements;
+    onClose: () => void;
+    onSubmit: (values: AnnouncementInput) => Promise<void>;
 }
 
-function emptyValues(batchOptions: string[]): AnnouncementFormValues {
-  return { title: '', body: '', audience: 'All trainees', batchNo: batchOptions[0] ?? '', groupTraineeNames: [] }
+function emptyValues(): AnnouncementInput {
+    return {
+        subject: '',
+        description: '',
+        audience_type: 'all',
+        audience: null,
+        audience_batch_id: null,
+        audience_user_ids: [],
+        scheduled_at: '',
+    };
 }
 
-export function AddAnnouncementModal({ open, onClose, onSave, batchOptions, traineeOptions, trainees, resolveRecipientCount }: AddAnnouncementModalProps) {
-  const [values, setValues] = useState<AnnouncementFormValues>(() => emptyValues(batchOptions))
-  const [errors, setErrors] = useState<Partial<Record<'title' | 'body' | 'batchNo' | 'groupTraineeNames', string>>>({})
+export function AddAnnouncementModal({
+    open,
+    mode,
+    announcement,
+    onClose,
+    onSubmit,
+}: AddAnnouncementModalProps) {
+    const [values, setValues] = useState<AnnouncementInput>(emptyValues());
+    const [errors, setErrors] = useState<
+        Partial<Record<'subject' | 'description', string>>
+    >({});
+    const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (open) {
-      setValues(emptyValues(batchOptions))
-      setErrors({})
+    useEffect(() => {
+        if (open) {
+            setValues(
+                mode === 'edit' && announcement
+                    ? {
+                          subject: announcement.subject,
+                          description: announcement.description ?? '',
+                          audience_type: announcement.audience_type,
+                          audience: announcement.audience,
+                          audience_batch_id: announcement.audience_batch_id,
+                          audience_user_ids:
+                              announcement.audience_user_ids ?? [],
+                          scheduled_at:
+                              announcement.scheduled_at?.slice(0, 16) ?? '',
+                      }
+                    : emptyValues(),
+            );
+            setErrors({});
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [open, mode, announcement]);
+
+    function set<K extends keyof AnnouncementInput>(
+        key: K,
+        val: AnnouncementInput[K],
+    ) {
+        setValues((v) => ({ ...v, [key]: val }));
+        setErrors((e) => ({ ...e, [key]: undefined }));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open])
 
-  function set<K extends keyof AnnouncementFormValues>(key: K, val: AnnouncementFormValues[K]) {
-    setValues((v) => ({ ...v, [key]: val }))
-    setErrors((e) => ({ ...e, [key]: undefined }))
-  }
+    function validate() {
+        const next: typeof errors = {};
+        if (!values.subject?.trim()) next.subject = 'Subject is required.';
+        setErrors(next);
+        return Object.keys(next).length === 0;
+    }
 
-  const recipientCount = useMemo(() => resolveRecipientCount(values, trainees), [values, trainees, resolveRecipientCount])
+    async function handleSubmit() {
+        if (!validate()) return;
+        setSubmitting(true);
+        try {
+            await onSubmit(values);
+        } finally {
+            setSubmitting(false);
+        }
+    }
 
-  function validate() {
-    const next: typeof errors = {}
-    if (!values.title.trim()) next.title = 'Subject is required.'
-    if (!values.body.trim()) next.body = 'Description is required.'
-    if (values.audience === 'Specific batch' && !values.batchNo) next.batchNo = 'Select a batch.'
-    if (values.audience === 'Custom group' && values.groupTraineeNames.length === 0) next.groupTraineeNames = 'Select at least one trainee.'
-    setErrors(next)
-    return Object.keys(next).length === 0
-  }
+    return (
+        <Modal
+            open={open}
+            onClose={onClose}
+            title={mode === 'edit' ? 'Edit announcement' : 'New announcement'}
+            description="Notifications are sent automatically to the selected audience once posted."
+            maxWidth={480}
+        >
+            <TextField
+                label="Subject"
+                placeholder="e.g. Reminder: Submit your MOA before Friday"
+                value={values.subject ?? ''}
+                onChange={(e) => set('subject', e.target.value)}
+            />
+            {errors.subject && (
+                <p className="-mt-2.5 mb-3.5 text-xs font-medium text-danger-600">
+                    {errors.subject}
+                </p>
+            )}
 
-  function handleSubmit() {
-    if (!validate()) return
-    onSave(values)
-  }
+            <TextAreaField
+                label="Description"
+                placeholder="Write the announcement details..."
+                rows={4}
+                value={values.description ?? ''}
+                onChange={(e) => set('description', e.target.value)}
+            />
 
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="New announcement"
-      description="Notifications are sent automatically to the selected audience via email once posted."
-      maxWidth={480}
-    >
-      <TextField
-        label="Subject"
-        placeholder="e.g. Reminder: Submit your MOA before Friday"
-        value={values.title}
-        onChange={(e) => set('title', e.target.value)}
-      />
-      {errors.title && <p className="-mt-2.5 mb-3.5 text-xs font-medium text-danger-600">{errors.title}</p>}
+            <SelectField
+                label="Audience"
+                options={AUDIENCE_TYPE_OPTIONS.map((o) => o.label)}
+                value={
+                    AUDIENCE_TYPE_OPTIONS.find(
+                        (o) => o.value === values.audience_type,
+                    )?.label ?? AUDIENCE_TYPE_OPTIONS[0].label
+                }
+                onChange={(e) => {
+                    const match = AUDIENCE_TYPE_OPTIONS.find(
+                        (o) => o.label === e.target.value,
+                    );
+                    set(
+                        'audience_type',
+                        (match?.value ??
+                            'all') as AnnouncementInput['audience_type'],
+                    );
+                }}
+            />
 
-      <TextAreaField
-        label="Description"
-        placeholder="Write the announcement details..."
-        rows={4}
-        value={values.body}
-        onChange={(e) => set('body', e.target.value)}
-      />
-      {errors.body && <p className="-mt-2.5 mb-3.5 text-xs font-medium text-danger-600">{errors.body}</p>}
+            {values.audience_type === 'batch' && (
+                <div className="mb-3.5">
+                    <label className="mb-1.5 block text-xs font-medium text-neutral-600">
+                        Batch
+                    </label>
+                    <AsyncSelectField
+                        value={
+                            values.audience_batch_id
+                                ? String(values.audience_batch_id)
+                                : ''
+                        }
+                        onChange={(v) =>
+                            set(
+                                'audience_batch_id',
+                                v ? Number(v) : null,
+                            )
+                        }
+                        loadOptions={(q) =>
+                            loadLookupOptions('/batches', q, 'batch_code')
+                        }
+                        placeholder="Select a batch"
+                    />
+                </div>
+            )}
 
-      <SelectField
-        label="Audience"
-        options={AUDIENCE_OPTIONS}
-        value={values.audience}
-        onChange={(e) => set('audience', e.target.value as AnnouncementAudience)}
-      />
+            {values.audience_type === 'role' && (
+                <SelectField
+                    label="Role"
+                    options={AUDIENCE_ROLE_OPTIONS.map((o) => o.label)}
+                    value={
+                        AUDIENCE_ROLE_OPTIONS.find(
+                            (o) => o.value === values.audience,
+                        )?.label ?? AUDIENCE_ROLE_OPTIONS[0].label
+                    }
+                    onChange={(e) => {
+                        const match = AUDIENCE_ROLE_OPTIONS.find(
+                            (o) => o.label === e.target.value,
+                        );
+                        set('audience', match?.value ?? 'trainee');
+                    }}
+                />
+            )}
 
-      {values.audience === 'Specific batch' && (
-        <>
-          <SelectField
-            label="Batch"
-            options={batchOptions}
-            value={values.batchNo}
-            onChange={(e) => set('batchNo', e.target.value)}
-          />
-          {errors.batchNo && <p className="-mt-2.5 mb-3.5 text-xs font-medium text-danger-600">{errors.batchNo}</p>}
-        </>
-      )}
+            {values.audience_type === 'custom' && (
+                <div className="mb-3.5">
+                    <label className="mb-1.5 block text-xs font-medium text-neutral-600">
+                        Trainees
+                    </label>
+                    <AsyncMultiSelectField
+                        value={(values.audience_user_ids ?? []).map(String)}
+                        onChange={(v) =>
+                            set(
+                                'audience_user_ids',
+                                v.map((id) => Number(id)),
+                            )
+                        }
+                        loadOptions={loadTraineeOptions}
+                        placeholder="Select trainee(s)"
+                    />
+                </div>
+            )}
 
-      {values.audience === 'Custom group' && (
-        <div className="mb-3.5">
-          <label className="mb-1.5 block text-xs font-medium text-neutral-600">Recipients</label>
-          <MultiSelectDropdown
-            options={traineeOptions}
-            value={values.groupTraineeNames}
-            placeholder="Select trainees"
-            onChange={(v) => set('groupTraineeNames', v)}
-          />
-          {errors.groupTraineeNames && <p className="mt-1.5 text-xs font-medium text-danger-600">{errors.groupTraineeNames}</p>}
-        </div>
-      )}
+            <TextField
+                label="Publish"
+                type="datetime-local"
+                optional
+                value={values.scheduled_at ?? ''}
+                onChange={(e) => set('scheduled_at', e.target.value)}
+            />
+            <p className="-mt-2.5 mb-3.5 text-xs text-neutral-400">
+                Leave blank to publish immediately.
+            </p>
 
-      <InfoNote>
-        <Info size={14} className="mt-0.5 shrink-0 text-neutral-400" />
-        {recipientCount > 0
-          ? `This will notify ${recipientCount} trainee${recipientCount === 1 ? '' : 's'} by email once posted.`
-          : 'No trainees match this audience yet \u2014 refine your selection before posting.'}
-      </InfoNote>
-
-      <div className="flex gap-2">
-        <Button variant="secondary" className="flex-1" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button variant="primary" className="flex-1" onClick={handleSubmit} disabled={recipientCount === 0}>
-          Post announcement
-        </Button>
-      </div>
-    </Modal>
-  )
+            <div className="flex gap-2">
+                <Button
+                    variant="secondary"
+                    className="flex-1"
+                    onClick={onClose}
+                    disabled={submitting}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    variant="primary"
+                    className="flex-1"
+                    onClick={handleSubmit}
+                    disabled={submitting}
+                >
+                    {mode === 'edit' ? 'Save changes' : 'Post announcement'}
+                </Button>
+            </div>
+        </Modal>
+    );
 }

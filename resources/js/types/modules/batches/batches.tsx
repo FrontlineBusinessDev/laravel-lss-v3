@@ -1,3 +1,4 @@
+import { formatDate, formatDateTime } from '@/lib/date';
 import type { ColumnDef } from '@/types/reusable/data-table';
 import {
     loadLookupOptions,
@@ -14,17 +15,17 @@ export interface AppBatches extends Record<string, unknown> {
     // app_batches migration column). Never edited from the client.
     public_registration_url_id: string;
     date_started: string;
+    projected_end_date: string | null;
     setup: 'f2f' | 'online';
     academic_industry_id: number;
-    academic_level_id: number;
-    academic_program_id: number;
+    academic_program_type_id: number;
     trainees_count?: number;
     is_public_url_enable?: boolean;
     // Eager-loaded relations (serialized snake_case by Laravel) — present when
     // the list query uses `with()`. Used for list cells + async-select labels.
     academic_industry?: { id: number; name: string } | null;
-    academic_level?: { id: number; name: string } | null;
-    academic_program?: { id: number; name: string } | null;
+    academic_program_type?: { id: number; name: string } | null;
+    trainers?: { id: number; first_name: string; last_name: string; email: string }[];
     created_at: string;
     updated_at: string;
 }
@@ -46,12 +47,12 @@ export const STATUS_OPTIONS: FieldOption[] = [
 export const columns: ColumnDef<AppBatches>[] = [
     { key: 'batch_code', label: 'Batch Code', searchable: true },
     {
-        key: 'academic_program_id',
-        label: 'Program Type',
+        key: 'academic_program_type_id',
+        label: 'Academic Program Type',
         type: 'async-select',
         filterable: true,
         sortable: false,
-        loadOptions: (q) => loadLookupOptions('/settings/academic/program', q),
+        loadOptions: (q) => loadLookupOptions('/settings/academic/program-type', q),
     },
     {
         key: 'academic_industry_id',
@@ -60,14 +61,6 @@ export const columns: ColumnDef<AppBatches>[] = [
         filterable: true,
         sortable: false,
         loadOptions: (q) => loadLookupOptions('/settings/academic/industry', q),
-    },
-    {
-        key: 'academic_level_id',
-        label: 'Level',
-        type: 'async-select',
-        filterable: true,
-        sortable: false,
-        loadOptions: (q) => loadLookupOptions('/settings/academic/level', q),
     },
     {
         key: 'setup',
@@ -85,22 +78,35 @@ export const columns: ColumnDef<AppBatches>[] = [
         sortable: false,
         loadOptions: staticOptions(STATUS_OPTIONS),
     },
-    { key: 'date_started', label: 'Date Started' },
-    { key: 'created_at', label: 'Created' },
+    {
+        key: 'date_started',
+        label: 'Date Started',
+        render: (value) => formatDate(value as string),
+    },
+    {
+        key: 'projected_end_date',
+        label: 'Projected End',
+        render: (value) => formatDate(value as string | null),
+    },
+    {
+        key: 'created_at',
+        label: 'Created',
+        render: (value) => formatDateTime(value as string),
+    },
 ];
 
 // Create/edit modal fields. batch_code and public_registration_url_id are
 // intentionally absent — both are system-generated and protected from input.
 export const fields: FieldDef<AppBatches>[] = [
     {
-        key: 'academic_program_id',
-        label: 'Program Type',
+        key: 'academic_program_type_id',
+        label: 'Academic Program Type',
         type: 'async-select',
         required: true,
-        placeholder: 'Select program…',
+        placeholder: 'Select program type…',
         colSpan: 2,
-        loadOptions: (q) => loadLookupOptions('/settings/academic/program', q),
-        initialLabel: (row) => row.academic_program?.name,
+        loadOptions: (q) => loadLookupOptions('/settings/academic/program-type', q),
+        initialLabel: (row) => row.academic_program_type?.name,
     },
     {
         key: 'academic_industry_id',
@@ -111,16 +117,6 @@ export const fields: FieldDef<AppBatches>[] = [
         colSpan: 2,
         loadOptions: (q) => loadLookupOptions('/settings/academic/industry', q),
         initialLabel: (row) => row.academic_industry?.name,
-    },
-    {
-        key: 'academic_level_id',
-        label: 'Academic Level',
-        type: 'async-select',
-        required: true,
-        placeholder: 'Select level…',
-        colSpan: 2,
-        loadOptions: (q) => loadLookupOptions('/settings/academic/level', q),
-        initialLabel: (row) => row.academic_level?.name,
     },
     {
         key: 'is_public_url_enable',
@@ -141,6 +137,12 @@ export const fields: FieldDef<AppBatches>[] = [
         label: 'Start Date',
         type: 'date',
         required: true,
+        colSpan: 2,
+    },
+    {
+        key: 'projected_end_date',
+        label: 'Projected End Date',
+        type: 'date',
         colSpan: 2,
     },
 ];

@@ -14,81 +14,28 @@ class AcademicProgramSeeder extends Seeder
     {
         $programs = [
             [
-                'name' => 'Accountancy, Business and Management',
-                'course_name' => 'ABM',
-                'specialization' => 'ABM75',
-                'status' => 'active',
-            ],
-            [
-                'name' => 'Bachelor of Electronics Engineering',
-                'course_name' => 'BSECE',
-                'specialization' => 'IT1',
-                'status' => 'active',
-            ],
-            [
-                'name' => 'Bachelor of Science in Accountancy',
-                'course_name' => 'BSA',
-                'specialization' => 'ACCT1',
-                'status' => 'active',
-            ],
-            [
-                'name' => 'Bachelor of Science in Business Administration',
-                'course_name' => 'BSBA',
-                'specialization' => 'ACCT2',
-                'status' => 'active',
-            ],
-            [
-                'name' => 'Bachelor of Science in Computer Engineering',
-                'course_name' => 'BSCpE',
-                'specialization' => 'IT22',
+                'name' => 'Bachelor of Science in Information Technology',
+                'abbreviation' => 'BSIT',
                 'status' => 'active',
             ],
             [
                 'name' => 'Bachelor of Science in Computer Science',
-                'course_name' => 'BSCS',
-                'specialization' => 'IT30',
+                'abbreviation' => 'BSCS',
                 'status' => 'active',
             ],
             [
-                'name' => 'Bachelor of Science in Industrial Education',
-                'course_name' => 'BSIE',
-                'specialization' => 'EDUC1',
+                'name' => 'Bachelor of Science in Accountancy',
+                'abbreviation' => 'BSA',
                 'status' => 'active',
             ],
             [
-                'name' => 'Bachelor of Science in Information Technology',
-                'course_name' => 'BSIT',
-                'specialization' => 'IT43',
+                'name' => 'Bachelor of Science in Business Administration',
+                'abbreviation' => 'BSBA',
                 'status' => 'active',
             ],
             [
-                'name' => 'Bachelor of Science in Psychology',
-                'course_name' => 'BSP',
-                'specialization' => 'MGMT4',
-                'status' => 'active',
-            ],
-            [
-                'name' => 'Humanities and Social Sciences',
-                'course_name' => 'HUMSS',
-                'specialization' => 'MGMT32',
-                'status' => 'active',
-            ],
-            [
-                'name' => 'Information and Communication Technology',
-                'course_name' => 'ICT',
-                'specialization' => 'ICT123',
-                'status' => 'active',
-            ],
-            [
-                'name' => 'Others',
-                'course_name' => 'Others',
-                'specialization' => 'Others2',
-                'status' => 'active',
-            ],
-            [
-                'name' => 'Science, Technology, Engineering, and Math.',
-                'course_name' => 'STEM',
-                'specialization' => 'ICT88',
+                'name' => 'Bachelor of Science in Hospitality Management',
+                'abbreviation' => 'BSHM',
                 'status' => 'active',
             ],
         ];
@@ -97,8 +44,7 @@ class AcademicProgramSeeder extends Seeder
             DB::table('app_settings_academic_program')->updateOrInsert(
                 ['name' => $program['name']], // Unique identifier to prevent duplicates if run twice
                 [
-                    'course_name' => $program['course_name'],
-                    'specialization' => $program['specialization'],
+                    'abbreviation' => $program['abbreviation'],
                     'status' => strtolower($program['status']),
                     'created_at' => now(),
                     'updated_at' => now(),
