@@ -16,7 +16,8 @@ services:
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:${PORT:-8000}/up"]
-      interval: 10s
+      interval: 30s
+      start_interval: 2s
       timeout: 3s
       start_period: 40s
       retries: 3
