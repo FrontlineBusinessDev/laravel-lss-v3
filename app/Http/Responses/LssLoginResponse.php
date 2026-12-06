@@ -2,6 +2,7 @@
 
 namespace App\Http\Responses;
 
+use App\Auth\Intended;
 use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
 
 class LssLoginResponse implements LoginResponseContract
@@ -19,6 +20,8 @@ class LssLoginResponse implements LoginResponseContract
             $user->hasRole('trainee') => route('trainee.dashboard'),
             default => route('dashboard'),
         };
+
+        Intended::forgetIfDenied($request); // a page left by someone else's signed-out tab, if this role cannot open it
 
         return redirect()->intended($target);
     }

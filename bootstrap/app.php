@@ -44,8 +44,12 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A signed-out background call (fetch without Accept JSON, an image; Sec-Fetch-Mode not navigate, no Inertia visit)
+        // gets JSON too: a 401 instead of the sign-in redirect, so its address is never saved as the page to open after
+        // sign-in (raw JSON on the first page, owner 2026-12-06).
         $exceptions->shouldRenderJsonWhen(
-            fn(Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn(Request $request) => $request->is('api/*') || $request->expectsJson()
+                || ($request->headers->has('Sec-Fetch-Mode') && $request->header('Sec-Fetch-Mode') !== 'navigate' && ! $request->header('X-Inertia')),
         );
         // Capture real application errors to the System Log (app_loggers) with
         // actor + stack trace. Skip HTTP-status exceptions (404/429/403/etc.)
