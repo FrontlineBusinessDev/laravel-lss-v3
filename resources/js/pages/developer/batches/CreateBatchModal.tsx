@@ -291,14 +291,26 @@ export function CreateBatchModal({
                         error={errors.date_started?.message}
                         data-cy="create-batch-modal-field-start-date"
                     >
-                        <input
-                            type="date"
-                            className={cn(
-                                inputCls,
-                                errors.date_started && errorInputCls,
+                        <Controller
+                            control={control}
+                            name="date_started"
+                            render={({ field }) => (
+                                <input
+                                    type="date"
+                                    className={cn(
+                                        inputCls,
+                                        errors.date_started && errorInputCls,
+                                    )}
+                                    name={field.name}
+                                    ref={field.ref}
+                                    value={field.value}
+                                    onBlur={field.onBlur}
+                                    onChange={(e) =>
+                                        field.onChange(e.target.value)
+                                    }
+                                    data-cy="create-batch-modal-input-date"
+                                />
                             )}
-                            {...register('date_started')}
-                            data-cy="create-batch-modal-input-date"
                         />
                     </Field>
 
@@ -308,14 +320,27 @@ export function CreateBatchModal({
                         error={errors.projected_end_date?.message}
                         data-cy="create-batch-modal-field-projected-end-date"
                     >
-                        <input
-                            type="date"
-                            className={cn(
-                                inputCls,
-                                errors.projected_end_date && errorInputCls,
+                        <Controller
+                            control={control}
+                            name="projected_end_date"
+                            render={({ field }) => (
+                                <input
+                                    type="date"
+                                    className={cn(
+                                        inputCls,
+                                        errors.projected_end_date &&
+                                            errorInputCls,
+                                    )}
+                                    name={field.name}
+                                    ref={field.ref}
+                                    value={field.value}
+                                    onBlur={field.onBlur}
+                                    onChange={(e) =>
+                                        field.onChange(e.target.value)
+                                    }
+                                    data-cy="create-batch-modal-input-projected-end-date"
+                                />
                             )}
-                            {...register('projected_end_date')}
-                            data-cy="create-batch-modal-input-projected-end-date"
                         />
                     </Field>
                 </div>
