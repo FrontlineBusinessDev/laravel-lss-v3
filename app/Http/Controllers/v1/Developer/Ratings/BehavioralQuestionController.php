@@ -86,7 +86,7 @@ class BehavioralQuestionController extends BaseController
             ->where('section', $validated['section'])
             ->when(
                 $validated['search'] ?? null,
-                fn($q, $search) => $q->where('question', 'like', "%{$search}%"),
+                fn($q, $search) => $q->whereLike('question', "%{$search}%"),
             )
             ->when($validated['status'] ?? null, fn($q, $status) => $q->where('status', $status))
             ->orderBy('order')

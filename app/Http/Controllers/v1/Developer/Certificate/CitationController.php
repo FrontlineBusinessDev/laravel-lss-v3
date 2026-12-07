@@ -82,7 +82,7 @@ class CitationController extends BaseController
         $query = CertificateCitation::query()
             ->where('status', self::STATUS_ACTIVE)
             ->whereIn('applies_to', [$appliesTo, 'both'])
-            ->when($validated['q'] ?? null, fn(Builder $q, string $term) => $q->where('title', 'like', "%{$term}%"))
+            ->when($validated['q'] ?? null, fn(Builder $q, string $term) => $q->whereLike('title', "%{$term}%"))
             ->orderBy('title');
 
         $paginator = $query->paginate(

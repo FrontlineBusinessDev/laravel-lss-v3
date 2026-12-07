@@ -161,7 +161,7 @@ class CertificateTemplateController extends BaseController
         $query = CertificateTemplate::query()
             ->where('status', self::STATUS_ACTIVE)
             ->where('certificate_type', $type)
-            ->when($validated['q'] ?? null, fn(Builder $q, string $term) => $q->where('name', 'like', "%{$term}%"))
+            ->when($validated['q'] ?? null, fn(Builder $q, string $term) => $q->whereLike('name', "%{$term}%"))
             ->orderBy('name');
 
         $paginator = $query->paginate(

@@ -219,9 +219,9 @@ class TasksController extends BaseController
 
         if ($search !== '') {
             $query->where(function (Builder $q) use ($search) {
-                $q->where('app_tasks.task', 'like', "%{$search}%")
-                    ->orWhere('app_trainees.first_name', 'like', "%{$search}%")
-                    ->orWhere('app_trainees.last_name', 'like', "%{$search}%");
+                $q->whereLike('app_tasks.task', "%{$search}%")
+                    ->orWhereLike('app_trainees.first_name', "%{$search}%")
+                    ->orWhereLike('app_trainees.last_name', "%{$search}%");
             });
         }
 

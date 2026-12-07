@@ -88,7 +88,7 @@ trait AppliesQueryFilters
             // also match 'inactive'); LIKE for everything else.
             $query->where($col, $cleanedValue);
         } else {
-            $query->where($col, 'like', "%{$cleanedValue}%");
+            $query->whereLike($col, "%{$cleanedValue}%");
         }
     }
 

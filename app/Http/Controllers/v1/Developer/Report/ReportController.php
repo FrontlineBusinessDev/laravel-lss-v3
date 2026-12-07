@@ -209,10 +209,10 @@ class ReportController extends Controller
             ->when($filters['date_to'] ?? null, fn($q, $v) => $q->whereDate('date_started', '<=', $v))
             ->when($filters['search'] ?? null, function ($q, $term) {
                 $q->where(function ($qq) use ($term) {
-                    $qq->where('batch_code', 'like', "%{$term}%")
+                    $qq->whereLike('batch_code', "%{$term}%")
                         ->orWhereHas('trainees', function ($t) use ($term) {
-                            $t->where('first_name', 'like', "%{$term}%")
-                                ->orWhere('last_name', 'like', "%{$term}%");
+                            $t->whereLike('first_name', "%{$term}%")
+                                ->orWhereLike('last_name', "%{$term}%");
                         });
                 });
             });
