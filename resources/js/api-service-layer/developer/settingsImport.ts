@@ -15,7 +15,11 @@ export interface SettingsImportLogUser {
     email: string;
 }
 
+<<<<<<< HEAD
 export interface SettingsImportLogEntry {
+=======
+export interface SettingsImportLogEntry extends Record<string, unknown> {
+>>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
     id: number;
     type: string;
     file_name: string;
@@ -27,6 +31,10 @@ export interface SettingsImportLogEntry {
     rolled_back_at: string | null;
     rolled_back_by: SettingsImportLogUser | null;
     created_at: string;
+<<<<<<< HEAD
+=======
+    errors: string[];
+>>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
 }
 
 export interface SettingsImportResult {
@@ -55,9 +63,16 @@ export const settingsImportService = {
             }),
         ),
 
+<<<<<<< HEAD
     listLogs: async (): Promise<SettingsImportLogEntry[]> =>
         unwrap<SettingsImportLogEntry[]>(await http.get('/settings/import/logs')),
 
     rollback: async (logId: number): Promise<SettingsImportRollbackResult> =>
         unwrap<SettingsImportRollbackResult>(await http.post(`/settings/import/logs/${logId}/rollback`)),
+=======
+    rollback: async (logId: number): Promise<SettingsImportRollbackResult> =>
+        unwrap<SettingsImportRollbackResult>(
+            await http.post(`/settings/import/logs/${logId}/rollback`),
+        ),
+>>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
 };

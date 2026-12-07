@@ -44,8 +44,12 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A signed-out background call (fetch without Accept JSON, an image; Sec-Fetch-Mode not navigate, no Inertia visit)
+        // gets JSON too: a 401 instead of the sign-in redirect, so its address is never saved as the page to open after
+        // sign-in (raw JSON on the first page, owner 2026-12-06).
         $exceptions->shouldRenderJsonWhen(
-            fn(Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn(Request $request) => $request->is('api/*') || $request->expectsJson()
+                || ($request->headers->has('Sec-Fetch-Mode') && $request->header('Sec-Fetch-Mode') !== 'navigate' && ! $request->header('X-Inertia')),
         );
         // Capture real application errors to the System Log (app_loggers) with
         // actor + stack trace. Skip HTTP-status exceptions (404/429/403/etc.)
@@ -87,6 +91,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // do NOT also schedule CronController here, or a schedule:run triggered
         // via that route would recursively re-invoke schedule:run on every tick.
         Schedule::command('announcements:dispatch-scheduled')->everyMinute();
+
+        // Keeps app_holidays fresh for the dashboard calendar (App\Support\HolidaySync).
+        Schedule::command('holidays:sync')->daily();
 
         // Guaranteed queue drain: rides the same confirmed-working per-minute
         // schedule:run tick, independent of whether a separate long-running

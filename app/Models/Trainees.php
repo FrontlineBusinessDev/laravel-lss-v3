@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
 
 class Trainees extends Model
@@ -81,6 +83,35 @@ class Trainees extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    /** The prior enrollment (older batch) this row was created after, for the same person's email. */
+    public function previousTrainee(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'previous_trainee_id');
+    }
+
+    /** The later enrollment (newer batch) chained onto this row, if any. */
+    public function nextTrainee(): HasOne
+    {
+        return $this->hasOne(self::class, 'previous_trainee_id');
+    }
+
+    /**
+     * Every app_trainees row sharing this trainee's email (including itself),
+     * oldest first — the authoritative re-enrollment history/order. Queried by
+     * email rather than walked via previous_trainee_id, so it's correct even
+     * before TraineeEnrollmentLinker has (re)computed those pointers.
+     *
+     * @return Collection<int, self>
+     */
+    public function enrollmentChain(): Collection
+    {
+        return static::query()
+            ->whereRaw('LOWER(email) = ?', [mb_strtolower(trim($this->email))])
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get();
+    }
     public function payments()
     {
         return $this->hasMany(TraineesPayments::class, 'trainee_id');
@@ -138,6 +169,31 @@ class Trainees extends Model
     public function scopeWithCompletedHours(Builder $query): Builder
     {
         return $query->withSum('completedTasks as completed_hours', 'time_spent');
+    }
+
+    /**
+     * Raw correlated-subquery SQL for whereRaw()/orWhereRaw() use, shared by
+     * TraineeCertificateController and EvaluationViewController::
+     * pendingReminderTrainees(). A withSum()/scope can't be used at those call
+     * sites because paginate()'s wrapped count query rejects a bare HAVING on
+     * sqlite/strict-mode mysql — see TraineeCertificateController's comment.
+     */
+    public static function completedHoursSql(): string
+    {
+        return '(select coalesce(sum(time_spent), 0) from app_tasks'
+            . ' where app_tasks.trainee_id = app_trainees.id and app_tasks.status = \'completed\')';
+    }
+
+    /** Count of the trainee's assigned-batch trainers who don't yet have a submitted evaluation from this trainee. */
+    public static function pendingTrainerEvalSql(): string
+    {
+        return '(select count(*) from app_batch_trainer'
+            . ' where app_batch_trainer.batch_id = app_trainees.batch_id'
+            . ' and app_batch_trainer.trainer_id not in ('
+            . 'select trainer_id from app_trainer_evaluations'
+            . ' where app_trainer_evaluations.trainee_id = app_trainees.id'
+            . ' and app_trainer_evaluations.submitted_at is not null'
+            . '))';
     }
 
     public function leaveRequests(): HasMany

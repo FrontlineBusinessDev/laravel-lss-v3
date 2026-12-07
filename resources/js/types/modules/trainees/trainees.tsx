@@ -17,7 +17,7 @@ export interface AppTrainees extends Record<string, unknown> {
     email: string;
     birthday: string;
     birth_place: string;
-    gender: 'male' | 'female';
+    gender: 'male' | 'female' | null;
     mobile_number: string;
     emergency_contact_name: string;
     emergency_contact_number: string;
@@ -43,9 +43,9 @@ export interface AppTrainees extends Record<string, unknown> {
 export const STATUS_FILTER_PAIRS = [
     { value: '', label: 'All Status' },
     { value: 'active', label: 'Active' },
-    { value: 'inactive', label: 'Inactive' },
+    { value: 'inactive', label: 'Archived' },
     { value: 'pending', label: 'Pending' },
-    { value: 'ongoing', label: 'Ongoing' },
+    // { value: 'ongoing', label: 'Ongoing' },
     { value: 'completed', label: 'Completed' },
 ];
 
@@ -81,8 +81,9 @@ export const columns: ColumnDef<AppTrainees>[] = [
     {
         key: 'academic_industry_id',
         label: 'Industry',
-        searchable: true,
-        filterable: true,
+        searchable: false,
+        filterable: false,
+        sortable: false,
         type: 'async-select',
         loadOptions: (q) =>
             loadLookupOptions('/settings/academic/industry', q, 'name'),
@@ -92,8 +93,9 @@ export const columns: ColumnDef<AppTrainees>[] = [
     {
         key: 'academic_level_id',
         label: 'Level',
-        searchable: true,
-        filterable: true,
+        searchable: false,
+        filterable: false,
+        sortable: false,
         type: 'async-select',
         loadOptions: (q) =>
             loadLookupOptions('/settings/academic/level', q, 'name'),
@@ -112,8 +114,9 @@ export const columns: ColumnDef<AppTrainees>[] = [
     {
         key: 'academic_program_type_id',
         label: 'Program Type',
-        searchable: true,
-        filterable: true,
+        searchable: false,
+        filterable: false,
+        sortable: false,
         type: 'async-multi-select',
         loadOptions: (q) =>
             loadLookupOptions('/settings/academic/program-type', q, 'name'),
@@ -144,7 +147,8 @@ export const columns: ColumnDef<AppTrainees>[] = [
     // },
     {
         key: 'date_completed',
-        label: 'Status',
+        label: 'Date Completed',
+        sortable: false,
         render: (value) =>
             value ? (
                 <span

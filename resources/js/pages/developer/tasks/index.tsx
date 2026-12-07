@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
     Plus,
@@ -9,31 +8,33 @@ import {
     Users,
     Trash2,
 } from 'lucide-react';
+import { useState } from 'react';
+import { useAsyncOperations } from '@/components/AsyncOperations';
 import { Button } from '@/components/Button';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import type { RowMenuAction } from '@/components/RowMenu';
 import { RowMenu } from '@/components/RowMenu';
 import { SettingsListHeader, TextCell } from '@/components/settings';
+import { DataTableCardField } from '@/components/table/DataTableCardField';
 import { TaskPriorityBadge } from '@/components/task/TaskPriorityBadge';
+import { useToast } from '@/components/Toast';
+import TasksPrimaryLayout from '@/layouts/tasks/TasksPrimaryLayout';
+import { apiFetchJson } from '@/lib/apiFetch';
+import { cn } from '@/lib/utils';
+import { AddTaskModal } from '@/pages/developer/tasks/AddTaskModal';
+import type { TaskSavePayload } from '@/pages/developer/tasks/AddTaskModal';
+import { TaskRosterModal } from '@/pages/developer/tasks/TaskRosterModal';
 import type { CardActions } from '@/types/reusable/card';
 import type { ColumnDef } from '@/types/reusable/data-table';
-import { DataTableCardField } from '@/components/table/DataTableCardField';
-import { useToast } from '@/components/Toast';
-import { apiFetchJson } from '@/lib/apiFetch';
-import { loadLookupOptions, type FieldOption } from '@/types/reusable/fields';
-import { cn } from '@/lib/utils';
-import TasksPrimaryLayout from '@/layouts/tasks/TasksPrimaryLayout';
+import { loadLookupOptions } from '@/types/reusable/fields';
+import type { FieldOption } from '@/types/reusable/fields';
 import {
-    type ApiTaskGroup,
     GROUP_STATUS_LABEL,
     GROUP_STATUS_STYLE,
     TASK_PRIORITY_OPTIONS,
     TASK_STATUS_FILTER_OPTIONS,
 } from '@/types/task';
-import {
-    AddTaskModal,
-    type TaskSavePayload,
-} from '@/pages/developer/tasks/AddTaskModal';
-import { TaskRosterModal } from '@/pages/developer/tasks/TaskRosterModal';
+import type { ApiTaskGroup } from '@/types/task';
 
 const PERMISSION = 'manage tasks';
 
@@ -56,6 +57,7 @@ async function loadTrainerFilterOptions(query: string): Promise<FieldOption[]> {
         label: personName(p),
     }));
     const q = query.trim().toLowerCase();
+
     return q
         ? options.filter((o) => o.label.toLowerCase().includes(q))
         : options;
@@ -66,6 +68,7 @@ async function loadTraineeFilterOptions(query: string): Promise<FieldOption[]> {
     >(
         `/trainees/lookup?status=active&per_page=50&q=${encodeURIComponent(query)}`,
     );
+
     return (res.data ?? []).map((p) => ({
         value: String(p.id),
         label: personName(p),
@@ -134,27 +137,34 @@ const listHeader = (
 
 export default function TasksPage() {
     const { showToast } = useToast();
+    const { trackServerJob } = useAsyncOperations();
     const queryClient = useQueryClient();
     const [addModalOpen, setAddModalOpen] = useState(false);
     const [rosterGroup, setRosterGroup] = useState<ApiTaskGroup | null>(null);
+    const [pendingCrossPageBulk, setPendingCrossPageBulk] = useState<{
+        statusScope: string;
+        action: 'complete' | 'lock';
+    } | null>(null);
+    const [liveFilters, setLiveFilters] = useState<{
+        filters: Record<string, string | string[]>;
+        search: string;
+    }>({ filters: {}, search: '' });
 
     const invalidateTasks = () =>
         queryClient.invalidateQueries({ queryKey: [['tasks']] });
 
     async function handleCreate(payload: TaskSavePayload) {
-        if (payload.mode !== 'create') return;
-        try {
-            const { mode: _mode, ...body } = payload;
-            await apiFetchJson('/tasks', {
-                method: 'POST',
-                body: JSON.stringify(body),
-            });
-            showToast(`Task "${payload.task}" assigned.`, 'success');
-            setAddModalOpen(false);
-            invalidateTasks();
-        } catch {
-            showToast('Failed to save task.', 'error');
+        if (payload.mode !== 'create') {
+            return;
         }
+
+        const { mode: _mode, ...body } = payload;
+        await apiFetchJson('/tasks', {
+            method: 'POST',
+            body: JSON.stringify(body),
+        });
+        showToast(`Task "${payload.task}" assigned.`, 'success');
+        invalidateTasks();
     }
     async function runGroupComplete(row: ApiTaskGroup) {
         try {
@@ -187,6 +197,97 @@ export default function TasksPage() {
             invalidateTasks();
         } catch {
             showToast('Failed to reopen task(s).', 'error');
+        }
+    }
+    async function runBulk(
+        rows: ApiTaskGroup[],
+        action: 'complete' | 'lock',
+        verb: string,
+    ) {
+        const results = await Promise.allSettled(
+            rows.map((row) =>
+                apiFetchJson(`/tasks/groups/${row.group_id}/${action}`, {
+                    method: 'PATCH',
+                }),
+            ),
+        );
+        const failed = results.filter((r) => r.status === 'rejected').length;
+        const succeeded = results.length - failed;
+
+        if (succeeded > 0) {
+            showToast(
+                `${succeeded} task${succeeded === 1 ? '' : 's'} ${verb}.`,
+                'success',
+            );
+        }
+
+        if (failed > 0) {
+            showToast(
+                `${failed} task${failed === 1 ? '' : 's'} failed to update.`,
+                'error',
+            );
+        }
+
+        invalidateTasks();
+    }
+    async function requestCrossPageBulk(
+        statusScope: string,
+        action: 'complete' | 'lock',
+    ) {
+        setPendingCrossPageBulk({ statusScope, action });
+    }
+    async function runCrossPageBulk() {
+        if (!pendingCrossPageBulk) {
+            return;
+        }
+
+        const { statusScope, action } = pendingCrossPageBulk;
+        setPendingCrossPageBulk(null);
+        const verb = action === 'complete' ? 'mark complete' : 'lock';
+
+        try {
+            const res = await apiFetchJson<{
+                job_id: string | null;
+                total: number;
+            }>('/tasks/bulk-status-by-filter', {
+                method: 'PATCH',
+                body: JSON.stringify({
+                    status_scope: statusScope,
+                    action,
+                    filters: liveFilters.filters,
+                    search: liveFilters.search,
+                }),
+            });
+
+            const jobId = res.data?.job_id;
+
+            if (!jobId) {
+                showToast('No matching tasks found.', 'info');
+
+                return;
+            }
+
+            // Runs as a background job — the request above returns
+            // immediately, and this tracks its progress in a toast that
+            // survives navigating away or refreshing the page (see
+            // AsyncOperationsProvider), instead of blocking on one long
+            // synchronous request.
+            trackServerJob(jobId, {
+                label: `${action === 'complete' ? 'Marking' : 'Locking'} ${res.data?.total ?? 0} task(s)…`,
+                total: res.data?.total ?? 0,
+                onSettled: (status) => {
+                    if (status === 'completed') {
+                        showToast(
+                            `Task group(s) ${action === 'complete' ? 'marked as complete' : 'locked'}.`,
+                            'success',
+                        );
+                    }
+
+                    invalidateTasks();
+                },
+            });
+        } catch {
+            showToast(`Failed to ${verb} tasks.`, 'error');
         }
     }
     async function runGroupUnlock(row: ApiTaskGroup) {
@@ -321,12 +422,41 @@ export default function TasksPage() {
                     apiUrl="/tasks"
                     apiQueryKey="tasks"
                     columns={columns}
+                    defaultSortBy="created_at"
+                    defaultSortDir="desc"
                     listHeader={listHeader}
                     renderCard={renderRow}
                     enableStatusFilter
                     statusFilterOptions={TASK_STATUS_FILTER_OPTIONS}
                     deletePermission={PERMISSION}
                     deleteUrl={(row) => `/tasks/groups/${row.group_id}`}
+                    rowKey={(row) => row.group_id}
+                    onFiltersChange={(filters, search) =>
+                        setLiveFilters({ filters, search })
+                    }
+                    bulkActions={[
+                        {
+                            label: 'Mark Complete',
+                            onRun: (rows) =>
+                                runBulk(rows, 'complete', 'marked as complete'),
+                        },
+                        {
+                            label: 'Lock',
+                            onRun: (rows) => runBulk(rows, 'lock', 'locked'),
+                        },
+                    ]}
+                    crossPageBulkActions={[
+                        {
+                            label: 'Mark Complete',
+                            onRun: (statusScope) =>
+                                requestCrossPageBulk(statusScope, 'complete'),
+                        },
+                        {
+                            label: 'Lock',
+                            onRun: (statusScope) =>
+                                requestCrossPageBulk(statusScope, 'lock'),
+                        },
+                    ]}
                     data-cy="index-data-table-card-field-1"
                 />
                 {/* Add task modal — creates a new batch-assignment (fan-out). */}
@@ -345,6 +475,27 @@ export default function TasksPage() {
                     onClose={() => setRosterGroup(null)}
                     onChanged={invalidateTasks}
                     data-cy="index-task-roster-modal-1"
+                />
+                <ConfirmDialog
+                    open={!!pendingCrossPageBulk}
+                    onClose={() => setPendingCrossPageBulk(null)}
+                    onConfirm={() => void runCrossPageBulk()}
+                    title={
+                        pendingCrossPageBulk?.action === 'complete'
+                            ? 'Mark all tasks complete?'
+                            : 'Lock all tasks?'
+                    }
+                    description={
+                        pendingCrossPageBulk
+                            ? `${pendingCrossPageBulk.action === 'complete' ? 'Mark' : 'Lock'} every ${pendingCrossPageBulk.statusScope} task across all pages, not just this one? This can't be undone.`
+                            : ''
+                    }
+                    confirmLabel={
+                        pendingCrossPageBulk?.action === 'complete'
+                            ? 'Mark complete'
+                            : 'Lock'
+                    }
+                    tone="danger"
                 />
             </div>
         </TasksPrimaryLayout>

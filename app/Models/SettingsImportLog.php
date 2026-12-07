@@ -18,6 +18,10 @@ class SettingsImportLog extends Model
         'error_count',
         'status',
         'warnings',
+<<<<<<< HEAD
+=======
+        'errors',
+>>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
         'created_ids',
         'rolled_back_at',
         'rolled_back_by_id',
@@ -25,6 +29,10 @@ class SettingsImportLog extends Model
 
     protected $casts = [
         'warnings' => 'array',
+<<<<<<< HEAD
+=======
+        'errors' => 'array',
+>>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
         'created_ids' => 'array',
         'rolled_back_at' => 'datetime',
     ];

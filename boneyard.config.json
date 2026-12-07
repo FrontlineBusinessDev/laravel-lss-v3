@@ -1,0 +1,23 @@
+{
+    "out": "./resources/js/bones",
+    "breakpoints": [375, 1280],
+    "wait": 200,
+    "resolveEnvVars": true,
+    "auth": {
+        "cookies": [
+            {
+                "name": "lss-admin-session",
+                "value": "env[BONEYARD_SESSION_COOKIE]",
+                "domain": "127.0.0.1",
+                "path": "/"
+            }
+        ]
+    },
+    "routes": [
+        "/dashboard",
+        "/announcements",
+        "/batches",
+        "/evaluation",
+        "/trainees"
+    ]
+}

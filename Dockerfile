@@ -64,7 +64,7 @@ RUN chmod +x scripts/deploy.sh scripts/worker.sh
 
 EXPOSE 8000
 
-HEALTHCHECK --interval=10s --timeout=3s --start-period=40s --retries=3 \
+HEALTHCHECK --start-interval=2s --interval=30s --timeout=3s --start-period=40s --retries=3 \
     CMD curl -fsS "http://127.0.0.1:${PORT:-8000}/up" || exit 1
 
 CMD ["bash", "scripts/deploy.sh"]

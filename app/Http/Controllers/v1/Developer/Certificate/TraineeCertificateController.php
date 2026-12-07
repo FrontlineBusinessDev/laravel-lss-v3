@@ -4,10 +4,11 @@ namespace App\Http\Controllers\v1\Developer\Certificate;
 
 use App\Http\Controllers\v1\Controller;
 use App\Models\CertificateCitation;
-use App\Models\CertificateTemplate;
 use App\Models\TraineeCertificate;
 use App\Models\Trainees;
 use App\Models\TrainerEvaluation;
+use App\Support\CertificateNumberGenerator;
+use App\Support\CertificateTemplateResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -69,19 +70,10 @@ class TraineeCertificateController extends Controller
         // SQLite (and strict-mode MySQL) reject for a bare HAVING. A
         // correlated subquery in WHERE works in both the row query and the
         // wrapped count query.
-        $completedHoursExpr = '(select coalesce(sum(time_spent), 0) from app_tasks'
-            . ' where app_tasks.trainee_id = app_trainees.id and app_tasks.status = \'completed\')';
+        $completedHoursExpr = Trainees::completedHoursSql();
 
-        // Count of the trainee's assigned-batch trainers who don't yet have a
-        // submitted evaluation from this trainee — certificate issuance is
-        // blocked while this is > 0 (Trainer Evaluation requirement).
-        $pendingTrainerEvalExpr = '(select count(*) from app_batch_trainer'
-            . ' where app_batch_trainer.batch_id = app_trainees.batch_id'
-            . ' and app_batch_trainer.trainer_id not in ('
-            . 'select trainer_id from app_trainer_evaluations'
-            . ' where app_trainer_evaluations.trainee_id = app_trainees.id'
-            . ' and app_trainer_evaluations.submitted_at is not null'
-            . '))';
+        // Certificate issuance is blocked while this is > 0 (Trainer Evaluation requirement).
+        $pendingTrainerEvalExpr = Trainees::pendingTrainerEvalSql();
 
         $status = is_string($filters['status'] ?? null) ? $filters['status'] : 'all';
         match ($status) {
@@ -154,9 +146,9 @@ class TraineeCertificateController extends Controller
 
         $certificate = DB::transaction(function () use ($traineeModel, $validated) {
             $existing = TraineeCertificate::where('trainee_id', $traineeModel->id)->first();
-            $certificateNo = $existing?->certificate_no ?? $this->nextCertificateNo();
+            $certificateNo = $existing?->certificate_no ?? CertificateNumberGenerator::next(TraineeCertificate::class, 'CERT-', now()->year);
             $publicId = $existing?->public_id ?? (string) Str::ulid();
-            $templateId = $validated['template_id'] ?? $this->defaultTemplateId('trainee');
+            $templateId = $validated['template_id'] ?? CertificateTemplateResolver::defaultTemplateId('trainee');
 
             return TraineeCertificate::updateOrCreate(
                 ['trainee_id' => $traineeModel->id],
@@ -217,20 +209,4 @@ class TraineeCertificateController extends Controller
             ->all();
     }
 
-    private function nextCertificateNo(): string
-    {
-        $year = now()->year;
-        $sequence = TraineeCertificate::whereYear('created_at', $year)->count() + 1;
-
-        return sprintf('CERT-%d-%04d', $year, $sequence);
-    }
-
-    /** Resolves the active default template for the given type, used when no template is explicitly chosen at issuance. */
-    private function defaultTemplateId(string $certificateType): ?int
-    {
-        return CertificateTemplate::where('certificate_type', $certificateType)
-            ->where('is_default', true)
-            ->where('status', 'active')
-            ->value('id');
-    }
 }

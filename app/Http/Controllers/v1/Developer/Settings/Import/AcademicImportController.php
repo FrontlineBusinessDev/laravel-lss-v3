@@ -18,7 +18,13 @@ use Illuminate\Support\Facades\DB;
 /**
  * Phase 1 — legacy academic reference data (industry/program/level/program-type)
  * onto app_settings_academic_*. Match-or-create by exact (case-insensitive)
+<<<<<<< HEAD
  * `name`, per the approved import plan.
+=======
+ * `name`, per the approved import plan. A newly-created row is left
+ * `inactive` for an admin to review/activate rather than going live
+ * immediately — an existing match's status is left untouched.
+>>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
  */
 class AcademicImportController extends Controller implements HasMiddleware
 {
@@ -45,12 +51,25 @@ class AcademicImportController extends Controller implements HasMiddleware
         $validated = $request->validate([
             'file_name' => ['nullable', 'string'],
             'rows' => ['required', 'array', 'min:1'],
+<<<<<<< HEAD
             'rows.*.name' => ['required', 'string', 'max:255'],
             'rows.*.abbreviation' => ['nullable', 'string', 'max:50'],
             'rows.*.description' => ['nullable', 'string'],
         ]);
 
         $errors = [];
+=======
+        ]);
+
+        $rowRules = array_merge([
+            'name' => ['required', 'string', 'max:255'],
+            'abbreviation' => ['nullable', 'string', 'max:50'],
+            'description' => ['nullable', 'string'],
+        ], $this->timestampRowRules());
+
+        $errors = [];
+        $warnings = [];
+>>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
         $successCount = 0;
         $createdIds = [];
 
@@ -58,6 +77,13 @@ class AcademicImportController extends Controller implements HasMiddleware
         // back rows already successfully matched/created earlier in the batch.
         foreach ($validated['rows'] as $i => $row) {
             $rowNum = $i + 2;
+<<<<<<< HEAD
+=======
+            if ($error = $this->validateRow($row, $rowRules)) {
+                $errors[] = "Row {$rowNum}: {$error}";
+                continue;
+            }
+>>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
             $name = trim($row['name']);
             if ($name === '') {
                 $errors[] = "Row {$rowNum}: name is required.";
@@ -67,11 +93,21 @@ class AcademicImportController extends Controller implements HasMiddleware
             try {
                 $existing = $modelClass::whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->first();
                 if ($existing) {
+<<<<<<< HEAD
+=======
+                    $warnings[] = "Row {$rowNum}: \"{$name}\" already exists — matched to the existing record, nothing created.";
+>>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
                     $successCount++;
                     continue;
                 }
 
+<<<<<<< HEAD
                 $payload = ['status' => Statuses::ACTIVE, 'name' => $name];
+=======
+                // Left inactive so an admin reviews/activates each newly-created reference
+                // row rather than it silently going live the moment the CSV is imported.
+                $payload = ['status' => Statuses::INACTIVE, 'name' => $name];
+>>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
                 if (! empty($row['abbreviation']) && $this->hasColumn($modelClass, 'abbreviation')) {
                     $payload['abbreviation'] = $row['abbreviation'];
                 }
@@ -79,7 +115,16 @@ class AcademicImportController extends Controller implements HasMiddleware
                     $payload['description'] = $row['description'];
                 }
 
+<<<<<<< HEAD
                 $created = DB::transaction(fn () => $modelClass::create($payload));
+=======
+                $created = DB::transaction(function () use ($modelClass, $payload, $row) {
+                    $model = new $modelClass($payload);
+                    $this->saveWithImportTimestamps($model, $row);
+
+                    return $model;
+                });
+>>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
                 $createdIds[] = ['model' => $modelClass, 'id' => $created->id];
                 $successCount++;
             } catch (\Throwable $e) {
@@ -87,7 +132,11 @@ class AcademicImportController extends Controller implements HasMiddleware
             }
         }
 
+<<<<<<< HEAD
         return $this->finishImport("academic_{$type}", $validated['file_name'] ?? 'import.csv', count($validated['rows']), $successCount, $errors, [], $createdIds);
+=======
+        return $this->finishImport("academic_{$type}", $validated['file_name'] ?? 'import.csv', count($validated['rows']), $successCount, $errors, $warnings, $createdIds);
+>>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
     }
 
     private function hasColumn(string $modelClass, string $column): bool
