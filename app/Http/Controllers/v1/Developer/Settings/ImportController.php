@@ -21,12 +21,9 @@ class ImportController extends Controller implements HasMiddleware
     {
         return InertiaPageResponse::csr('developer/settings/import/index');
     }
-<<<<<<< HEAD
-=======
 
     public function logs()
     {
         return InertiaPageResponse::csr('developer/settings/import/logs/index');
     }
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
 }

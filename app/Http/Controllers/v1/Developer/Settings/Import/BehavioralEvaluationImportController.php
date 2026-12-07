@@ -6,15 +6,9 @@ use App\Http\Controllers\v1\Controller;
 use App\Models\BehavioralEvaluation;
 use App\Models\BehavioralEvaluationAnswer;
 use App\Models\BehavioralQuestion;
-<<<<<<< HEAD
-use App\Models\Trainees;
-use App\Models\User;
-use App\Support\Import\ImportLogging;
-=======
 use App\Models\User;
 use App\Support\Import\ImportLogging;
 use App\Support\Statuses;
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -28,13 +22,10 @@ use Illuminate\Support\Facades\DB;
  * trainee_id) constraint and no history table, rows are grouped by
  * (trainee, date) and processed oldest-to-newest so only the most recent
  * legacy evaluation per trainee survives — a stated, surfaced limitation.
-<<<<<<< HEAD
-=======
  * A question_text with no matching row yet (the CSV carries no section, and
  * this pipeline has no reference-data import step for questions) is created
  * on the fly, filed under an "Imported (Unreviewed)" section and left
  * `inactive`, instead of the answer being silently dropped.
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
  */
 class BehavioralEvaluationImportController extends Controller implements HasMiddleware
 {
@@ -48,19 +39,6 @@ class BehavioralEvaluationImportController extends Controller implements HasMidd
     /** rows: [{trainee_email, trainer_email, date, question_text, score, remarks?}] */
     public function import(Request $request): JsonResponse
     {
-<<<<<<< HEAD
-        $validated = $request->validate([
-            'file_name' => ['nullable', 'string'],
-            'rows' => ['required', 'array', 'min:1'],
-            'rows.*.trainee_email' => ['required', 'email'],
-            'rows.*.trainer_email' => ['required', 'email'],
-            'rows.*.date' => ['required', 'date'],
-            'rows.*.question_text' => ['required', 'string'],
-            'rows.*.score' => ['required', 'integer', 'min:1', 'max:5'],
-            'rows.*.remarks' => ['nullable', 'string'],
-        ]);
-
-=======
         $this->nullifyBlankRowFields($request, ['date']);
         $this->normalizeDateRowFields($request, ['date']);
 
@@ -78,18 +56,12 @@ class BehavioralEvaluationImportController extends Controller implements HasMidd
             'remarks' => ['nullable', 'string'],
         ], $this->timestampRowRules());
 
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
         $rows = $validated['rows'];
         $errors = [];
         $warnings = [];
         $successCount = 0;
         $createdIds = [];
 
-<<<<<<< HEAD
-        // Group by trainee_email|date, preserving first-seen order within each group.
-        $groups = [];
-        foreach ($rows as $i => $row) {
-=======
         $distinctTrainerEmails = collect($rows)
             ->pluck('trainer_email')
             ->filter()
@@ -109,7 +81,6 @@ class BehavioralEvaluationImportController extends Controller implements HasMidd
                 $errors[] = "Row {$rowNum}: {$error}";
                 continue;
             }
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
             $key = trim($row['trainee_email']) . '|' . $row['date'];
             $groups[$key][] = ['row' => $row, 'index' => $i];
         }
@@ -120,25 +91,11 @@ class BehavioralEvaluationImportController extends Controller implements HasMidd
             $first = $group[0]['row'];
             $rowNum = $group[0]['index'] + 2;
 
-<<<<<<< HEAD
-            $trainee = Trainees::where('email', trim($first['trainee_email']))->first();
-=======
             ['trainee' => $trainee, 'warning' => $traineeWarning] = $this->resolveImportTrainee(trim($first['trainee_email']), $first['batch_code'] ?? null);
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
             if (! $trainee) {
                 $errors[] = "Row {$rowNum}: no trainee found with email \"{$first['trainee_email']}\" — run the Trainees import first.";
                 continue;
             }
-<<<<<<< HEAD
-            $trainer = User::where('email', trim($first['trainer_email']))->first();
-            if (! $trainer) {
-                $errors[] = "Row {$rowNum}: no trainer/user found with email \"{$first['trainer_email']}\".";
-                continue;
-            }
-
-            try {
-                $rowCreatedIds = DB::transaction(function () use ($group, $trainee, $trainer, &$warnings) {
-=======
             if ($traineeWarning) {
                 $warnings[] = "Row {$rowNum}: {$traineeWarning}";
             }
@@ -150,7 +107,6 @@ class BehavioralEvaluationImportController extends Controller implements HasMidd
 
             try {
                 $rowCreatedIds = DB::transaction(function () use ($group, $trainee, $trainer, $first, &$warnings) {
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
                     $evaluation = BehavioralEvaluation::firstOrNew([
                         'batch_id' => $trainee->batch_id,
                         'trainee_id' => $trainee->id,
@@ -158,15 +114,12 @@ class BehavioralEvaluationImportController extends Controller implements HasMidd
                     $evaluationIsNew = ! $evaluation->exists;
                     $evaluation->evaluator_id = $trainer->id;
                     $evaluation->remarks = collect($group)->pluck('row.remarks')->filter()->first();
-<<<<<<< HEAD
-=======
                     if ($evaluationIsNew) {
                         $timestamps = $this->importTimestamps($first);
                         $evaluation->created_at = $timestamps['created_at'];
                         $evaluation->updated_at = $timestamps['updated_at'];
                         $evaluation->timestamps = false;
                     }
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
                     $evaluation->save();
 
                     if (! $evaluationIsNew) {
@@ -183,17 +136,6 @@ class BehavioralEvaluationImportController extends Controller implements HasMidd
                     foreach ($group as $entry) {
                         $row = $entry['row'];
                         $entryRowNum = $entry['index'] + 2;
-<<<<<<< HEAD
-                        $question = BehavioralQuestion::whereRaw('LOWER(question) = ?', [mb_strtolower(trim($row['question_text']))])->first();
-                        if (! $question) {
-                            $warnings[] = "Row {$entryRowNum}: no matching question for \"{$row['question_text']}\" — answer skipped.";
-                            continue;
-                        }
-                        $answer = $evaluation->answers()->create([
-                            'question_id' => $question->id,
-                            'score' => $row['score'],
-                        ]);
-=======
                         $questionText = trim($row['question_text']);
                         $question = BehavioralQuestion::whereRaw('LOWER(question) = ?', [mb_strtolower($questionText)])->first();
                         if (! $question) {
@@ -210,7 +152,6 @@ class BehavioralEvaluationImportController extends Controller implements HasMidd
                             'score' => $row['score'],
                         ]);
                         $this->saveWithImportTimestamps($answer, $row);
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
                         if ($evaluationIsNew) {
                             $entries[] = ['model' => BehavioralEvaluationAnswer::class, 'id' => $answer->id];
                         }

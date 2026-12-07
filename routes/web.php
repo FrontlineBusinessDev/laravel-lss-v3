@@ -1,36 +1,5 @@
 <?php
 
-<<<<<<< HEAD
-use App\Http\Controllers\v1\GlobalSearchController;
-use App\Http\Controllers\v1\HomeController;
-use App\Http\Controllers\v1\Developer\Settings\AcademicController;
-use App\Http\Controllers\v1\Developer\Settings\AcademicIndustryController;
-use App\Http\Controllers\v1\Developer\Settings\AcademicLearningOutcomesController;
-use App\Http\Controllers\v1\Developer\Settings\AcademicLevelController;
-use App\Http\Controllers\v1\Developer\Settings\AcademicProgramController;
-use App\Http\Controllers\v1\Developer\Settings\GroupDiscountController;
-use App\Http\Controllers\v1\Developer\Settings\HoursDiscountController;
-use App\Http\Controllers\v1\Developer\Settings\LeaveCategoryController;
-use App\Http\Controllers\v1\Developer\Settings\PartnerSchoolsController;
-use App\Http\Controllers\v1\Developer\Settings\PaymentMethodsController;
-use App\Http\Controllers\v1\Developer\Settings\RatesController;
-use App\Http\Controllers\v1\Developer\Settings\RoleController;
-use App\Http\Controllers\v1\Developer\Settings\SettingController;
-use App\Http\Controllers\v1\Developer\Settings\ImportController;
-use App\Http\Controllers\v1\Developer\Settings\Import\AcademicImportController;
-use App\Http\Controllers\v1\Developer\Settings\Import\BatchImportController;
-use App\Http\Controllers\v1\Developer\Settings\Import\BehavioralEvaluationImportController;
-use App\Http\Controllers\v1\Developer\Settings\Import\CitationImportController;
-use App\Http\Controllers\v1\Developer\Settings\Import\ImportRollbackController;
-use App\Http\Controllers\v1\Developer\Settings\Import\LearningOutcomeImportController;
-use App\Http\Controllers\v1\Developer\Settings\Import\PartnerSchoolImportController;
-use App\Http\Controllers\v1\Developer\Settings\Import\PaymentImportController;
-use App\Http\Controllers\v1\Developer\Settings\Import\TaskImportController;
-use App\Http\Controllers\v1\Developer\Settings\Import\TraineeImportController;
-use App\Http\Controllers\v1\Developer\Settings\UserController;
-use App\Http\Controllers\v1\Developer\Settings\AcademicProgramTypeController;
-=======
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
 use App\Http\Controllers\v1\Developer\Announcement\AnnoucementController;
 use App\Http\Controllers\v1\Developer\Auth\AccountSetupController;
 use App\Http\Controllers\v1\Developer\Auth\ChangePasswordController;
@@ -448,25 +417,12 @@ Route::middleware('auth')->group(function () {
         // Users & Roles admin JSON API consumed by the settings DataTableField.
         // Coarse access is gated by the Spatie permission; UserController layers on
         // the creator-scoped role matrix, and RolesController is developer-only.
-<<<<<<< HEAD
-        Route::middleware('permission:' . Permissions::MANAGE_USERS)->group(function () {
-=======
         Route::middleware('permission:'.Permissions::MANAGE_USERS)->group(function () {
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
             Route::crudModule('/users', UserController::class, 'users');
             // Admin "Send password reset" action: queues the invite/reset email.
             Route::post('/users/{id}/reset-password', [UserController::class, 'sendPasswordReset'])
                 ->name('users.reset-password');
         });
-<<<<<<< HEAD
-        Route::middleware('permission:' . Permissions::MANAGE_ROLES)->group(function () {
-            Route::crudModule('/roles', RoleController::class, 'roles');
-        });
-        Route::middleware('permission:' . Permissions::MANAGE_SETTINGS_PARTNER_SCHOOLS)->group(function () {
-            Route::crudModule('/partner-schools', PartnerSchoolsController::class, 'partner-schools');
-        });
-        Route::middleware('permission:' . Permissions::MANAGE_SETTINGS_PAYMENT_METHODS)->group(function () {
-=======
         Route::middleware('permission:'.Permissions::MANAGE_ROLES)->group(function () {
             Route::crudModule('/roles', RoleController::class, 'roles');
         });
@@ -474,23 +430,15 @@ Route::middleware('auth')->group(function () {
             Route::crudModule('/partner-schools', PartnerSchoolsController::class, 'partner-schools');
         });
         Route::middleware('permission:'.Permissions::MANAGE_SETTINGS_PAYMENT_METHODS)->group(function () {
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
             Route::crudModule('/payment-methods', PaymentMethodsController::class, 'payment-methods');
         });
         // Leave category limits (max days / instances per category), enforced by
         // LeaveRequestController on submission. No dedicated permission constant
         // exists for this sub-module — gated by the umbrella `manage settings`.
-<<<<<<< HEAD
-        Route::middleware('permission:' . Permissions::MANAGE_SETTINGS)->group(function () {
-            Route::crudModule('/leave-categories', LeaveCategoryController::class, 'leave-categories');
-        });
-        Route::middleware('permission:' . Permissions::MANAGE_SETTINGS_ACADEMIC)
-=======
         Route::middleware('permission:'.Permissions::MANAGE_SETTINGS)->group(function () {
             Route::crudModule('/leave-categories', LeaveCategoryController::class, 'leave-categories');
         });
         Route::middleware('permission:'.Permissions::MANAGE_SETTINGS_ACADEMIC)
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
             ->prefix('academic')->name('academic.')->group(function () {
                 Route::get('/', [AcademicController::class, 'index'])->name('index');
                 Route::crudModule('/industry', AcademicIndustryController::class, 'industry');
@@ -502,11 +450,7 @@ Route::middleware('auth')->group(function () {
         // Rates & discount matrices: its own top-level Settings section (sibling
         // to Academic/Users/Partner Schools), with a "Default Rates" landing page
         // plus 2 further sub-pages.
-<<<<<<< HEAD
-        Route::middleware('permission:' . Permissions::MANAGE_SETTINGS_RATES)
-=======
         Route::middleware('permission:'.Permissions::MANAGE_SETTINGS_RATES)
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
             ->prefix('rates')->name('rates.')->group(function () {
                 Route::get('/', [RatesController::class, 'index'])->name('default.index');
                 Route::put('/', [RatesController::class, 'updateRates'])->name('default.update');
@@ -533,10 +477,7 @@ Route::middleware('auth')->group(function () {
     // product decision). See app/Http/Controllers/v1/Developer/Settings/Import/*.
     Route::middleware('role:admin|developer')->prefix('settings/import')->name('settings.import.')->group(function () {
         Route::get('/', [ImportController::class, 'index'])->name('index');
-<<<<<<< HEAD
-=======
         Route::get('/logs', [ImportController::class, 'logs'])->name('logs');
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
         Route::post('/academic/{type}', [AcademicImportController::class, 'import'])->name('academic');
         Route::post('/partner-schools', [PartnerSchoolImportController::class, 'import'])->name('partner-schools');
         Route::post('/batches', [BatchImportController::class, 'import'])->name('batches');
@@ -546,11 +487,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/behavioral-evaluations', [BehavioralEvaluationImportController::class, 'import'])->name('behavioral-evaluations');
         Route::post('/learning-outcomes', [LearningOutcomeImportController::class, 'import'])->name('learning-outcomes');
         Route::post('/citations', [CitationImportController::class, 'import'])->name('citations');
-<<<<<<< HEAD
-        Route::get('/logs', [ImportRollbackController::class, 'index'])->name('logs');
-=======
         Route::get('/logs/pagination-search', [ImportRollbackController::class, 'paginationSearch'])->name('logs.pagination-search');
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
         Route::post('/logs/{log}/rollback', [ImportRollbackController::class, 'rollback'])->name('logs.rollback');
     });
 
@@ -656,11 +593,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/leave', [TraineeLeaveController::class, 'index'])->name('leave');
         Route::get('/biometrics', [TraineeBiometricsController::class, 'index'])->name('biometrics');
         Route::get('/biometrics-data', [TraineeBiometricsController::class, 'records'])->name('biometrics.data');
-<<<<<<< HEAD
-        Route::middleware('permission:' . Permissions::MANAGE_OWN_EVALUATION)
-=======
         Route::middleware('permission:'.Permissions::MANAGE_OWN_EVALUATION)
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
             ->prefix('evaluations')->name('evaluations.')->group(function () {
                 Route::get('/', [TraineeEvaluationsController::class, 'index'])->name('index');
                 Route::get('/gateway', [TraineeEvaluationsController::class, 'gateway'])->name('gateway');

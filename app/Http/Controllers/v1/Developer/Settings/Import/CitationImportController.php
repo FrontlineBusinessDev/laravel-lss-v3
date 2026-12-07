@@ -34,13 +34,6 @@ class CitationImportController extends Controller implements HasMiddleware
         $validated = $request->validate([
             'file_name' => ['nullable', 'string'],
             'rows' => ['required', 'array', 'min:1'],
-<<<<<<< HEAD
-            'rows.*.industry' => ['required', 'string'],
-            'rows.*.program_type' => ['required', 'string'],
-            'rows.*.message' => ['required', 'string'],
-        ]);
-
-=======
         ]);
 
         $rowRules = array_merge([
@@ -49,7 +42,6 @@ class CitationImportController extends Controller implements HasMiddleware
             'message' => ['required', 'string'],
         ], $this->timestampRowRules());
 
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
         $errors = [];
         $warnings = ['Imported citation templates carry legacy "(Placeholder)" tokens as-is — rewrite them to this app\'s {{token}} syntax before issuing certificates from them.'];
         $successCount = 0;
@@ -57,11 +49,6 @@ class CitationImportController extends Controller implements HasMiddleware
 
         foreach ($validated['rows'] as $i => $row) {
             $rowNum = $i + 2;
-<<<<<<< HEAD
-            $body = trim($row['message']);
-            if ($body === '') {
-                $errors[] = "Row {$rowNum}: message is required.";
-=======
             if ($error = $this->validateRow($row, $rowRules)) {
                 $errors[] = "Row {$rowNum}: {$error}";
 
@@ -78,21 +65,10 @@ class CitationImportController extends Controller implements HasMiddleware
             if (CertificateCitation::where('title', $title)->exists()) {
                 $errors[] = "Row {$rowNum}: duplicate citation template \"{$title}\" — skipped.";
 
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
                 continue;
             }
 
             try {
-<<<<<<< HEAD
-                $citation = DB::transaction(fn () => CertificateCitation::create([
-                    'title' => "{$row['industry']} – {$row['program_type']} (imported)",
-                    'applies_to' => 'trainee',
-                    'body_text' => $body,
-                    'status' => 'active',
-                    'critical' => false,
-                    'created_by' => auth()->id(),
-                ]));
-=======
                 $citation = DB::transaction(function () use ($title, $body, $row) {
                     $citation = new CertificateCitation([
                         'title' => $title,
@@ -106,7 +82,6 @@ class CitationImportController extends Controller implements HasMiddleware
 
                     return $citation;
                 });
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
                 $createdIds[] = ['model' => CertificateCitation::class, 'id' => $citation->id];
                 $successCount++;
             } catch (\Throwable $e) {
