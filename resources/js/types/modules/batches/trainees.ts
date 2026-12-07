@@ -25,6 +25,7 @@ export interface TraineeRow extends Record<string, unknown> {
 // which doesn't know about the terminated lifecycle stage.
 const BATCH_TRAINEE_STATUS_FILTER_PAIRS = [
     { value: '', label: 'All Status' },
+    { value: 'pending', label: 'Pending' },
     { value: 'active', label: 'Active' },
     { value: 'terminated', label: 'Terminated' },
     { value: 'inactive', label: 'Archived' },

@@ -2,7 +2,9 @@ import { useRef, useState } from 'react';
 import {
     ArchiveRestore,
     Archive as ArchiveIcon,
+    ShieldCheck,
     ShieldOff,
+    ShieldX,
     Shuffle,
 } from 'lucide-react';
 import { Avatar } from '@/components/Avatar';
@@ -12,6 +14,8 @@ import type { CardActions } from '@/components/table';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
 import { RowMenu, type RowMenuAction } from '@/components/RowMenu';
 import BatchDetailLayout from '@/layouts/batches/BatchDetailLayout';
+import { useToast } from '@/components/Toast';
+import { apiFetchJson } from '@/lib/apiFetch';
 import { cn } from '@/lib/utils';
 import type { StatusKind } from '@/types/reusable/status-kind';
 import type { AppBatches } from '@/types/modules/batches/batches';
@@ -20,11 +24,13 @@ import { columns } from '@/types/modules/batches/trainees';
 import { GRID } from '@/types/reusable/data-table';
 import { Link } from '@inertiajs/react';
 import { TransferTraineeModal } from './TransferTraineeModal';
+import { DeclineTraineeModal } from './DeclineTraineeModal';
 import { TerminateTraineeModal } from './TerminateTraineeModal';
 
 const PERMISSION = 'manage trainees';
 const TRAINEE_GRID = 'sm:grid-cols-[1.8fr_1.4fr_0.9fr_0.9fr_2.5rem]!';
 const TRAINEE_STATUS: Record<string, StatusKind> = {
+    pending: 'pending',
     active: 'active',
     inactive: 'archived',
     completed: 'completed',
@@ -41,6 +47,8 @@ export default function BatchTraineesPage({ record, registrationUrl }: Props) {
     const [terminateTarget, setTerminateTarget] = useState<TraineeRow | null>(
         null,
     );
+    const [declineTarget, setDeclineTarget] = useState<TraineeRow | null>(null);
+    const { showToast } = useToast();
     const refreshRef = useRef<(() => void) | undefined>(undefined);
 
     const listHeader = (
@@ -51,41 +59,73 @@ export default function BatchTraineesPage({ record, registrationUrl }: Props) {
         />
     );
 
+    const approve = async (row: TraineeRow) => {
+        try {
+            await apiFetchJson(`/trainees/${row.id}/approve`, {
+                method: 'POST',
+                body: JSON.stringify({ batch_id: record.id }),
+            });
+            showToast('Trainee approved', 'success');
+            refreshRef.current?.();
+        } catch (err: unknown) {
+            showToast(
+                err instanceof Error ? err.message : 'Approval failed',
+                'error',
+            );
+        }
+    };
+
     const renderRow = (row: TraineeRow, actions: CardActions) => {
         const name = `${row.first_name} ${row.last_name}`.trim();
         const badge = TRAINEE_STATUS[row.status] ?? 'active';
         const isArchived = row.status === 'inactive';
         const isTerminated = row.status === 'terminated';
+        const isPending = row.status === 'pending';
 
-        const menuActions: RowMenuAction[] = [
-            !isTerminated && !isArchived
-                ? {
-                      label: 'Transfer',
-                      icon: Shuffle,
-                      onClick: () => setTransferTarget(row),
-                  }
-                : null,
-            !isTerminated && !isArchived
-                ? {
-                      label: 'Terminate',
-                      icon: ShieldOff,
-                      danger: true,
-                      onClick: () => setTerminateTarget(row),
-                  }
-                : null,
-            isArchived
-                ? {
-                      label: 'Restore',
-                      icon: ArchiveRestore,
-                      onClick: actions.onRestore,
-                  }
-                : {
-                      label: 'Archive',
-                      icon: ArchiveIcon,
-                      onClick: actions.onArchive,
-                      disabled: !actions.canArchive || isTerminated,
-                  },
+        const pendingActions: RowMenuAction[] = [
+            {
+                label: 'Approve',
+                icon: ShieldCheck,
+                onClick: () => approve(row),
+            },
+            {
+                label: 'Decline',
+                icon: ShieldX,
+                danger: true,
+                onClick: () => setDeclineTarget(row),
+            },
         ];
+        const menuActions: RowMenuAction[] = isPending
+            ? pendingActions
+            : [
+                  !isTerminated && !isArchived
+                      ? {
+                            label: 'Transfer',
+                            icon: Shuffle,
+                            onClick: () => setTransferTarget(row),
+                        }
+                      : null,
+                  !isTerminated && !isArchived
+                      ? {
+                            label: 'Terminate',
+                            icon: ShieldOff,
+                            danger: true,
+                            onClick: () => setTerminateTarget(row),
+                        }
+                      : null,
+                  isArchived
+                      ? {
+                            label: 'Restore',
+                            icon: ArchiveRestore,
+                            onClick: actions.onRestore,
+                        }
+                      : {
+                            label: 'Archive',
+                            icon: ArchiveIcon,
+                            onClick: actions.onArchive,
+                            disabled: !actions.canArchive || isTerminated,
+                        },
+              ];
 
         return (
             <div
@@ -94,7 +134,7 @@ export default function BatchTraineesPage({ record, registrationUrl }: Props) {
                     'hover:bg-slate-50',
                     GRID,
                     TRAINEE_GRID,
-                    row.status !== 'active' && 'opacity-60',
+                    !['active', 'pending'].includes(row.status) && 'opacity-60',
                 )}
                 data-cy="trainees-div-2"
             >
@@ -157,6 +197,12 @@ export default function BatchTraineesPage({ record, registrationUrl }: Props) {
                 onClose={() => setTerminateTarget(null)}
                 trainee={terminateTarget}
                 onTerminated={() => refreshRef.current?.()}
+            />
+            <DeclineTraineeModal
+                open={declineTarget !== null}
+                onClose={() => setDeclineTarget(null)}
+                trainee={declineTarget}
+                onDeclined={() => refreshRef.current?.()}
             />
         </BatchDetailLayout>
     );
