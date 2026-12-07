@@ -28,15 +28,6 @@ class PartnerSchoolImportController extends Controller implements HasMiddleware
         $validated = $request->validate([
             'file_name' => ['nullable', 'string'],
             'rows' => ['required', 'array', 'min:1'],
-<<<<<<< HEAD
-            'rows.*.school_name' => ['required', 'string', 'max:255'],
-            'rows.*.abbreviation' => ['nullable', 'string', 'max:50'],
-            'rows.*.contact_person' => ['nullable', 'string'],
-            'rows.*.contact_email' => ['nullable', 'string', 'max:255'],
-            'rows.*.address' => ['nullable', 'string'],
-        ]);
-
-=======
         ]);
 
         $rowRules = array_merge([
@@ -47,20 +38,16 @@ class PartnerSchoolImportController extends Controller implements HasMiddleware
             'address' => ['nullable', 'string'],
         ], $this->timestampRowRules());
 
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
         $errors = [];
         $successCount = 0;
         $createdIds = [];
 
         foreach ($validated['rows'] as $i => $row) {
             $rowNum = $i + 2;
-<<<<<<< HEAD
-=======
             if ($error = $this->validateRow($row, $rowRules)) {
                 $errors[] = "Row {$rowNum}: {$error}";
                 continue;
             }
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
             $name = trim($row['school_name']);
             if ($name === '') {
                 $errors[] = "Row {$rowNum}: school_name is required.";
@@ -76,17 +63,6 @@ class PartnerSchoolImportController extends Controller implements HasMiddleware
                 $contactPerson = trim($row['contact_person'] ?? '');
                 $parts = $contactPerson !== '' ? preg_split('/\s+/', $contactPerson, 2) : [];
 
-<<<<<<< HEAD
-                $school = DB::transaction(fn () => PartnerSchools::create([
-                    'status' => Statuses::ACTIVE,
-                    'school_name' => $name,
-                    'abbreviation' => $row['abbreviation'] ?? null,
-                    'contact_first_name' => $parts[0] ?? null,
-                    'contact_last_name' => $parts[1] ?? null,
-                    'contact_email' => $row['contact_email'] ?? null,
-                    'physical_address' => $row['address'] ?? null,
-                ]));
-=======
                 $school = DB::transaction(function () use ($name, $row, $parts) {
                     $school = new PartnerSchools([
                         'status' => Statuses::ACTIVE,
@@ -101,7 +77,6 @@ class PartnerSchoolImportController extends Controller implements HasMiddleware
 
                     return $school;
                 });
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
                 $createdIds[] = ['model' => PartnerSchools::class, 'id' => $school->id];
                 $successCount++;
             } catch (\Throwable $e) {

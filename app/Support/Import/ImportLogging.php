@@ -3,9 +3,6 @@
 namespace App\Support\Import;
 
 use App\Models\SettingsImportLog;
-<<<<<<< HEAD
-use Illuminate\Http\JsonResponse;
-=======
 use App\Models\Trainees;
 use App\Models\User;
 use App\Support\Statuses;
@@ -17,14 +14,11 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
 
 /** Shared response/audit-log helper for every Settings > Import phase controller. */
 trait ImportLogging
 {
     /**
-<<<<<<< HEAD
-=======
      * Matches an existing trainer by email, or creates one — mirroring the real "add staff" flow in
      * UserController (random unusable password, trainer role), except the account is left inactive and
      * no invite email is sent, since it's provisional (name guessed from the email address) and shouldn't
@@ -338,7 +332,6 @@ trait ImportLogging
     }
 
     /**
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
      * @param list<string> $errors per-row error messages, index-aligned isn't required — just surfaced to the admin
      * @param list<string> $warnings non-fatal notices (e.g. "unmatched question skipped")
      * @param list<array<string, mixed>> $createdIds ordered `{model, id}` (or `{model: 'pivot:trainee_learning_outcome', trainee_id, outcome_id}`)
@@ -370,10 +363,7 @@ trait ImportLogging
             'error_count' => $errorCount,
             'status' => $status,
             'warnings' => $warnings,
-<<<<<<< HEAD
-=======
             'errors' => $errors,
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
             'created_ids' => $createdIds,
         ]);
 

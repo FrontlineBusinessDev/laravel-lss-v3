@@ -2,24 +2,6 @@
 
 namespace App\Http\Controllers\v1\Developer\Settings\Import;
 
-<<<<<<< HEAD
-use App\Http\Controllers\v1\Controller;
-use App\Models\SettingsImportLog;
-use App\Models\Trainees;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Routing\Controllers\HasMiddleware;
-use Illuminate\Routing\Controllers\Middleware;
-
-/**
- * Lists recent Settings > Import runs and rolls one back by deleting exactly
- * the records it created (tracked in SettingsImportLog::created_ids, see
- * ImportLogging::finishImport()), in reverse creation order. Rows that only
- * matched/updated a pre-existing record were never tracked and are left
- * alone — rollback only ever undoes genuinely-new data.
- */
-class ImportRollbackController extends Controller implements HasMiddleware
-{
-=======
 use App\Http\Controllers\v1\BaseController;
 use App\Models\SettingsImportLog;
 use App\Models\Trainees;
@@ -50,30 +32,17 @@ class ImportRollbackController extends BaseController
 
     protected string $sortBy = 'created_at';
 
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
     public static function middleware(): array
     {
         return [new Middleware(['auth', 'role:admin|developer', 'throttle:60,1'])];
     }
 
-<<<<<<< HEAD
-    /** GET /settings/import/logs */
-    public function index(): JsonResponse
-    {
-        $logs = SettingsImportLog::with(['importedBy:id,first_name,last_name,email', 'rolledBackBy:id,first_name,last_name,email'])
-            ->latest()
-            ->limit(50)
-            ->get();
-
-        return response()->json(['success' => true, 'data' => $logs]);
-=======
     protected function newQuery(): Builder
     {
         return parent::newQuery()->with([
             'importedBy:id,first_name,last_name,email',
             'rolledBackBy:id,first_name,last_name,email',
         ]);
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
     }
 
     /** POST /settings/import/logs/{log}/rollback */

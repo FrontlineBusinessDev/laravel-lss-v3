@@ -63,8 +63,6 @@ export default function SettingsPrimaryLayout({
     const { can, hasRole } = usePermission(); // Used to permission
     const { url } = usePage(); // Used to automatically highlight the active tab
     const canImport = hasRole('admin') || hasRole('developer');
-<<<<<<< HEAD
-=======
 
     const visibleLinks = NAV_LINKS.filter((link) =>
         link.permission === null ? canImport : can(link.permission),
@@ -72,7 +70,6 @@ export default function SettingsPrimaryLayout({
     const activeHref =
         visibleLinks.find((link) => url.startsWith(link.href))?.href ??
         visibleLinks[0]?.href;
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
 
     return (
         <>
@@ -99,21 +96,8 @@ export default function SettingsPrimaryLayout({
                     className="lss-scrollbar mb-4 hidden sm:flex sm:gap-5 sm:overflow-x-auto sm:border-b sm:border-neutral-200 sm:pl-0.5"
                     data-cy="settings-primary-layout-div-4"
                 >
-<<<<<<< HEAD
-                    {NAV_LINKS.map((link) => {
-                        // 2. Filter tabs out dynamically based on user permissions
-                        // (role, for the Import tab, which has no permission).
-                        const visible = link.permission === null ? canImport : can(link.permission);
-                        if (!visible) {
-                            return null;
-                        }
-
-                        // 3. Determine if the link is currently active
-                        const isActive = url.startsWith(link.href);
-=======
                     {visibleLinks.map((link) => {
                         const isActive = link.href === activeHref;
->>>>>>> 7319bfe45d3b4647f65d540a49f9a4bbf6a8518a
 
                         return (
                             <Link
