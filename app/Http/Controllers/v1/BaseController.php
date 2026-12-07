@@ -410,11 +410,18 @@ abstract class BaseController extends ApiController
     {
         $terms = preg_split('/\s+/', trim($search), -1, PREG_SPLIT_NO_EMPTY);
 
-        $query->where(function (Builder $outer) use ($columns, $terms) {
+        $grammar = $query->getQuery()->getGrammar();
+
+        // LOWER() on both sides: plain LIKE is case-sensitive on PostgreSQL and on
+        // case-sensitive MySQL collations.
+        $query->where(function (Builder $outer) use ($columns, $terms, $grammar) {
             foreach ($terms as $term) {
-                $outer->where(function (Builder $inner) use ($columns, $term) {
+                $outer->where(function (Builder $inner) use ($columns, $term, $grammar) {
                     foreach ($columns as $column) {
-                        $inner->orWhere($column, 'like', "%{$term}%");
+                        $inner->orWhereRaw(
+                            "LOWER({$grammar->wrap($column)}) LIKE ?",
+                            ["%" . mb_strtolower($term) . "%"],
+                        );
                     }
                 });
             }
