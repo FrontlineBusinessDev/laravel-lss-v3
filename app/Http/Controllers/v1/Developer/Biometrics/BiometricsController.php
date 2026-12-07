@@ -38,7 +38,7 @@ class BiometricsController extends Controller
             ))
             ->when($validated['search'] ?? null, fn($q, $term) => $q->whereHas(
                 'trainee',
-                fn($t) => $t->where(DB::raw("concat(first_name, ' ', last_name)"), 'like', "%{$term}%"),
+                fn($t) => $t->whereLike(DB::raw("concat(first_name, ' ', last_name)"), "%{$term}%"),
             ))
             // whereDate(), not where(): the 'date' cast round-trips through storage as
             // "Y-m-d H:i:s", so a plain string '<=' comparison would corrupt range matches.

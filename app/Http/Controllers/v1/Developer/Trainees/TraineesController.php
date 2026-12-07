@@ -396,8 +396,8 @@ class TraineesController extends BaseController
             ->where('status', self::STATUS_ACTIVE)
             ->with(['batch:id,batch_code', 'documents:id,trainee_id,status,document_type'])
             ->when($search !== '', fn(Builder $q) => $q->where(function (Builder $q) use ($search) {
-                $q->where('first_name', 'like', "%{$search}%")
-                    ->orWhere('last_name', 'like', "%{$search}%");
+                $q->whereLike('first_name', "%{$search}%")
+                    ->orWhereLike('last_name', "%{$search}%");
             }))
             ->orderBy('last_name')
             ->limit(100)

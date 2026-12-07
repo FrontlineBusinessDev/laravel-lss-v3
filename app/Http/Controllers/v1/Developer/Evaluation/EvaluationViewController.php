@@ -159,9 +159,9 @@ class EvaluationViewController extends Controller implements HasMiddleware
         $search = trim((string) $request->input('search', ''));
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
-                $q->where('respondent', 'like', "%{$search}%")
-                    ->orWhere('evaluated', 'like', "%{$search}%")
-                    ->orWhere('scope_detail', 'like', "%{$search}%");
+                $q->whereLike('respondent', "%{$search}%")
+                    ->orWhereLike('evaluated', "%{$search}%")
+                    ->orWhereLike('scope_detail', "%{$search}%");
             });
         }
 

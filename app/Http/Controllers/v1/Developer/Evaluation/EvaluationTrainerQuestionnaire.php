@@ -103,7 +103,7 @@ class EvaluationTrainerQuestionnaire extends BaseController
             ->where('academic_industry_id', $validated['academic_industry_id'])
             ->when(
                 $validated['search'] ?? null,
-                fn($q, $search) => $q->where('question', 'like', "%{$search}%"),
+                fn($q, $search) => $q->whereLike('question', "%{$search}%"),
             )
             ->when($validated['status'] ?? null, fn($q, $status) => $q->where('status', $status))
             ->with('creator:id,first_name,last_name')

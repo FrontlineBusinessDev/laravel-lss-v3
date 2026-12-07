@@ -55,8 +55,8 @@ class TasksController extends ApiController
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
-                $q->where('task', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
+                $q->whereLike('task', "%{$search}%")
+                    ->orWhereLike('description', "%{$search}%");
             });
         }
 

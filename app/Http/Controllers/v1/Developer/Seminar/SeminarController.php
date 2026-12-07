@@ -26,7 +26,7 @@ class SeminarController extends Controller
         $q = $request->string('q')->toString();
 
         $query = Seminar::query()
-            ->when($q !== '', fn($query) => $query->where('topic', 'like', "%{$q}%"))
+            ->when($q !== '', fn($query) => $query->whereLike('topic', "%{$q}%"))
             ->orderBy('topic');
 
         $paginator = $query->paginate(
