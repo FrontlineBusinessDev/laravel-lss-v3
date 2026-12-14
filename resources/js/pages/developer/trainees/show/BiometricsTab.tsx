@@ -6,7 +6,10 @@ import { Dropdown } from '@/components/Dropdown';
 import { Modal } from '@/components/Modal';
 import { useToast } from '@/components/Toast';
 import { useDashboardWidget } from '@/hooks/use-dashboard-widget';
-import { missingPunchLabel, toImportRow } from '@/pages/developer/biometrics/biometricsUtils';
+import {
+    missingPunchLabel,
+    toImportRow,
+} from '@/pages/developer/biometrics/biometricsUtils';
 import type { ParsedRow } from '@/pages/developer/biometrics/biometricsUtils';
 import { BiometricsPrint } from '@/pages/developer/biometrics/BiometricsPrint';
 import { ImportCsvModal } from '@/pages/developer/biometrics/ImportCsvModal';
@@ -79,7 +82,7 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                     data-cy="biometrics-tab-div-1"
                 >
                     <div
-                        className="no-print mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
+                        className="no-print mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
                         data-cy="biometrics-tab-div-2"
                     >
                         <div data-cy="biometrics-tab-div-3">
@@ -93,15 +96,46 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                                 className="mt-0.5 text-sm text-neutral-500"
                                 data-cy="biometrics-tab-p-attendance-logs-for"
                             >
-                                Attendance logs for {trainee.name}. Import a
-                                CSV to add records, or manage/edit existing
-                                records in Admin {'>'} Biometrics.
+                                Attendance logs for {trainee.name}. Import a CSV
+                                to add records, or manage/edit existing records
+                                in Admin {'>'} Biometrics.
                             </p>
                         </div>
                         <div
-                            className="flex flex-wrap items-end gap-2"
+                            className="flex shrink-0 flex-wrap items-center gap-2"
                             data-cy="biometrics-tab-div-6"
                         >
+                            <button
+                                onClick={() => setImportOpen(true)}
+                                className={PILL_SECONDARY}
+                                data-cy="biometrics-tab-button-import"
+                            >
+                                <Upload
+                                    size={16}
+                                    data-cy="biometrics-tab-upload-icon"
+                                />{' '}
+                                Import CSV
+                            </button>
+                            <button
+                                onClick={() => setPreviewOpen(true)}
+                                disabled={records.length === 0}
+                                className={PILL_SECONDARY}
+                                data-cy="biometrics-tab-button-print"
+                            >
+                                <Printer
+                                    size={16}
+                                    data-cy="biometrics-tab-printer-14"
+                                />{' '}
+                                Print preview
+                            </button>
+                        </div>
+                    </div>
+
+                    <div
+                        className="no-print mb-5 flex flex-wrap items-end gap-3 border-t border-neutral-100 pt-4"
+                        data-cy="biometrics-tab-div-filters"
+                    >
+                        <div className="contents">
                             <div data-cy="biometrics-tab-div-training-period">
                                 <label
                                     className="mb-1 block text-xs font-semibold text-neutral-500"
@@ -148,29 +182,6 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                                     data-cy="biometrics-tab-input-date-2"
                                 />
                             </div>
-                            <button
-                                onClick={() => setImportOpen(true)}
-                                className={PILL_SECONDARY}
-                                data-cy="biometrics-tab-button-import"
-                            >
-                                <Upload
-                                    size={16}
-                                    data-cy="biometrics-tab-upload-icon"
-                                />{' '}
-                                Import CSV
-                            </button>
-                            <button
-                                onClick={() => setPreviewOpen(true)}
-                                disabled={records.length === 0}
-                                className={PILL_SECONDARY}
-                                data-cy="biometrics-tab-button-print"
-                            >
-                                <Printer
-                                    size={16}
-                                    data-cy="biometrics-tab-printer-14"
-                                />{' '}
-                                Print preview
-                            </button>
                         </div>
                     </div>
 
@@ -269,25 +280,35 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                                                 className="px-4 py-3.5 text-neutral-500"
                                                 data-cy="biometrics-tab-td-27"
                                             >
-                                                {r.on_leave ? '—' : r.morning_time_in ?? '—'}
+                                                {r.on_leave
+                                                    ? '—'
+                                                    : (r.morning_time_in ??
+                                                      '—')}
                                             </td>
                                             <td
                                                 className="px-4 py-3.5 text-neutral-500"
                                                 data-cy="biometrics-tab-td-lunch"
                                             >
-                                                {r.on_leave ? '—' : r.lunch_time_out ?? '—'}
+                                                {r.on_leave
+                                                    ? '—'
+                                                    : (r.lunch_time_out ?? '—')}
                                             </td>
                                             <td
                                                 className="px-4 py-3.5 text-neutral-500"
                                                 data-cy="biometrics-tab-td-afternoon"
                                             >
-                                                {r.on_leave ? '—' : r.afternoon_time_in ?? '—'}
+                                                {r.on_leave
+                                                    ? '—'
+                                                    : (r.afternoon_time_in ??
+                                                      '—')}
                                             </td>
                                             <td
                                                 className="px-4 py-3.5 text-neutral-500"
                                                 data-cy="biometrics-tab-td-28"
                                             >
-                                                {r.on_leave ? '—' : r.day_time_out ?? '—'}
+                                                {r.on_leave
+                                                    ? '—'
+                                                    : (r.day_time_out ?? '—')}
                                             </td>
                                             <td
                                                 className="px-4 py-3.5 font-mono text-xs text-neutral-500"
