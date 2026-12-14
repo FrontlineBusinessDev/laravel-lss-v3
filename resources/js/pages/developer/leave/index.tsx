@@ -24,7 +24,7 @@ import { LeaveDetailsModal } from './LeaveDetailsModal';
 const PERMISSION = 'manage leave';
 
 const LEAVE_GRID =
-    'sm:grid-cols-[minmax(7.5rem,1.8fr)_minmax(4.5rem,0.8fr)_minmax(5rem,1.3fr)_minmax(6.5rem,1.5fr)_minmax(3.5rem,0.7fr)_minmax(5.5rem,0.9fr)_8rem]! xl:grid-cols-[minmax(7.5rem,1.8fr)_minmax(4.5rem,0.8fr)_minmax(5rem,1.3fr)_minmax(6.5rem,1.5fr)_minmax(3.5rem,0.7fr)_minmax(5.5rem,0.9fr)_12rem]!';
+    'sm:grid-cols-[minmax(7.5rem,1.8fr)_minmax(4.5rem,0.8fr)_minmax(5rem,1.3fr)_minmax(6.5rem,1.5fr)_minmax(3.5rem,0.7fr)_minmax(5.5rem,0.9fr)_8rem]! xl:grid-cols-[minmax(7.5rem,1.8fr)_minmax(4.5rem,0.8fr)_minmax(5rem,1.3fr)_minmax(6.5rem,1.5fr)_minmax(3.5rem,0.7fr)_minmax(5.5rem,0.9fr)_14rem]!';
 /** Icon-only below xl, icon + label from xl up. */
 const ACTION_BTN =
     'inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-pill text-[13px] font-bold transition-colors disabled:opacity-60 xl:w-auto xl:px-3.5';
