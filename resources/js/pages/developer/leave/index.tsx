@@ -25,7 +25,8 @@ import { LeaveDetailsModal } from './LeaveDetailsModal';
 
 const PERMISSION = 'manage leave';
 
-const LEAVE_GRID = 'sm:grid-cols-[1.9fr_0.8fr_1fr_1.6fr_0.7fr_0.9fr_12.5rem]!';
+const LEAVE_GRID =
+    'sm:grid-cols-[minmax(9rem,1.8fr)_minmax(5rem,0.8fr)_minmax(6rem,1.3fr)_minmax(7rem,1.5fr)_minmax(4rem,0.7fr)_minmax(6rem,0.9fr)_12.5rem]!';
 const listHeader = (
     <SettingsListHeader
         grid={LEAVE_GRID}
@@ -164,7 +165,7 @@ export default function LeaveManagementPage() {
                 <div className="truncate text-sm text-neutral-500">
                     {row.leave_category?.name ?? '—'}
                 </div>
-                <div className="text-sm whitespace-nowrap">
+                <div className="text-sm">
                     {formatDate(row.leave_date)} – {formatDate(row.return_date)}
                 </div>
                 <div className="text-sm font-semibold whitespace-nowrap">
