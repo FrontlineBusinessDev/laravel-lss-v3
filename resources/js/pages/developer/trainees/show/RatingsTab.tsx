@@ -30,15 +30,15 @@ export default function RatingsTab({ trainee }: { trainee: TraineeDetail }) {
                 )}
 
                 <div
-                    className="rounded-lg border border-neutral-200 bg-white p-5"
+                    className="rounded-[20px] border border-neutral-200 bg-white p-6 shadow-card"
                     data-cy="ratings-tab-div-2"
                 >
                     <div
-                        className="mb-4 flex items-center justify-between"
+                        className="mb-5 flex flex-wrap items-center justify-between gap-3"
                         data-cy="ratings-tab-div-3"
                     >
                         <h3
-                            className="text-sm font-semibold text-ink"
+                            className="text-base font-bold text-ink"
                             data-cy="ratings-tab-h3-task-ratings"
                         >
                             Task ratings
@@ -56,7 +56,7 @@ export default function RatingsTab({ trainee }: { trainee: TraineeDetail }) {
 
                     {trainee.task_ratings.length === 0 && (
                         <div
-                            className="rounded-md border border-dashed border-neutral-200 p-6 text-center text-sm text-neutral-500"
+                            className="rounded-2xl border border-dashed border-neutral-200 p-8 text-center text-sm text-neutral-500"
                             data-cy="ratings-tab-div-no-task-ratings-recorded-yet"
                         >
                             No task ratings recorded yet.
@@ -67,7 +67,7 @@ export default function RatingsTab({ trainee }: { trainee: TraineeDetail }) {
                         {trainee.task_ratings.map((r) => (
                             <div
                                 key={r.id}
-                                className="rounded-md border border-neutral-200 p-3.5"
+                                className="rounded-2xl border border-neutral-200 p-4"
                                 data-cy="ratings-tab-div-8"
                             >
                                 <div
@@ -76,7 +76,7 @@ export default function RatingsTab({ trainee }: { trainee: TraineeDetail }) {
                                 >
                                     <div className="flex items-center gap-2">
                                         <span
-                                            className="text-sm font-medium text-ink"
+                                            className="text-[15px] font-bold text-ink"
                                             data-cy="ratings-tab-span-10"
                                         >
                                             {r.task_name ?? 'Untitled task'}
@@ -91,14 +91,14 @@ export default function RatingsTab({ trainee }: { trainee: TraineeDetail }) {
                                 </div>
                                 {r.comments && (
                                     <p
-                                        className="text-xs leading-relaxed text-neutral-600"
+                                        className="text-sm leading-relaxed text-neutral-500"
                                         data-cy="ratings-tab-p-12"
                                     >
                                         {r.comments}
                                     </p>
                                 )}
                                 <div
-                                    className="mt-2 text-xs text-neutral-400"
+                                    className="mt-2 text-xs text-neutral-500"
                                     data-cy="ratings-tab-div-evaluated-by"
                                 >
                                     {r.evaluator
@@ -112,15 +112,15 @@ export default function RatingsTab({ trainee }: { trainee: TraineeDetail }) {
                 </div>
 
                 <div
-                    className="rounded-lg border border-neutral-200 bg-white p-5"
+                    className="rounded-[20px] border border-neutral-200 bg-white p-6 shadow-card"
                     data-cy="ratings-tab-div-behavioral"
                 >
                     <div
-                        className="mb-4 flex items-center justify-between"
+                        className="mb-5 flex flex-wrap items-center justify-between gap-3"
                         data-cy="ratings-tab-div-behavioral-header"
                     >
                         <h3
-                            className="text-sm font-semibold text-ink"
+                            className="text-base font-bold text-ink"
                             data-cy="ratings-tab-h3-behavioral-ratings"
                         >
                             Behavioral ratings
@@ -138,7 +138,7 @@ export default function RatingsTab({ trainee }: { trainee: TraineeDetail }) {
 
                     {trainee.behavioral_evaluations.length === 0 && (
                         <div
-                            className="rounded-md border border-dashed border-neutral-200 p-6 text-center text-sm text-neutral-500"
+                            className="rounded-2xl border border-dashed border-neutral-200 p-8 text-center text-sm text-neutral-500"
                             data-cy="ratings-tab-div-no-behavioral-ratings-recorded-yet"
                         >
                             No behavioral evaluation recorded yet.
@@ -154,7 +154,7 @@ export default function RatingsTab({ trainee }: { trainee: TraineeDetail }) {
                             {evaluation.answers.map((answer) => (
                                 <div
                                     key={answer.id}
-                                    className="rounded-md border border-neutral-200 p-3.5"
+                                    className="rounded-2xl border border-neutral-200 p-4"
                                     data-cy="ratings-tab-div-behavioral-answer"
                                 >
                                     <div
@@ -162,7 +162,7 @@ export default function RatingsTab({ trainee }: { trainee: TraineeDetail }) {
                                         data-cy="ratings-tab-div-behavioral-answer-header"
                                     >
                                         <span
-                                            className="text-sm font-medium text-ink"
+                                            className="text-[15px] font-bold text-ink"
                                             data-cy="ratings-tab-span-behavioral-question"
                                         >
                                             {answer.question?.question ?? 'Untitled question'}
@@ -177,7 +177,7 @@ export default function RatingsTab({ trainee }: { trainee: TraineeDetail }) {
                                     </div>
                                     {answer.text_answer && (
                                         <p
-                                            className="text-xs leading-relaxed text-neutral-600"
+                                            className="text-sm leading-relaxed text-neutral-500"
                                             data-cy="ratings-tab-p-behavioral-text-answer"
                                         >
                                             {answer.text_answer}
@@ -187,15 +187,15 @@ export default function RatingsTab({ trainee }: { trainee: TraineeDetail }) {
                             ))}
                             {evaluation.remarks && (
                                 <div
-                                    className="rounded-md border border-neutral-200 bg-neutral-50 p-3.5 text-xs text-neutral-600"
+                                    className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-500"
                                     data-cy="ratings-tab-div-behavioral-remarks"
                                 >
-                                    <span className="font-medium text-ink">Remarks: </span>
+                                    <span className="font-bold text-ink">Remarks: </span>
                                     {evaluation.remarks}
                                 </div>
                             )}
                             <div
-                                className="text-xs text-neutral-400"
+                                className="text-xs text-neutral-500"
                                 data-cy="ratings-tab-div-behavioral-evaluated-by"
                             >
                                 {evaluation.evaluator
