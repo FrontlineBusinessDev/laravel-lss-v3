@@ -3,7 +3,6 @@ import { Eye, EyeOff } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { Button } from '@/components/Button';
-import { LogoLockup } from '@/components/Logo';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { Link } from '@/lib/router-compat';
 import { cn } from '@/lib/utils';
@@ -67,17 +66,23 @@ export default function LoginPage({ status }: { status?: string }) {
                         t.card,
                     )}
                 >
-                    <div className="mb-6 flex justify-center">
-                        {dark ? (
-                            <img
-                                src="/images/frontline-logo-white.webp"
-                                alt="Frontline business solutions"
-                                width={176}
-                                className="block h-auto w-44"
-                            />
-                        ) : (
-                            <LogoLockup />
-                        )}
+                    <div
+                        className="mb-6 flex flex-col items-center gap-3"
+                        data-cy="logo-div-2"
+                    >
+                        <img
+                            src={
+                                dark
+                                    ? '/images/frontline-logo-white.webp'
+                                    : '/images/frontline-logo.webp'
+                            }
+                            alt="Frontline business solutions"
+                            width={208}
+                            className="block h-auto w-52"
+                        />
+                        <span className="rounded-pill bg-brand-500 px-3 py-1 text-[10px] font-semibold tracking-widest text-white">
+                            LEARNING SOLUTIONS
+                        </span>
                     </div>
                     <h1
                         className={cn(
