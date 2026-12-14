@@ -4,7 +4,7 @@ import TaskRatingPage from '@/pages/developer/ratings/TaskRatingPage';
 export default function TaskRatingTabPage() {
     return (
         <RatingsPrimaryLayout>
-            <TaskRatingPage batchLookupUrl="/batches/lookup" />
+            <TaskRatingPage batchLookupUrl="/batches/lookup" soft />
         </RatingsPrimaryLayout>
     );
 }

@@ -1,6 +1,7 @@
 import { taskRatingsService } from '@/api-service-layer/admin/task-ratings';
 import { formatDateTime } from '@/lib/date';
 import { Button } from '@/components/Button';
+import { softTextareaCls } from '@/components/form/Field';
 import { Modal } from '@/components/Modal';
 import { RatingInput } from '@/components/RatingInput';
 import { StatCard } from '@/components/StatCard';
@@ -18,6 +19,10 @@ import type {
 } from '@/types/modules/ratings/task-rating';
 import type { FieldOption } from '@/types/reusable/fields';
 import { ClipboardList, History, Printer } from 'lucide-react';
+import {
+    PILL_PRIMARY,
+    PILL_SECONDARY,
+} from '@/pages/developer/batches/ui/BatchDetailParts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RatingSheetPrint } from './RatingSheetPrint';
 
@@ -25,6 +30,80 @@ interface BatchOption {
     id: number;
     batch_code: string;
 }
+function SaveButton({
+    soft,
+    full,
+    update,
+    onClick,
+    'data-cy': dataCy,
+}: {
+    soft: boolean;
+    full: boolean;
+    update: boolean;
+    onClick: () => void;
+    'data-cy': string;
+}) {
+    const label = update ? 'Update' : 'Save';
+    if (soft) {
+        return (
+            <button
+                type="button"
+                onClick={onClick}
+                className={`${PILL_PRIMARY} ${full ? 'flex-1 justify-center' : ''}`}
+                data-cy={dataCy}
+            >
+                {label}
+            </button>
+        );
+    }
+    return (
+        <Button
+            size="sm"
+            variant="primary"
+            className={full ? 'flex-1' : undefined}
+            onClick={onClick}
+            data-cy={dataCy}
+        >
+            {label}
+        </Button>
+    );
+}
+
+function HistoryButton({
+    soft,
+    onClick,
+    'data-cy': dataCy,
+}: {
+    soft: boolean;
+    onClick: () => void;
+    'data-cy': string;
+}) {
+    if (soft) {
+        return (
+            <button
+                type="button"
+                onClick={onClick}
+                className={PILL_SECONDARY}
+                data-cy={dataCy}
+            >
+                <History size={16} />
+                History
+            </button>
+        );
+    }
+    return (
+        <Button
+            size="sm"
+            variant="ghost"
+            icon={History}
+            onClick={onClick}
+            data-cy={dataCy}
+        >
+            History
+        </Button>
+    );
+}
+
 function personName(p: TaskRatingPerson | null): string {
     return p ? `${p.first_name} ${p.last_name}`.trim() : '—';
 }
@@ -56,10 +135,13 @@ interface TaskRatingPageProps {
      * scoped `/trainer/batches/lookup` so the dropdown never lists batches
      * outside what the backend would actually let them rate. */
     batchLookupUrl?: string;
+    /** Redesigned look (developer/admin Ratings). */
+    soft?: boolean;
 }
 
 export default function TaskRatingPage({
     batchLookupUrl = '/batches/lookup',
+    soft = false,
 }: TaskRatingPageProps) {
     const { showToast } = useToast();
     const [batchesCache, setBatchesCache] = useState<BatchOption[]>([]);
@@ -94,13 +176,17 @@ export default function TaskRatingPage({
                 });
                 return merged;
             });
-            return data.map((b) => ({ value: String(b.id), label: b.batch_code }));
+            return data.map((b) => ({
+                value: String(b.id),
+                label: b.batch_code,
+            }));
         },
         [batchLookupUrl],
     );
     const getBatchLabel = useCallback(
         (v: unknown) =>
-            batchesCache.find((b) => String(b.id) === String(v))?.batch_code ?? '',
+            batchesCache.find((b) => String(b.id) === String(v))?.batch_code ??
+            '',
         [batchesCache],
     );
     const batchLabel = getBatchLabel(batchId);
@@ -108,7 +194,9 @@ export default function TaskRatingPage({
     const loadTaskOptions = useCallback(
         async (q: string): Promise<FieldOption[]> => {
             const filtered = q
-                ? taskOptions.filter((t) => t.toLowerCase().includes(q.toLowerCase()))
+                ? taskOptions.filter((t) =>
+                      t.toLowerCase().includes(q.toLowerCase()),
+                  )
                 : taskOptions;
             return filtered.map((t) => ({ value: t, label: t }));
         },
@@ -135,7 +223,8 @@ export default function TaskRatingPage({
 
     const ratingsForTask = useMemo(() => ratings.map(toTaskRating), [ratings]);
     const average = ratingsForTask.length
-        ? ratingsForTask.reduce((sum, r) => sum + r.rating, 0) / ratingsForTask.length
+        ? ratingsForTask.reduce((sum, r) => sum + r.rating, 0) /
+          ratingsForTask.length
         : 0;
     function draftFor(traineeId: string, existing?: TaskRatingEntry) {
         return (
@@ -165,10 +254,15 @@ export default function TaskRatingPage({
     }
     async function saveRating(traineeId: string, traineeName: string) {
         if (!batchId) return;
-        const existing = ratings.find((r) => r.trainee_id === Number(traineeId));
+        const existing = ratings.find(
+            (r) => r.trainee_id === Number(traineeId),
+        );
         const draft = draftFor(traineeId, existing);
         if (!draft.rating) {
-            showToast('Enter a rating between 1 and 100 before saving.', 'error');
+            showToast(
+                'Enter a rating between 1 and 100 before saving.',
+                'error',
+            );
             return;
         }
         try {
@@ -184,7 +278,9 @@ export default function TaskRatingPage({
             const entries = await taskRatingsService.entries(batchId, taskName);
             setRatings(entries);
             showToast(
-                existing ? `Rating updated for ${traineeName}.` : `Rating saved for ${traineeName}.`,
+                existing
+                    ? `Rating updated for ${traineeName}.`
+                    : `Rating saved for ${traineeName}.`,
                 'success',
             );
         } catch {
@@ -214,26 +310,47 @@ export default function TaskRatingPage({
                     Evaluate trainees on completed tasks, projects, and
                     deliverables.
                 </p>
-                <Button
-                    variant="secondary"
-                    size="sm"
-                    icon={Printer}
-                    disabled={!canPrint}
-                    onClick={() => window.print()}
-                    data-cy="task-rating-page-button-4"
-                >
-                    Print rating sheet
-                </Button>
+                {soft ? (
+                    <button
+                        type="button"
+                        className={PILL_SECONDARY}
+                        disabled={!canPrint}
+                        onClick={() => window.print()}
+                        data-cy="task-rating-page-button-4"
+                    >
+                        <Printer size={16} />
+                        Print rating sheet
+                    </button>
+                ) : (
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        icon={Printer}
+                        disabled={!canPrint}
+                        onClick={() => window.print()}
+                        data-cy="task-rating-page-button-4"
+                    >
+                        Print rating sheet
+                    </Button>
+                )}
             </div>
 
             {/* Step 1 + 2 — Batch → Task/Project */}
             <div
-                className="no-print mb-4 flex flex-wrap items-end gap-3 rounded-lg border border-neutral-200 bg-white p-3.5"
+                className={
+                    soft
+                        ? 'no-print mb-4 flex flex-wrap items-end gap-3.5 rounded-[20px] border border-neutral-200 bg-white p-5 shadow-card'
+                        : 'no-print mb-4 flex flex-wrap items-end gap-3 rounded-lg border border-neutral-200 bg-white p-3.5'
+                }
                 data-cy="task-rating-page-div-5"
             >
                 <div className="w-56" data-cy="task-rating-page-div-6">
                     <label
-                        className="mb-1 block text-[11px] font-medium text-neutral-500"
+                        className={
+                            soft
+                                ? 'mb-1.5 block text-xs font-bold text-neutral-500'
+                                : 'mb-1 block text-[11px] font-medium text-neutral-500'
+                        }
                         data-cy="task-rating-page-label-1-batch"
                     >
                         1. Batch
@@ -252,7 +369,11 @@ export default function TaskRatingPage({
                 </div>
                 <div className="w-64" data-cy="task-rating-page-div-9">
                     <label
-                        className="mb-1 block text-[11px] font-medium text-neutral-500"
+                        className={
+                            soft
+                                ? 'mb-1.5 block text-xs font-bold text-neutral-500'
+                                : 'mb-1 block text-[11px] font-medium text-neutral-500'
+                        }
                         data-cy="task-rating-page-label-2-task-project"
                     >
                         2. Task / project
@@ -268,20 +389,36 @@ export default function TaskRatingPage({
                         }}
                     />
                 </div>
-                {taskName && (
-                    <StatCard
-                        label="Task average rating"
-                        value={average ? `${average.toFixed(1)} / 100` : '—'}
-                        tone="accent"
-                        className="w-44"
-                        data-cy="task-rating-page-stat-card-task-average-rating"
-                    />
-                )}
+                {taskName &&
+                    (soft ? (
+                        <div className="min-w-44 rounded-2xl border border-neutral-200 bg-brand-50 px-[18px] py-3">
+                            <div className="text-xs font-bold text-neutral-500">
+                                Task average rating
+                            </div>
+                            <div className="text-[26px] font-extrabold tracking-tight text-brand-700">
+                                {average ? `${average.toFixed(1)} / 100` : '—'}
+                            </div>
+                        </div>
+                    ) : (
+                        <StatCard
+                            label="Task average rating"
+                            value={
+                                average ? `${average.toFixed(1)} / 100` : '—'
+                            }
+                            tone="accent"
+                            className="w-44"
+                            data-cy="task-rating-page-stat-card-task-average-rating"
+                        />
+                    ))}
             </div>
 
             {!batchId && (
                 <div
-                    className="no-print rounded-lg border border-dashed border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500"
+                    className={
+                        soft
+                            ? 'no-print rounded-[20px] border border-dashed border-neutral-300 bg-white p-12 text-center text-sm text-neutral-500'
+                            : 'no-print rounded-lg border border-dashed border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500'
+                    }
                     data-cy="task-rating-page-div-select-a-batch-then-a-task"
                 >
                     <ClipboardList
@@ -296,7 +433,11 @@ export default function TaskRatingPage({
 
             {batchId && !taskName && (
                 <div
-                    className="no-print rounded-lg border border-dashed border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500"
+                    className={
+                        soft
+                            ? 'no-print rounded-[20px] border border-dashed border-neutral-300 bg-white p-12 text-center text-sm text-neutral-500'
+                            : 'no-print rounded-lg border border-dashed border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500'
+                    }
                     data-cy="task-rating-page-div-15"
                 >
                     {taskOptions.length === 0
@@ -309,17 +450,29 @@ export default function TaskRatingPage({
             {batchId && taskName && (
                 <>
                     <div
-                        className="no-print mb-3 rounded-lg border border-neutral-200 bg-brand-50 px-4 py-3"
+                        className={
+                            soft
+                                ? 'no-print mb-3 rounded-[20px] border border-neutral-200 bg-brand-50 px-5 py-4'
+                                : 'no-print mb-3 rounded-lg border border-neutral-200 bg-brand-50 px-4 py-3'
+                        }
                         data-cy="task-rating-page-div-16"
                     >
                         <div
-                            className="text-[11px] font-medium tracking-wide text-brand-600 uppercase"
+                            className={
+                                soft
+                                    ? 'text-[11px] font-extrabold tracking-widest text-brand-700 uppercase'
+                                    : 'text-[11px] font-medium tracking-wide text-brand-600 uppercase'
+                            }
                             data-cy="task-rating-page-div-rating-task"
                         >
                             Rating task
                         </div>
                         <div
-                            className="text-lg font-semibold text-ink"
+                            className={
+                                soft
+                                    ? 'text-[22px] font-extrabold tracking-tight text-ink'
+                                    : 'text-lg font-semibold text-ink'
+                            }
                             data-cy="task-rating-page-div-18"
                         >
                             {taskName}
@@ -327,7 +480,11 @@ export default function TaskRatingPage({
                     </div>
 
                     <div
-                        className="no-print hidden overflow-hidden rounded-lg border border-neutral-200 bg-white sm:block"
+                        className={
+                            soft
+                                ? 'no-print hidden overflow-hidden rounded-[20px] border border-neutral-200 bg-white shadow-card sm:block'
+                                : 'no-print hidden overflow-hidden rounded-lg border border-neutral-200 bg-white sm:block'
+                        }
                         data-cy="task-rating-page-div-19"
                     >
                         <div
@@ -340,7 +497,11 @@ export default function TaskRatingPage({
                             >
                                 <thead data-cy="task-rating-page-thead-22">
                                     <tr
-                                        className="bg-neutral-50 text-left text-xs font-medium text-neutral-500"
+                                        className={
+                                            soft
+                                                ? 'bg-neutral-50 text-left text-xs font-bold text-neutral-500'
+                                                : 'bg-neutral-50 text-left text-xs font-medium text-neutral-500'
+                                        }
                                         data-cy="task-rating-page-tr-23"
                                     >
                                         <th
@@ -412,6 +573,7 @@ export default function TaskRatingPage({
                                                 >
                                                     <RatingInput
                                                         value={draft.rating}
+                                                        soft={soft}
                                                         onChange={(v) =>
                                                             setDraft(
                                                                 traineeId,
@@ -456,7 +618,11 @@ export default function TaskRatingPage({
                                                             )
                                                         }
                                                         placeholder="What this task involved..."
-                                                        className="w-full min-w-[180px] resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                                                        className={
+                                                            soft
+                                                                ? `${softTextareaCls} min-w-[180px]`
+                                                                : 'w-full min-w-[180px] resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none'
+                                                        }
                                                         data-cy="task-rating-page-textarea-description"
                                                     />
                                                 </td>
@@ -479,7 +645,11 @@ export default function TaskRatingPage({
                                                             )
                                                         }
                                                         placeholder="Feedback for this trainee on this task..."
-                                                        className="w-full min-w-[220px] resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                                                        className={
+                                                            soft
+                                                                ? `${softTextareaCls} min-w-[220px]`
+                                                                : 'w-full min-w-[220px] resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none'
+                                                        }
                                                         data-cy="task-rating-page-textarea-set-draft"
                                                     />
                                                 </td>
@@ -491,9 +661,10 @@ export default function TaskRatingPage({
                                                         className="flex flex-col items-end gap-1.5"
                                                         data-cy="task-rating-page-div-39"
                                                     >
-                                                        <Button
-                                                            size="sm"
-                                                            variant="primary"
+                                                        <SaveButton
+                                                            soft={soft}
+                                                            full={false}
+                                                            update={!!existing}
                                                             onClick={() =>
                                                                 saveRating(
                                                                     traineeId,
@@ -501,25 +672,17 @@ export default function TaskRatingPage({
                                                                 )
                                                             }
                                                             data-cy="task-rating-page-button-save-rating"
-                                                        >
-                                                            {existing
-                                                                ? 'Update'
-                                                                : 'Save'}
-                                                        </Button>
+                                                        />
                                                         {existingApi && (
-                                                            <Button
-                                                                size="sm"
-                                                                variant="ghost"
-                                                                icon={History}
+                                                            <HistoryButton
+                                                                soft={soft}
                                                                 onClick={() =>
                                                                     openHistory(
                                                                         existingApi,
                                                                     )
                                                                 }
                                                                 data-cy="task-rating-page-button-set-history-for"
-                                                            >
-                                                                History
-                                                            </Button>
+                                                            />
                                                         )}
                                                     </div>
                                                 </td>
@@ -560,7 +723,11 @@ export default function TaskRatingPage({
                             return (
                                 <div
                                     key={traineeId}
-                                    className="rounded-lg border border-neutral-200 bg-white p-3.5"
+                                    className={
+                                        soft
+                                            ? 'rounded-[20px] border border-neutral-200 bg-white p-4 shadow-card'
+                                            : 'rounded-lg border border-neutral-200 bg-white p-3.5'
+                                    }
                                     data-cy="task-rating-page-div-45"
                                 >
                                     <div
@@ -580,6 +747,7 @@ export default function TaskRatingPage({
                                     >
                                         <RatingInput
                                             value={draft.rating}
+                                            soft={soft}
                                             onChange={(v) =>
                                                 setDraft(
                                                     traineeId,
@@ -608,14 +776,17 @@ export default function TaskRatingPage({
                                             setDraft(
                                                 traineeId,
                                                 {
-                                                    description:
-                                                        e.target.value,
+                                                    description: e.target.value,
                                                 },
                                                 existingApi,
                                             )
                                         }
                                         placeholder="What this task involved..."
-                                        className="mb-2.5 w-full resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                                        className={
+                                            soft
+                                                ? `${softTextareaCls} mb-2.5`
+                                                : 'mb-2.5 w-full resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none'
+                                        }
                                         data-cy="task-rating-page-textarea-description-2"
                                     />
                                     <textarea
@@ -631,36 +802,34 @@ export default function TaskRatingPage({
                                             )
                                         }
                                         placeholder="Feedback for this trainee on this task..."
-                                        className="mb-2.5 w-full resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                                        className={
+                                            soft
+                                                ? `${softTextareaCls} mb-2.5`
+                                                : 'mb-2.5 w-full resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none'
+                                        }
                                         data-cy="task-rating-page-textarea-set-draft-2"
                                     />
                                     <div
                                         className="flex gap-2"
                                         data-cy="task-rating-page-div-53"
                                     >
-                                        <Button
-                                            size="sm"
-                                            variant="primary"
-                                            className="flex-1"
+                                        <SaveButton
+                                            soft={soft}
+                                            full={true}
+                                            update={!!existing}
                                             onClick={() =>
                                                 saveRating(traineeId, name)
                                             }
                                             data-cy="task-rating-page-button-save-rating-2"
-                                        >
-                                            {existing ? 'Update' : 'Save'}
-                                        </Button>
+                                        />
                                         {existingApi && (
-                                            <Button
-                                                size="sm"
-                                                variant="ghost"
-                                                icon={History}
+                                            <HistoryButton
+                                                soft={soft}
                                                 onClick={() =>
                                                     openHistory(existingApi)
                                                 }
                                                 data-cy="task-rating-page-button-set-history-for-2"
-                                            >
-                                                History
-                                            </Button>
+                                            />
                                         )}
                                     </div>
                                 </div>
@@ -684,6 +853,8 @@ export default function TaskRatingPage({
                 onClose={() => setHistoryFor(null)}
                 title={`Rating history – ${historyFor ? personName(historyFor.trainee) : ''}`}
                 maxWidth={480}
+                variant={soft ? 'soft' : undefined}
+                icon={soft ? <History size={20} /> : undefined}
                 data-cy="task-rating-page-modal-set-history-for"
             >
                 {historyFor && (

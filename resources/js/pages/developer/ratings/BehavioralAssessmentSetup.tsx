@@ -2,9 +2,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FolderPlus, Plus, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { behavioralQuestionsService } from '@/api-service-layer/admin/behavioral-ratings';
-import { Button } from '@/components/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { softInputCls } from '@/components/form/Field';
 import { Modal } from '@/components/Modal';
+import { PILL_PRIMARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import { useToast } from '@/components/Toast';
 import type { BehavioralQuestion } from '@/types/modules/ratings/behavioral';
 import BehavioralQuestionModal from './BehavioralQuestionModal';
@@ -186,27 +187,28 @@ export function BehavioralAssessmentSetup() {
         <div>
             <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
-                    <h2 className="text-sm font-semibold text-ink">
+                    <h2 className="text-lg font-extrabold text-ink">
                         Trainer evaluation for trainees questionnaire
                     </h2>
-                    <p className="text-xs text-neutral-500">
+                    <p className="mt-0.5 text-sm text-neutral-500">
                         {activeCount} active of {questions.length} total
                         {selected ? ` in "${selected}"` : ''} &middot; organized
                         into sections, with rated statements and
                         written-feedback items.
                     </p>
                 </div>
-                <Button
-                    variant="primary"
-                    icon={Plus}
+                <button
+                    type="button"
+                    className={PILL_PRIMARY}
                     disabled={selected === null}
                     onClick={() => {
                         setEditRow(null);
                         setQuestionModalOpen(true);
                     }}
                 >
+                    <Plus size={16} />
                     Add question
-                </Button>
+                </button>
             </div>
 
             <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -216,10 +218,10 @@ export function BehavioralAssessmentSetup() {
                         type="button"
                         onClick={() => setSelected(section)}
                         className={
-                            'rounded-pill px-3 py-1.5 text-xs font-medium transition-colors ' +
+                            'h-10 rounded-pill px-4 text-sm font-bold transition-colors ' +
                             (selected === section
-                                ? 'bg-brand-500 text-white'
-                                : 'border border-neutral-200 text-neutral-600 hover:bg-neutral-50')
+                                ? 'bg-brand-500 text-white shadow-sm'
+                                : 'border border-neutral-200 bg-white text-neutral-600 hover:bg-brand-50')
                         }
                     >
                         {section}
@@ -228,7 +230,7 @@ export function BehavioralAssessmentSetup() {
                 <button
                     type="button"
                     onClick={openAddSet}
-                    className="inline-flex items-center gap-1.5 rounded-pill border border-dashed border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-500 hover:bg-neutral-50"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-pill border border-dashed border-neutral-300 px-4 text-sm font-bold text-neutral-500 hover:bg-brand-50"
                 >
                     <FolderPlus size={13} />
                     Add section
@@ -238,21 +240,21 @@ export function BehavioralAssessmentSetup() {
             <div className="mb-3 flex items-center gap-2">
                 <div className="relative flex-1">
                     <Search
-                        size={14}
-                        className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-neutral-400"
+                        size={16}
+                        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-neutral-400"
                     />
                     <input
                         type="text"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search questions..."
-                        className="h-9 w-full rounded-md border border-neutral-200 pr-2.5 pl-8 text-sm transition-colors hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                        className="h-11 w-full rounded-xl border border-neutral-200 bg-white pr-3 pl-9 text-sm transition-colors hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
                     />
                 </div>
                 <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="h-9 rounded-md border border-neutral-200 px-2.5 text-sm text-neutral-600"
+                    className="h-11 rounded-xl border border-neutral-200 bg-white px-3.5 text-sm text-neutral-600"
                 >
                     <option value="">All statuses</option>
                     <option value="active">Active</option>
@@ -261,7 +263,7 @@ export function BehavioralAssessmentSetup() {
             </div>
 
             {selected === null && (
-                <div className="rounded-md border border-dashed border-neutral-200 p-8 text-center text-sm text-neutral-500">
+                <div className="rounded-[20px] border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-500">
                     Add a section to start building this questionnaire.
                 </div>
             )}
@@ -269,13 +271,13 @@ export function BehavioralAssessmentSetup() {
             {selected !== null &&
                 questions.length === 0 &&
                 !questionsQuery.isLoading && (
-                    <div className="rounded-md border border-dashed border-neutral-200 p-8 text-center text-sm text-neutral-500">
+                    <div className="rounded-[20px] border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-500">
                         No questions yet in this section.
                     </div>
                 )}
 
             {selected !== null && questions.length > 0 && (
-                <div className="flex flex-col divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
+                <div className="flex flex-col divide-y divide-neutral-100 overflow-hidden rounded-[20px] border border-neutral-200 bg-white shadow-card">
                     {questions.map((q) => (
                         <BehavioralQuestionRow
                             key={q.id}
@@ -314,6 +316,8 @@ export function BehavioralAssessmentSetup() {
                 onClose={() => setAddSetOpen(false)}
                 title="Add section"
                 maxWidth={420}
+                variant="soft"
+                icon={<FolderPlus size={20} />}
             >
                 <div className="flex flex-col gap-3">
                     <p className="text-sm text-neutral-500">
@@ -324,15 +328,16 @@ export function BehavioralAssessmentSetup() {
                         value={newSetValue}
                         onChange={(e) => setNewSetValue(e.target.value)}
                         placeholder="Section name"
-                        className="h-9 rounded-md border border-neutral-200 px-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                        className={softInputCls}
                     />
-                    <Button
-                        variant="primary"
+                    <button
+                        type="button"
+                        className={`${PILL_PRIMARY} justify-center`}
                         disabled={!newSetValue.trim()}
                         onClick={() => confirmAddSet(newSetValue.trim())}
                     >
                         Continue
-                    </Button>
+                    </button>
                 </div>
             </Modal>
 

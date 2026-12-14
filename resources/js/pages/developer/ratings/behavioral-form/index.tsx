@@ -4,7 +4,7 @@ import { BehavioralAssessmentForm } from '@/pages/developer/ratings/BehavioralAs
 export default function BehavioralFormTabPage() {
     return (
         <RatingsPrimaryLayout>
-            <BehavioralAssessmentForm batchLookupUrl="/batches/lookup" />
+            <BehavioralAssessmentForm batchLookupUrl="/batches/lookup" soft />
         </RatingsPrimaryLayout>
     );
 }

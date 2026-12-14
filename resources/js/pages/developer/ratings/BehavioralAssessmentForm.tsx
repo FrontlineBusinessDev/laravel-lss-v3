@@ -2,7 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { formatDateTime } from '@/lib/date';
 import { ClipboardCheck, ClipboardList, Printer } from 'lucide-react';
 import { Button } from '@/components/Button';
+import { softTextareaCls } from '@/components/form/Field';
 import { Modal } from '@/components/Modal';
+import {
+    PILL_PRIMARY,
+    PILL_SECONDARY,
+} from '@/pages/developer/batches/ui/BatchDetailParts';
 import { RatingStars } from '@/components/RatingStars';
 import { StatCard } from '@/components/StatCard';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -51,10 +56,13 @@ function groupBySection(questions: BehavioralQuestion[]) {
 
 interface BehavioralAssessmentFormProps {
     batchLookupUrl?: string;
+    /** Redesigned look (developer/admin Ratings). */
+    soft?: boolean;
 }
 
 export function BehavioralAssessmentForm({
     batchLookupUrl = '/batches/lookup',
+    soft = false,
 }: BehavioralAssessmentFormProps) {
     const { showToast } = useToast();
     const [questions, setQuestions] = useState<BehavioralQuestion[]>([]);
@@ -90,13 +98,17 @@ export function BehavioralAssessmentForm({
                 });
                 return merged;
             });
-            return data.map((b) => ({ value: String(b.id), label: b.batch_code }));
+            return data.map((b) => ({
+                value: String(b.id),
+                label: b.batch_code,
+            }));
         },
         [batchLookupUrl],
     );
     const getBatchLabel = useCallback(
         (v: unknown) =>
-            batchesCache.find((b) => String(b.id) === String(v))?.batch_code ?? '',
+            batchesCache.find((b) => String(b.id) === String(v))?.batch_code ??
+            '',
         [batchesCache],
     );
     const batchLabel = getBatchLabel(batchId);
@@ -174,7 +186,10 @@ export function BehavioralAssessmentForm({
             return;
         }
         if (unansweredText.length > 0) {
-            showToast('Answer every written-feedback question before submitting.', 'error');
+            showToast(
+                'Answer every written-feedback question before submitting.',
+                'error',
+            );
             return;
         }
         setSaving(true);
@@ -186,7 +201,10 @@ export function BehavioralAssessmentForm({
                 answers: questions.map((q) =>
                     q.type === 'rating'
                         ? { question_id: q.id, score: draftScores[q.id] }
-                        : { question_id: q.id, text_answer: draftTexts[q.id]?.trim() },
+                        : {
+                              question_id: q.id,
+                              text_answer: draftTexts[q.id]?.trim(),
+                          },
                 ),
             });
             setEvaluations((prev) => ({
@@ -218,15 +236,27 @@ export function BehavioralAssessmentForm({
         <div>
             <div className="no-print mb-4">
                 <p className="text-sm text-neutral-500">
-                    Evaluate trainees using the Trainer Evaluation for
-                    Trainees questionnaire.
+                    Evaluate trainees using the Trainer Evaluation for Trainees
+                    questionnaire.
                 </p>
             </div>
 
             {/* Step 1 — Batch */}
-            <div className="no-print mb-4 flex flex-wrap items-end gap-3 rounded-lg border border-neutral-200 bg-white p-3.5">
+            <div
+                className={
+                    soft
+                        ? 'no-print mb-4 flex flex-wrap items-end gap-3.5 rounded-[20px] border border-neutral-200 bg-white p-5 shadow-card'
+                        : 'no-print mb-4 flex flex-wrap items-end gap-3 rounded-lg border border-neutral-200 bg-white p-3.5'
+                }
+            >
                 <div className="w-56">
-                    <label className="mb-1 block text-[11px] font-medium text-neutral-500">
+                    <label
+                        className={
+                            soft
+                                ? 'mb-1.5 block text-xs font-bold text-neutral-500'
+                                : 'mb-1 block text-[11px] font-medium text-neutral-500'
+                        }
+                    >
                         1. Batch
                     </label>
                     <AsyncSelectField
@@ -237,19 +267,43 @@ export function BehavioralAssessmentForm({
                         onChange={(v) => setBatchId((v as string) ?? '')}
                     />
                 </div>
-                {batchLabel && (
-                    <StatCard
-                        label="Evaluated"
-                        value={`${batchTrainees.filter((t) => evaluations[String(t.id)]).length} / ${batchTrainees.length}`}
-                        tone="accent"
-                        className="w-40"
-                    />
-                )}
+                {batchLabel &&
+                    (soft ? (
+                        <div className="min-w-44 rounded-2xl border border-neutral-200 bg-brand-50 px-[18px] py-3">
+                            <div className="text-xs font-bold text-neutral-500">
+                                Evaluated
+                            </div>
+                            <div className="text-[26px] font-extrabold tracking-tight text-brand-700">
+                                {
+                                    batchTrainees.filter(
+                                        (t) => evaluations[String(t.id)],
+                                    ).length
+                                }{' '}
+                                / {batchTrainees.length}
+                            </div>
+                        </div>
+                    ) : (
+                        <StatCard
+                            label="Evaluated"
+                            value={`${batchTrainees.filter((t) => evaluations[String(t.id)]).length} / ${batchTrainees.length}`}
+                            tone="accent"
+                            className="w-40"
+                        />
+                    ))}
             </div>
 
             {!batchLabel && (
-                <div className="no-print rounded-lg border border-dashed border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500">
-                    <ClipboardList size={22} className="mx-auto mb-2 text-neutral-300" />
+                <div
+                    className={
+                        soft
+                            ? 'no-print rounded-[20px] border border-dashed border-neutral-300 bg-white p-12 text-center text-sm text-neutral-500'
+                            : 'no-print rounded-lg border border-dashed border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500'
+                    }
+                >
+                    <ClipboardList
+                        size={22}
+                        className="mx-auto mb-2 text-neutral-300"
+                    />
                     Select a batch to view its trainees and open their
                     evaluation form.
                 </div>
@@ -257,15 +311,35 @@ export function BehavioralAssessmentForm({
 
             {/* Step 2 — Trainees */}
             {batchLabel && (
-                <div className="no-print overflow-hidden rounded-lg border border-neutral-200 bg-white">
+                <div
+                    className={
+                        soft
+                            ? 'no-print overflow-hidden rounded-[20px] border border-neutral-200 bg-white shadow-card'
+                            : 'no-print overflow-hidden rounded-lg border border-neutral-200 bg-white'
+                    }
+                >
                     <div className="lss-scrollbar overflow-x-auto">
                         <table className="w-full min-w-[640px] border-collapse text-sm">
                             <thead>
-                                <tr className="bg-neutral-50 text-left text-xs font-medium text-neutral-500">
-                                    <th className="px-4 py-2.5 font-medium">Trainee</th>
-                                    <th className="px-4 py-2.5 font-medium">Status</th>
-                                    <th className="px-4 py-2.5 font-medium">Overall score</th>
-                                    <th className="px-4 py-2.5 text-right font-medium">Actions</th>
+                                <tr
+                                    className={
+                                        soft
+                                            ? 'bg-neutral-50 text-left text-xs font-bold text-neutral-500'
+                                            : 'bg-neutral-50 text-left text-xs font-medium text-neutral-500'
+                                    }
+                                >
+                                    <th className="px-4 py-2.5 font-medium">
+                                        Trainee
+                                    </th>
+                                    <th className="px-4 py-2.5 font-medium">
+                                        Status
+                                    </th>
+                                    <th className="px-4 py-2.5 font-medium">
+                                        Overall score
+                                    </th>
+                                    <th className="px-4 py-2.5 text-right font-medium">
+                                        Actions
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -284,20 +358,30 @@ export function BehavioralAssessmentForm({
                                           )
                                         : 0;
                                     return (
-                                        <tr key={traineeId} className="border-t border-neutral-100 align-top">
+                                        <tr
+                                            key={traineeId}
+                                            className="border-t border-neutral-100 align-top"
+                                        >
                                             <td className="px-4 py-3">
                                                 <div className="font-medium text-ink">
                                                     {traineeName(tr)}
                                                 </div>
                                                 <div className="text-xs text-neutral-400">
-                                                    {tr.school?.school_name ?? '—'}
+                                                    {tr.school?.school_name ??
+                                                        '—'}
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3">
                                                 {existing ? (
                                                     <StatusBadge status="completed" />
                                                 ) : (
-                                                    <span className="inline-flex items-center rounded-pill bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-neutral-500">
+                                                    <span
+                                                        className={
+                                                            soft
+                                                                ? 'inline-flex items-center gap-1.5 rounded-pill border border-neutral-200 bg-neutral-50 px-3 py-1 text-xs font-bold text-neutral-500'
+                                                                : 'inline-flex items-center rounded-pill bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-neutral-500'
+                                                        }
+                                                    >
                                                         Not evaluated
                                                     </span>
                                                 )}
@@ -306,31 +390,84 @@ export function BehavioralAssessmentForm({
                                                 {existing ? (
                                                     <RatingStars value={avg} />
                                                 ) : (
-                                                    <span className="text-xs text-neutral-400">—</span>
+                                                    <span className="text-xs text-neutral-400">
+                                                        —
+                                                    </span>
                                                 )}
                                             </td>
                                             <td className="px-4 py-3">
                                                 <div className="flex flex-wrap items-center justify-end gap-1.5">
-                                                    <Button
-                                                        size="sm"
-                                                        variant="primary"
-                                                        icon={ClipboardCheck}
-                                                        onClick={() => openForm(tr)}
-                                                    >
-                                                        {existing ? 'Edit form' : 'Evaluate'}
-                                                    </Button>
-                                                    {existing && (
-                                                        <Button
-                                                            size="sm"
-                                                            variant="secondary"
-                                                            icon={Printer}
+                                                    {soft ? (
+                                                        <button
+                                                            type="button"
+                                                            className={
+                                                                PILL_PRIMARY
+                                                            }
                                                             onClick={() =>
-                                                                printEvaluation(traineeId, traineeName(tr))
+                                                                openForm(tr)
                                                             }
                                                         >
-                                                            Print
+                                                            <ClipboardCheck
+                                                                size={16}
+                                                            />
+                                                            {existing
+                                                                ? 'Edit form'
+                                                                : 'Evaluate'}
+                                                        </button>
+                                                    ) : (
+                                                        <Button
+                                                            size="sm"
+                                                            variant="primary"
+                                                            icon={
+                                                                ClipboardCheck
+                                                            }
+                                                            onClick={() =>
+                                                                openForm(tr)
+                                                            }
+                                                        >
+                                                            {existing
+                                                                ? 'Edit form'
+                                                                : 'Evaluate'}
                                                         </Button>
                                                     )}
+                                                    {existing &&
+                                                        (soft ? (
+                                                            <button
+                                                                type="button"
+                                                                className={
+                                                                    PILL_SECONDARY
+                                                                }
+                                                                onClick={() =>
+                                                                    printEvaluation(
+                                                                        traineeId,
+                                                                        traineeName(
+                                                                            tr,
+                                                                        ),
+                                                                    )
+                                                                }
+                                                            >
+                                                                <Printer
+                                                                    size={16}
+                                                                />
+                                                                Print
+                                                            </button>
+                                                        ) : (
+                                                            <Button
+                                                                size="sm"
+                                                                variant="secondary"
+                                                                icon={Printer}
+                                                                onClick={() =>
+                                                                    printEvaluation(
+                                                                        traineeId,
+                                                                        traineeName(
+                                                                            tr,
+                                                                        ),
+                                                                    )
+                                                                }
+                                                            >
+                                                                Print
+                                                            </Button>
+                                                        ))}
                                                 </div>
                                             </td>
                                         </tr>
@@ -338,7 +475,10 @@ export function BehavioralAssessmentForm({
                                 })}
                                 {batchTrainees.length === 0 && (
                                     <tr>
-                                        <td colSpan={4} className="px-4 py-10 text-center text-xs text-neutral-400">
+                                        <td
+                                            colSpan={4}
+                                            className="px-4 py-10 text-center text-xs text-neutral-400"
+                                        >
                                             No trainees found in this batch.
                                         </td>
                                     </tr>
@@ -356,6 +496,8 @@ export function BehavioralAssessmentForm({
                 title={`Trainer evaluation – ${formFor?.traineeName ?? ''}`}
                 description={batchLabel}
                 maxWidth={640}
+                variant={soft ? 'soft' : undefined}
+                icon={soft ? <ClipboardCheck size={20} /> : undefined}
             >
                 {formFor && (
                     <>
@@ -369,7 +511,13 @@ export function BehavioralAssessmentForm({
                                         {qs.map((q, i) => (
                                             <div key={q.id}>
                                                 {q.type === 'rating' ? (
-                                                    <div className="flex items-center justify-between gap-3 rounded-md border border-neutral-200 p-3">
+                                                    <div
+                                                        className={
+                                                            soft
+                                                                ? 'flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 p-3.5'
+                                                                : 'flex items-center justify-between gap-3 rounded-md border border-neutral-200 p-3'
+                                                        }
+                                                    >
                                                         <span className="text-sm text-ink">
                                                             <span className="mr-1.5 text-neutral-400">
                                                                 {i + 1}.
@@ -377,18 +525,31 @@ export function BehavioralAssessmentForm({
                                                             {q.question}
                                                         </span>
                                                         <RatingStars
-                                                            value={draftScores[q.id] ?? 0}
+                                                            value={
+                                                                draftScores[
+                                                                    q.id
+                                                                ] ?? 0
+                                                            }
                                                             onChange={(v) =>
-                                                                setDraftScores((prev) => ({
-                                                                    ...prev,
-                                                                    [q.id]: v,
-                                                                }))
+                                                                setDraftScores(
+                                                                    (prev) => ({
+                                                                        ...prev,
+                                                                        [q.id]:
+                                                                            v,
+                                                                    }),
+                                                                )
                                                             }
                                                             size={18}
                                                         />
                                                     </div>
                                                 ) : (
-                                                    <div className="rounded-md border border-neutral-200 p-3">
+                                                    <div
+                                                        className={
+                                                            soft
+                                                                ? 'rounded-2xl border border-neutral-200 p-3.5'
+                                                                : 'rounded-md border border-neutral-200 p-3'
+                                                        }
+                                                    >
                                                         <label className="mb-1.5 block text-sm text-ink">
                                                             <span className="mr-1.5 text-neutral-400">
                                                                 {i + 1}.
@@ -397,15 +558,28 @@ export function BehavioralAssessmentForm({
                                                         </label>
                                                         <textarea
                                                             rows={2}
-                                                            value={draftTexts[q.id] ?? ''}
+                                                            value={
+                                                                draftTexts[
+                                                                    q.id
+                                                                ] ?? ''
+                                                            }
                                                             onChange={(e) =>
-                                                                setDraftTexts((prev) => ({
-                                                                    ...prev,
-                                                                    [q.id]: e.target.value,
-                                                                }))
+                                                                setDraftTexts(
+                                                                    (prev) => ({
+                                                                        ...prev,
+                                                                        [q.id]:
+                                                                            e
+                                                                                .target
+                                                                                .value,
+                                                                    }),
+                                                                )
                                                             }
                                                             placeholder="Write your response..."
-                                                            className="w-full resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-2 text-sm text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                                                            className={
+                                                                soft
+                                                                    ? softTextareaCls
+                                                                    : 'w-full resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-2 text-sm text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none'
+                                                            }
                                                         />
                                                     </div>
                                                 )}
@@ -428,32 +602,67 @@ export function BehavioralAssessmentForm({
                                 <textarea
                                     rows={3}
                                     value={draftRemarks}
-                                    onChange={(e) => setDraftRemarks(e.target.value)}
+                                    onChange={(e) =>
+                                        setDraftRemarks(e.target.value)
+                                    }
                                     placeholder="Overall comments and recommendations for this trainee..."
-                                    className="w-full resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-2 text-sm text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                                    className={
+                                        soft
+                                            ? softTextareaCls
+                                            : 'w-full resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-2 text-sm text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none'
+                                    }
                                 />
                             </div>
                         </div>
 
                         <div className="flex gap-2">
-                            <Button
-                                variant="secondary"
-                                className="flex-1"
-                                onClick={() => setFormFor(null)}
-                                disabled={saving}
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                variant="primary"
-                                className="flex-1"
-                                onClick={submitForm}
-                                disabled={questions.length === 0 || saving}
-                            >
-                                {evaluations[formFor.traineeId]
-                                    ? 'Save changes'
-                                    : 'Submit evaluation'}
-                            </Button>
+                            {soft ? (
+                                <>
+                                    <button
+                                        type="button"
+                                        className={`${PILL_SECONDARY} flex-1 justify-center`}
+                                        onClick={() => setFormFor(null)}
+                                        disabled={saving}
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`${PILL_PRIMARY} flex-1 justify-center`}
+                                        onClick={submitForm}
+                                        disabled={
+                                            questions.length === 0 || saving
+                                        }
+                                    >
+                                        {evaluations[formFor.traineeId]
+                                            ? 'Save changes'
+                                            : 'Submit evaluation'}
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <Button
+                                        variant="secondary"
+                                        className="flex-1"
+                                        onClick={() => setFormFor(null)}
+                                        disabled={saving}
+                                    >
+                                        Cancel
+                                    </Button>
+                                    <Button
+                                        variant="primary"
+                                        className="flex-1"
+                                        onClick={submitForm}
+                                        disabled={
+                                            questions.length === 0 || saving
+                                        }
+                                    >
+                                        {evaluations[formFor.traineeId]
+                                            ? 'Save changes'
+                                            : 'Submit evaluation'}
+                                    </Button>
+                                </>
+                            )}
                         </div>
                     </>
                 )}
