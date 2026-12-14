@@ -51,3 +51,36 @@ export function RemarkPill({
         </span>
     );
 }
+
+export interface AttendanceCounts {
+    late: number;
+    undertime: number;
+    missing: number;
+    leave: number;
+}
+
+export function attendanceCounts(
+    rows: {
+        on_leave: boolean;
+        remarks: string | null;
+        exceptions: string[];
+    }[],
+): AttendanceCounts {
+    const counts: AttendanceCounts = {
+        late: 0,
+        undertime: 0,
+        missing: 0,
+        leave: 0,
+    };
+    for (const r of rows) {
+        if (r.on_leave) {
+            counts.leave++;
+            continue;
+        }
+        if (r.exceptions.length > 0) counts.missing++;
+        const tone = remarkTone(r.remarks);
+        if (tone === 'late') counts.late++;
+        if (tone === 'undertime') counts.undertime++;
+    }
+    return counts;
+}

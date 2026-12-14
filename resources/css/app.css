@@ -338,6 +338,11 @@
     .print-area * {
         visibility: visible;
     }
+    .print-area,
+    .print-area * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
     .print-area {
         position: absolute;
         inset: 0;
@@ -362,4 +367,13 @@
 }
 .dark .remark-purple {
     color: #d8b4fe;
+}
+.dark .force-light .remark-yellow {
+    color: var(--color-yellow-800);
+}
+.dark .force-light .remark-orange {
+    color: var(--color-orange-700);
+}
+.dark .force-light .remark-purple {
+    color: var(--color-purple-700);
 }

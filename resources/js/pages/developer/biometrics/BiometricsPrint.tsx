@@ -1,6 +1,12 @@
 import { LogoMark } from '@/components/Logo';
 import { formatDate } from '@/lib/date';
 import { summarizeAttendance } from '@/pages/developer/biometrics/biometricsUtils';
+import {
+  RemarkPill,
+  attendanceCounts,
+  remarkTone,
+  type RemarkTone
+} from '@/pages/developer/biometrics/RemarkPill';
 interface PrintRow {
   id: number | string;
   date: string;
@@ -35,6 +41,13 @@ export function BiometricsPrint({
   generatedAt,
   variant = 'print'
 }: BiometricsPrintProps) {
+  const counts = attendanceCounts(records);
+  const summaryPills: { tone: RemarkTone; label: string; count: number }[] = [
+    { tone: 'late', label: 'Late', count: counts.late },
+    { tone: 'undertime', label: 'Undertime', count: counts.undertime },
+    { tone: 'missing', label: 'Missing punches', count: counts.missing },
+    { tone: 'leave', label: 'On leave', count: counts.leave }
+  ];
   const sorted = [...records].sort((a, b) => a.date < b.date ? -1 : 1);
   const wrapperClass = variant === 'print' ? 'force-light hidden print:block print-area bg-white p-8 text-ink' : 'force-light bg-white p-6 text-ink border border-neutral-200 rounded-lg';
   return <div className={wrapperClass} data-cy="biometrics-print-div-1">
@@ -58,6 +71,12 @@ export function BiometricsPrint({
         <div data-cy="biometrics-print-div-16"><span className="font-semibold" data-cy="biometrics-print-span-batch">Batch:</span> {trainee.batchCode}</div>
         <div data-cy="biometrics-print-div-h"><span className="font-semibold" data-cy="biometrics-print-span-total-training-hours">Total Training Hours:</span> {Math.round(totalHours * 100) / 100}h</div>
         <div className="col-span-2" data-cy="biometrics-print-div-20"><span className="font-semibold" data-cy="biometrics-print-span-remarks">Remarks:</span> {summarizeAttendance(records)}</div>
+        <div className="col-span-2 flex flex-wrap items-center gap-2" data-cy="biometrics-print-div-summary-counts">
+          <span className="font-semibold">Summary:</span>
+          {summaryPills.map(p => <RemarkPill key={p.tone} tone={p.tone} size="sm" data-cy={`biometrics-print-summary-${p.tone}`}>
+              {p.label}: {p.count}
+            </RemarkPill>)}
+        </div>
       </div>
 
       <table className="w-full border-collapse text-[11px]" data-cy="biometrics-print-table-22">
@@ -81,7 +100,12 @@ export function BiometricsPrint({
               <td className="border border-ink px-2 py-1.5" data-cy="biometrics-print-td-34">{r.day_time_out ?? '—'}</td>
               <td className="border border-ink px-2 py-1.5 text-right" data-cy="biometrics-print-td-h">{r.total_hours}h</td>
               <td className="border border-ink px-2 py-1.5" data-cy="biometrics-print-td-36">
-                {r.on_leave ? r.remarks || 'On Leave' : r.exceptions.length > 0 ? r.exceptions.join(', ') : r.remarks || '—'}
+                <div className="flex flex-wrap items-center gap-1">
+                  {r.on_leave && <RemarkPill tone="leave" size="sm">{r.remarks || 'On Leave'}</RemarkPill>}
+                  {!r.on_leave && r.exceptions.length > 0 && <RemarkPill tone="missing" size="sm">{r.exceptions.join(', ')}</RemarkPill>}
+                  {!r.on_leave && r.remarks && (remarkTone(r.remarks) ? <RemarkPill tone={remarkTone(r.remarks)!} size="sm">{r.remarks}</RemarkPill> : r.exceptions.length === 0 && r.remarks)}
+                  {!r.on_leave && r.exceptions.length === 0 && !r.remarks && '—'}
+                </div>
               </td>
             </tr>)}
           {sorted.length === 0 && <tr data-cy="biometrics-print-tr-37">
