@@ -10,8 +10,6 @@ import { formatDate } from '@/lib/date';
 import { cn } from '@/lib/utils';
 import {
     PILL_BTN,
-    PILL_DANGER,
-    PILL_PRIMARY,
     PILL_SECONDARY,
 } from '@/pages/developer/batches/ui/BatchDetailParts';
 import { BatchStatusPill } from '@/pages/developer/batches/ui/BatchParts';
@@ -19,14 +17,17 @@ import { GRID } from '@/types/reusable/data-table';
 import type { StatusKind } from '@/types/reusable/status-kind';
 import type { LeaveRequests } from '@/types/modules/leave/leave-requests';
 import { columns } from '@/types/modules/leave/leave-requests';
-import { Eye, Trash2 } from 'lucide-react';
+import { Check, Eye, Trash2, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { LeaveDetailsModal } from './LeaveDetailsModal';
 
 const PERMISSION = 'manage leave';
 
 const LEAVE_GRID =
-    'sm:grid-cols-[minmax(7.5rem,1.8fr)_minmax(4.5rem,0.8fr)_minmax(5rem,1.3fr)_minmax(6.5rem,1.5fr)_minmax(3.5rem,0.7fr)_minmax(5.5rem,0.9fr)_12rem]!';
+    'sm:grid-cols-[minmax(7.5rem,1.8fr)_minmax(4.5rem,0.8fr)_minmax(5rem,1.3fr)_minmax(6.5rem,1.5fr)_minmax(3.5rem,0.7fr)_minmax(5.5rem,0.9fr)_8rem]! xl:grid-cols-[minmax(7.5rem,1.8fr)_minmax(4.5rem,0.8fr)_minmax(5rem,1.3fr)_minmax(6.5rem,1.5fr)_minmax(3.5rem,0.7fr)_minmax(5.5rem,0.9fr)_12rem]!';
+/** Icon-only below xl, icon + label from xl up. */
+const ACTION_BTN =
+    'inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-pill text-[13px] font-bold transition-colors disabled:opacity-60 xl:w-auto xl:px-3.5';
 const listHeader = (
     <SettingsListHeader
         grid={LEAVE_GRID}
@@ -180,18 +181,26 @@ export default function LeaveManagementPage() {
                                 onClick={() => setDeclineTarget(row)}
                                 disabled={busy}
                                 aria-label={`Decline leave for ${name}`}
-                                className={`${PILL_DANGER} h-9 px-3 text-[13px]`}
+                                title="Decline"
+                                className={`${ACTION_BTN} text-danger-700 border border-neutral-200 bg-white hover:bg-danger-50`}
                             >
-                                Decline
+                                <X size={16} strokeWidth={2.4} />
+                                <span className="hidden xl:inline">
+                                    Decline
+                                </span>
                             </button>
                             <button
                                 type="button"
                                 onClick={() => void approve(row)}
                                 disabled={busy}
                                 aria-label={`Approve leave for ${name}`}
-                                className={`${PILL_PRIMARY} h-9 px-3 text-[13px]`}
+                                title="Approve"
+                                className={`${ACTION_BTN} pill-solid-green bg-success-600 text-white hover:bg-success-800`}
                             >
-                                Approve
+                                <Check size={16} strokeWidth={2.4} />
+                                <span className="hidden xl:inline">
+                                    Approve
+                                </span>
                             </button>
                         </>
                     )}
