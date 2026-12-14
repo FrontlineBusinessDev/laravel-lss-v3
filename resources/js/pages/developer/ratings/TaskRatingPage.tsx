@@ -49,7 +49,7 @@ function SaveButton({
             <button
                 type="button"
                 onClick={onClick}
-                className={`${PILL_PRIMARY} ${full ? 'flex-1 justify-center' : ''}`}
+                className={`${PILL_PRIMARY} justify-center ${full ? 'flex-1' : ''}`}
                 data-cy={dataCy}
             >
                 {label}
@@ -83,7 +83,7 @@ function HistoryButton({
             <button
                 type="button"
                 onClick={onClick}
-                className={PILL_SECONDARY}
+                className={`${PILL_SECONDARY} justify-center`}
                 data-cy={dataCy}
             >
                 <History size={16} />
@@ -658,7 +658,11 @@ export default function TaskRatingPage({
                                                     data-cy="task-rating-page-td-38"
                                                 >
                                                     <div
-                                                        className="flex flex-col items-end gap-1.5"
+                                                        className={
+                                                            soft
+                                                                ? 'ml-auto flex w-28 flex-col items-stretch gap-2'
+                                                                : 'flex flex-col items-end gap-1.5'
+                                                        }
                                                         data-cy="task-rating-page-div-39"
                                                     >
                                                         <SaveButton
