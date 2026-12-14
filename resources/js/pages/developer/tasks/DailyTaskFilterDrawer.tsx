@@ -117,6 +117,7 @@ export function DailyTaskFilterDrawer({
             </div>
             <Field soft label="Batch">
                 <AsyncSelectField
+                    clearable
                     value={asString(draft.batch_id)}
                     placeholder="Search batch here"
                     loadOptions={(q) =>

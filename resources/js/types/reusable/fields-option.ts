@@ -17,4 +17,6 @@ export interface AsyncSelectFieldProps {
     minSearchLength?: number;
     disabled?: boolean;
     error?: string;
+    /** Shows an X that resets the value to empty (opt-in). */
+    clearable?: boolean;
 }

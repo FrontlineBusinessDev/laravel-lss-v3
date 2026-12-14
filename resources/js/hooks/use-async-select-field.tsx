@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Loader2 } from 'lucide-react';
+import { Check, ChevronDown, Loader2, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { FieldOption } from '@/types/reusable/fields';
@@ -29,6 +29,7 @@ export function AsyncSelectField({
     minSearchLength = 0,
     disabled,
     error,
+    clearable,
 }: AsyncSelectFieldProps) {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState('');
@@ -223,10 +224,26 @@ export function AsyncSelectField({
                 >
                     {currentLabel || placeholder}
                 </span>
-                <ChevronDown
-                    className="h-4 w-4"
-                    data-cy="use-async-select-field-chevron-down-4"
-                />
+                {clearable && currentLabel ? (
+                    <span
+                        role="button"
+                        tabIndex={0}
+                        aria-label="Clear selection"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onChange('');
+                            setSelectedLabel('');
+                        }}
+                        className="rounded p-0.5 text-slate-500 hover:bg-slate-100"
+                    >
+                        <X className="h-4 w-4" />
+                    </span>
+                ) : (
+                    <ChevronDown
+                        className="h-4 w-4"
+                        data-cy="use-async-select-field-chevron-down-4"
+                    />
+                )}
             </button>
 
             {open &&
