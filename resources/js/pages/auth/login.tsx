@@ -78,9 +78,9 @@ export default function LoginPage({ status }: { status?: string }) {
                             }
                             alt="Frontline business solutions"
                             width={208}
-                            className="block h-auto w-52"
+                            className="block h-auto w-52 translate-x-[1%]"
                         />
-                        <span className="rounded-pill bg-brand-500 px-3 py-1 text-[10px] font-semibold tracking-widest text-white">
+                        <span className="rounded-pill bg-brand-500 py-1 pr-3 pl-[13px] text-[10px] font-semibold tracking-widest text-white">
                             LEARNING SOLUTIONS
                         </span>
                     </div>

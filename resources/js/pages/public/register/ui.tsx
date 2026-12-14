@@ -127,9 +127,9 @@ export function RegisterHeader({
                 src="/images/frontline-logo.webp"
                 alt="Frontline business solutions"
                 width={176}
-                className="mb-2 block h-auto w-44"
+                className="mb-2 block h-auto w-44 translate-x-[1%]"
             />
-            <span className="rounded-pill bg-brand-500 px-3 py-1 text-[10px] font-semibold tracking-widest text-white">
+            <span className="rounded-pill bg-brand-500 py-1 pr-3 pl-[13px] text-[10px] font-semibold tracking-widest text-white">
                 LEARNING SOLUTIONS
             </span>
             <h1
