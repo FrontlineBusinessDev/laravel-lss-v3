@@ -139,11 +139,22 @@
     --color-white: #111c3a;
     --color-ink: #e9effd;
 
+    --color-slate-50: #0f1a36;
+    --color-slate-100: #1a2b5a;
+    --color-slate-200: #22345f;
+    --color-slate-300: #3a4d7c;
+    --color-slate-400: #7f93ba;
+    --color-slate-500: #a3b3d8;
+    --color-slate-600: #c5d0ea;
+    --color-slate-700: #dbe3f5;
+    --color-slate-800: #e9effd;
+    --color-slate-900: #f3f6fd;
+    --color-rose-50: #3a1717;
+    --color-rose-200: #6b2a2d;
+    --color-rose-600: #f0777a;
+
     --color-brand-50: #1a2b5a;
     --color-brand-100: #22345f;
-    --color-brand-600: #6c96ff;
-    --color-brand-700: #9db9ff;
-    --color-brand-800: #c5d6ff;
 
     --color-neutral-0: #111c3a;
     --color-neutral-50: #0a1226;
@@ -174,6 +185,26 @@
 }
 .dark .text-white {
     color: #fff;
+}
+/* Brand text needs to be lighter on dark; brand backgrounds stay as-is. */
+.dark .text-brand-500,
+.dark .text-brand-600 {
+    color: #6c96ff;
+}
+.dark .text-brand-700,
+.dark .text-brand-800 {
+    color: #9db9ff;
+}
+.dark .hover\:text-brand-700:hover {
+    color: #c5d6ff;
+}
+/* Hard-coded light-theme colours used across tables, modals and cells. */
+.dark .border-\[\#ecedf1\],
+.dark .border-\[\#f1f2f5\] {
+    border-color: #22345f;
+}
+.dark .text-\[\#14151a\] {
+    color: #e9effd;
 }
 
 @layer base {
