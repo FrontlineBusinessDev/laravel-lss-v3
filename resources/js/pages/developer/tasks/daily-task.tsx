@@ -181,7 +181,7 @@ export default function DailyTaskSheetPage() {
                 <DailyTaskSummary rows={rows} rangeLabel={rangeLabel} />
 
                 <div className="no-print overflow-x-auto rounded-[20px] border border-neutral-200 bg-white shadow-card">
-                    <table className="w-full min-w-[1100px] border-collapse text-sm">
+                    <table className="w-full min-w-[1200px] border-collapse text-sm">
                         <thead>
                             <tr className="border-b border-neutral-200 text-left text-xs font-bold text-neutral-500">
                                 {HEADERS.map((h) => (
@@ -209,7 +209,7 @@ export default function DailyTaskSheetPage() {
                                     <td className="min-w-48 px-4 py-2.5 text-[15px] font-bold text-ink">
                                         {row.task}
                                     </td>
-                                    <td className="max-w-64 px-4 py-2.5 text-xs text-neutral-500">
+                                    <td className="min-w-56 max-w-72 px-4 py-2.5 text-xs text-neutral-500">
                                         {row.description}
                                     </td>
                                     <td className="px-4 py-2.5 font-semibold text-ink">
