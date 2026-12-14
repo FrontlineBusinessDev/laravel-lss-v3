@@ -1,23 +1,62 @@
 import { leaveRequestService } from '@/api-service-layer/leave-request';
+import { Avatar } from '@/components/Avatar';
 import { Modal } from '@/components/Modal';
-import { StatusBadge } from '@/components/StatusBadge';
+import { RowMenu } from '@/components/RowMenu';
+import type { RowMenuAction } from '@/components/RowMenu';
+import { SettingsListHeader } from '@/components/settings';
 import DataTableCardField from '@/components/table/DataTableCardField';
 import { useToast } from '@/components/Toast';
 import { formatDate } from '@/lib/date';
+import { cn } from '@/lib/utils';
+import {
+    PILL_BTN,
+    PILL_DANGER,
+    PILL_PRIMARY,
+    PILL_SECONDARY,
+} from '@/pages/developer/batches/ui/BatchDetailParts';
+import { BatchStatusPill } from '@/pages/developer/batches/ui/BatchParts';
+import { GRID } from '@/types/reusable/data-table';
 import type { StatusKind } from '@/types/reusable/status-kind';
 import type { LeaveRequests } from '@/types/modules/leave/leave-requests';
 import { columns } from '@/types/modules/leave/leave-requests';
-import { CheckCircle2, Eye, Trash2, XCircle } from 'lucide-react';
+import { Eye, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { LeaveDetailsModal } from './LeaveDetailsModal';
 
 const PERMISSION = 'manage leave';
+
+const LEAVE_GRID = 'sm:grid-cols-[1.9fr_0.8fr_1fr_1.6fr_0.7fr_0.9fr_12.5rem]!';
+const listHeader = (
+    <SettingsListHeader
+        grid={LEAVE_GRID}
+        labels={[
+            'Trainee',
+            'Batch',
+            'Leave type',
+            'Dates',
+            'Duration',
+            'Status',
+        ]}
+        soft
+    />
+);
 
 const STATUS_BADGE: Record<string, StatusKind> = {
     pending: 'pending',
     approved: 'approved',
     declined: 'declined',
 };
+
+function leaveDays(row: LeaveRequests): string {
+    const start = new Date(row.leave_date.slice(0, 10));
+    const end = new Date(row.return_date.slice(0, 10));
+    const days = Math.max(
+        1,
+        Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1,
+    );
+
+    return `${days} ${days === 1 ? 'day' : 'days'}`;
+}
 
 export default function LeaveManagementPage() {
     const { showToast } = useToast();
@@ -71,86 +110,91 @@ export default function LeaveManagementPage() {
         }
     }
 
+    async function deleteRow(row: LeaveRequests) {
+        setBusyId(row.id);
+        try {
+            await leaveRequestService.delete(row.id);
+            showToast('Leave request deleted', 'success');
+            refresh();
+        } finally {
+            setBusyId(null);
+        }
+    }
+
     const renderRow = (row: LeaveRequests) => {
         const badge: StatusKind = STATUS_BADGE[row.status] ?? 'pending';
         const busy = busyId === row.id;
+        const name = row.trainee
+            ? `${row.trainee.first_name} ${row.trainee.last_name}`
+            : '—';
+        const menu: RowMenuAction[] = [
+            {
+                label: 'View details',
+                icon: Eye,
+                onClick: () => setDetailsTarget(row),
+            },
+            row.status !== 'approved'
+                ? {
+                      label: 'Delete',
+                      icon: Trash2,
+                      danger: true,
+                      disabled: busy,
+                      onClick: () => void deleteRow(row),
+                  }
+                : null,
+        ];
 
         return (
-            <div className="group flex items-start justify-between gap-4 border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
-                <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                        <h3 className="truncate text-base font-semibold">
-                            {row.trainee
-                                ? `${row.trainee.first_name} ${row.trainee.last_name}`
-                                : '—'}
-                        </h3>
-                        <StatusBadge status={badge} />
-                    </div>
-                    <dl className="mt-1 space-y-0.5">
-                        <dd className="truncate text-sm">
-                            {row.leave_category?.name ?? '—'}
-                        </dd>
-                        <dd className="truncate text-sm">
-                            {formatDate(row.leave_date)} –{' '}
-                            {formatDate(row.return_date)}
-                        </dd>
-                        <dd className="truncate text-sm">{row.reason}</dd>
-                    </dl>
+            <div
+                className={cn(
+                    'flex min-h-16 flex-col gap-1 px-4 py-2 hover:bg-brand-50',
+                    GRID,
+                    LEAVE_GRID,
+                )}
+            >
+                <div className="flex min-w-0 items-center gap-3 text-[15px] font-bold text-ink">
+                    <Avatar name={name} size="sm" />
+                    <span className="truncate">{name}</span>
                 </div>
-                <div className="flex shrink-0 items-center gap-2 pt-0.5">
-                    <button
-                        type="button"
-                        onClick={() => setDetailsTarget(row)}
-                        title="View details"
-                        className="rounded-md p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100"
-                    >
-                        <Eye className="size-4" />
-                    </button>
+                <div>
+                    <span className="rounded-lg bg-brand-50 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-brand-700">
+                        {row.batch?.batch_code ?? '—'}
+                    </span>
+                </div>
+                <div className="truncate text-sm text-neutral-500">
+                    {row.leave_category?.name ?? '—'}
+                </div>
+                <div className="text-sm whitespace-nowrap">
+                    {formatDate(row.leave_date)} – {formatDate(row.return_date)}
+                </div>
+                <div className="text-sm font-semibold whitespace-nowrap">
+                    {leaveDays(row)}
+                </div>
+                <BatchStatusPill status={badge} />
+                <div className="flex items-center justify-end gap-1.5">
                     {row.status === 'pending' && (
                         <>
                             <button
                                 type="button"
-                                onClick={() => void approve(row)}
+                                onClick={() => setDeclineTarget(row)}
                                 disabled={busy}
-                                title="Approve"
-                                className="rounded-md p-1.5 text-emerald-600 transition-colors hover:bg-emerald-50"
+                                aria-label={`Decline leave for ${name}`}
+                                className={`${PILL_DANGER} h-9 px-3.5 text-[13px]`}
                             >
-                                <CheckCircle2 className="size-4" />
+                                Decline
                             </button>
                             <button
                                 type="button"
-                                onClick={() => setDeclineTarget(row)}
+                                onClick={() => void approve(row)}
                                 disabled={busy}
-                                title="Decline"
-                                className="rounded-md p-1.5 text-rose-600 transition-colors hover:bg-rose-50"
+                                aria-label={`Approve leave for ${name}`}
+                                className={`${PILL_PRIMARY} h-9 px-3.5 text-[13px]`}
                             >
-                                <XCircle className="size-4" />
+                                Approve
                             </button>
                         </>
                     )}
-                    {row.status !== 'approved' && (
-                        <button
-                            type="button"
-                            onClick={async () => {
-                                setBusyId(row.id);
-                                try {
-                                    await leaveRequestService.delete(row.id);
-                                    showToast(
-                                        'Leave request deleted',
-                                        'success',
-                                    );
-                                    refresh();
-                                } finally {
-                                    setBusyId(null);
-                                }
-                            }}
-                            disabled={busy}
-                            title="Delete"
-                            className="rounded-md p-1.5 text-rose-600 transition-colors hover:bg-rose-50"
-                        >
-                            <Trash2 className="size-4" />
-                        </button>
-                    )}
+                    <RowMenu actions={menu} />
                 </div>
             </div>
         );
@@ -158,16 +202,19 @@ export default function LeaveManagementPage() {
 
     return (
         <div>
-            <div className="mb-4">
-                <h1 className="text-xl font-semibold text-ink">
+            <div className="mb-5">
+                <h1 className="text-3xl font-extrabold tracking-tight text-ink">
                     Leave Management
                 </h1>
-                <p className="text-sm text-neutral-500">
+                <p className="mt-1 text-sm text-neutral-500">
                     Review, approve, or decline trainee leave applications.
                 </p>
             </div>
 
             <DataTableCardField<LeaveRequests>
+                variant="soft"
+                viewType="table"
+                listHeader={listHeader}
                 apiUrl="/leave"
                 apiQueryKey="leave-requests"
                 columns={columns}
@@ -180,6 +227,7 @@ export default function LeaveManagementPage() {
             />
 
             <Modal
+                variant="soft"
                 open={declineTarget !== null}
                 onClose={() => !busyId && setDeclineTarget(null)}
                 title="Decline leave request"
@@ -198,7 +246,7 @@ export default function LeaveManagementPage() {
                         type="button"
                         onClick={() => setDeclineTarget(null)}
                         disabled={busyId !== null}
-                        className="rounded-md border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60"
+                        className={PILL_SECONDARY}
                     >
                         Cancel
                     </button>
@@ -206,7 +254,7 @@ export default function LeaveManagementPage() {
                         type="button"
                         onClick={() => void confirmDecline()}
                         disabled={busyId !== null}
-                        className="rounded-md bg-danger-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-danger-600/90 disabled:opacity-60"
+                        className={`${PILL_BTN} bg-danger-600 font-bold text-white hover:bg-danger-600/90`}
                     >
                         {busyId !== null ? 'Declining…' : 'Decline'}
                     </button>
@@ -214,6 +262,7 @@ export default function LeaveManagementPage() {
             </Modal>
 
             <LeaveDetailsModal
+                soft
                 record={detailsTarget}
                 onClose={() => setDetailsTarget(null)}
                 onRequestApprove={(record) => {
@@ -238,11 +287,11 @@ function TextAreaRemarks({
 }) {
     return (
         <div className="mb-3.5">
-            <label className="mb-1.5 block text-xs font-medium text-neutral-600">
+            <label className="mb-1.5 block text-[13px] font-bold text-ink">
                 Remarks (optional)
             </label>
             <textarea
-                className="w-full rounded-md border border-neutral-200 bg-white px-2.5 py-2 text-sm text-ink placeholder:text-neutral-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                className="w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-3 text-sm text-ink placeholder:text-neutral-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
                 rows={3}
                 value={value}
                 onChange={(e) => onChange(e.target.value)}

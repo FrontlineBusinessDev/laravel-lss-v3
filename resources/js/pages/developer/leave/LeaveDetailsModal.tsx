@@ -1,7 +1,19 @@
 import { ReactNode } from 'react';
-import { CheckCircle2, Download, ExternalLink, FileText, XCircle } from 'lucide-react';
+import {
+    CheckCircle2,
+    Download,
+    ExternalLink,
+    FileText,
+    XCircle,
+} from 'lucide-react';
 import { Modal } from '@/components/Modal';
 import { Button } from '@/components/Button';
+import {
+    PILL_DANGER,
+    PILL_PRIMARY,
+    PILL_SECONDARY,
+} from '@/pages/developer/batches/ui/BatchDetailParts';
+import { BatchStatusPill } from '@/pages/developer/batches/ui/BatchParts';
 import type { LeaveRequests } from '@/types/modules/leave/leave-requests';
 import { cn } from '@/lib/utils';
 import { formatDate } from '@/lib/date';
@@ -38,12 +50,13 @@ function leaveDayCount(leaveDate: string, returnDate: string): number {
     return Math.max(1, Math.round(diffMs / 86_400_000) + 1);
 }
 
-
 interface LeaveDetailsModalProps {
     record: LeaveRequests | null;
     onClose: () => void;
     onRequestApprove?: (record: LeaveRequests) => void;
     onRequestDecline?: (record: LeaveRequests) => void;
+    /** Redesigned look (soft modal, pill buttons). Default look unchanged. */
+    soft?: boolean;
 }
 
 export function LeaveDetailsModal({
@@ -51,6 +64,7 @@ export function LeaveDetailsModal({
     onClose,
     onRequestApprove,
     onRequestDecline,
+    soft = false,
 }: LeaveDetailsModalProps) {
     return (
         <Modal
@@ -58,24 +72,34 @@ export function LeaveDetailsModal({
             onClose={onClose}
             title="Leave request details"
             maxWidth={560}
+            variant={soft ? 'soft' : 'default'}
         >
             {record && (
                 <div className="flex flex-col gap-4">
                     <div className="flex items-center gap-2">
-                        <span
-                            className={cn(
-                                'inline-flex items-center rounded-pill px-2.5 py-0.5 text-xs font-medium',
-                                LEAVE_STATUS_STYLE[record.status],
-                            )}
-                        >
-                            {LEAVE_STATUS_LABEL[record.status]}
-                        </span>
+                        {soft ? (
+                            <BatchStatusPill status={record.status} />
+                        ) : (
+                            <span
+                                className={cn(
+                                    'inline-flex items-center rounded-pill px-2.5 py-0.5 text-xs font-medium',
+                                    LEAVE_STATUS_STYLE[record.status],
+                                )}
+                            >
+                                {LEAVE_STATUS_LABEL[record.status]}
+                            </span>
+                        )}
                         <span className="text-xs text-neutral-400">
                             Submitted {formatDate(record.created_at)}
                         </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-md bg-neutral-50 p-3.5">
+                    <div
+                        className={cn(
+                            'grid grid-cols-2 gap-x-4 gap-y-3 bg-neutral-50 p-3.5',
+                            soft ? 'rounded-2xl' : 'rounded-md',
+                        )}
+                    >
                         {record.trainee && (
                             <Field label="Trainee name">
                                 {record.trainee.first_name}{' '}
@@ -97,9 +121,15 @@ export function LeaveDetailsModal({
                             {formatDate(record.return_date)}
                         </Field>
                         <Field label="Number of leave days">
-                            {leaveDayCount(record.leave_date, record.return_date)}{' '}
+                            {leaveDayCount(
+                                record.leave_date,
+                                record.return_date,
+                            )}{' '}
                             day
-                            {leaveDayCount(record.leave_date, record.return_date) === 1
+                            {leaveDayCount(
+                                record.leave_date,
+                                record.return_date,
+                            ) === 1
                                 ? ''
                                 : 's'}
                         </Field>
@@ -149,7 +179,12 @@ export function LeaveDetailsModal({
                     </div>
 
                     {record.status !== 'pending' && (
-                        <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-md border border-neutral-200 p-3.5">
+                        <div
+                            className={cn(
+                                'grid grid-cols-2 gap-x-4 gap-y-3 border border-neutral-200 p-3.5',
+                                soft ? 'rounded-2xl' : 'rounded-md',
+                            )}
+                        >
                             <Field
                                 label={
                                     record.status === 'approved'
@@ -184,33 +219,73 @@ export function LeaveDetailsModal({
                     )}
 
                     <div className="mt-1 flex justify-end gap-2">
-                        <Button variant="secondary" onClick={onClose}>
-                            Close
-                        </Button>
-                        {record.status === 'pending' &&
-                            onRequestApprove &&
-                            onRequestDecline && (
-                                <>
-                                    <Button
-                                        variant="danger"
-                                        icon={XCircle}
-                                        onClick={() =>
-                                            onRequestDecline(record)
-                                        }
-                                    >
-                                        Decline
-                                    </Button>
-                                    <Button
-                                        variant="primary"
-                                        icon={CheckCircle2}
-                                        onClick={() =>
-                                            onRequestApprove(record)
-                                        }
-                                    >
-                                        Approve
-                                    </Button>
-                                </>
-                            )}
+                        {soft ? (
+                            <>
+                                <button
+                                    type="button"
+                                    onClick={onClose}
+                                    className={PILL_SECONDARY}
+                                >
+                                    Close
+                                </button>
+                                {record.status === 'pending' &&
+                                    onRequestApprove &&
+                                    onRequestDecline && (
+                                        <>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    onRequestDecline(record)
+                                                }
+                                                className={PILL_DANGER}
+                                            >
+                                                <XCircle size={16} />
+                                                Decline
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    onRequestApprove(record)
+                                                }
+                                                className={PILL_PRIMARY}
+                                            >
+                                                <CheckCircle2 size={16} />
+                                                Approve
+                                            </button>
+                                        </>
+                                    )}
+                            </>
+                        ) : (
+                            <>
+                                <Button variant="secondary" onClick={onClose}>
+                                    Close
+                                </Button>
+                                {record.status === 'pending' &&
+                                    onRequestApprove &&
+                                    onRequestDecline && (
+                                        <>
+                                            <Button
+                                                variant="danger"
+                                                icon={XCircle}
+                                                onClick={() =>
+                                                    onRequestDecline(record)
+                                                }
+                                            >
+                                                Decline
+                                            </Button>
+                                            <Button
+                                                variant="primary"
+                                                icon={CheckCircle2}
+                                                onClick={() =>
+                                                    onRequestApprove(record)
+                                                }
+                                            >
+                                                Approve
+                                            </Button>
+                                        </>
+                                    )}
+                            </>
+                        )}
                     </div>
                 </div>
             )}
