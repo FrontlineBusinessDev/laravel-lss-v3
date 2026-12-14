@@ -182,7 +182,7 @@ export default function LeaveManagementPage() {
                                 disabled={busy}
                                 aria-label={`Decline leave for ${name}`}
                                 title="Decline"
-                                className={`${ACTION_BTN} text-danger-700 border border-neutral-200 bg-white hover:bg-danger-50`}
+                                className={`${ACTION_BTN} text-danger-700 border border-danger-100 bg-danger-50 hover:bg-danger-100`}
                             >
                                 <X size={16} strokeWidth={2.4} />
                                 <span className="hidden xl:inline">
