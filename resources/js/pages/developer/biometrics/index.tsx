@@ -12,6 +12,7 @@ import {
     History,
     X,
 } from 'lucide-react';
+import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { Dropdown } from '@/components/Dropdown';
 import { Modal } from '@/components/Modal';
@@ -38,6 +39,10 @@ import {
     type RecordFormValues,
 } from '@/pages/developer/biometrics/EditRecordModal';
 import { BiometricsPrint } from '@/pages/developer/biometrics/BiometricsPrint';
+import {
+    PILL_PRIMARY,
+    PILL_SECONDARY,
+} from '@/pages/developer/batches/ui/BatchDetailParts';
 
 const TABS = ['Daily records', 'Trainee summary'] as const;
 const IMPORT_STATUS_STYLE: Record<string, string> = {
@@ -244,45 +249,47 @@ export default function BiometricsPage() {
     return (
         <div data-cy="index-div-1">
             <div
-                className="no-print mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                className="no-print mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
                 data-cy="index-div-2"
             >
                 <div data-cy="index-div-3">
                     <h1
-                        className="text-xl font-semibold text-ink"
+                        className="text-3xl font-extrabold tracking-tight text-ink"
                         data-cy="index-h1-biometrics"
                     >
                         Biometrics
                     </h1>
                     <p
-                        className="text-sm text-neutral-500"
+                        className="mt-1 text-sm text-neutral-500"
                         data-cy="index-p-import-review-and-manage-trainee-attendance"
                     >
                         Import, review, and manage trainee attendance records
                     </p>
                 </div>
                 <div className="flex gap-2" data-cy="index-div-6">
-                    <Button
-                        variant="secondary"
-                        icon={History}
+                    <button
+                        type="button"
                         onClick={() => setHistoryOpen(true)}
+                        className={PILL_SECONDARY}
                         data-cy="index-button-set-history-open"
                     >
+                        <History size={16} />
                         Import history
-                    </Button>
-                    <Button
-                        variant="primary"
-                        icon={Upload}
+                    </button>
+                    <button
+                        type="button"
                         onClick={() => setImportModalOpen(true)}
+                        className={PILL_PRIMARY}
                         data-cy="index-button-set-import-modal-open"
                     >
+                        <Upload size={16} />
                         Import CSV
-                    </Button>
+                    </button>
                 </div>
             </div>
 
             <div
-                className="no-print mb-4 flex gap-5 border-b border-neutral-200 pl-0.5"
+                className="no-print mb-4 flex gap-1 border-b border-neutral-200"
                 data-cy="index-div-9"
             >
                 {TABS.map((t) => (
@@ -290,10 +297,10 @@ export default function BiometricsPage() {
                         key={t}
                         onClick={() => setTab(t)}
                         className={cn(
-                            'pb-2.5 text-xs font-medium transition-colors',
+                            '-mb-px h-11 border-b-[3px] px-4 text-sm font-bold transition-colors',
                             tab === t
-                                ? 'border-b-2 border-brand-500 font-semibold text-ink'
-                                : 'text-neutral-500 hover:text-neutral-700',
+                                ? 'border-brand-500 text-brand-700'
+                                : 'border-transparent text-neutral-500 hover:text-ink',
                         )}
                         data-cy="index-button-set-tab"
                     >
@@ -303,7 +310,7 @@ export default function BiometricsPage() {
             </div>
 
             <div
-                className="no-print mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-neutral-200 bg-white p-3"
+                className="no-print mb-4 flex flex-wrap items-center gap-2.5 rounded-[20px] border border-neutral-200 bg-white p-3 shadow-card"
                 data-cy="index-div-11"
             >
                 <div
@@ -311,8 +318,8 @@ export default function BiometricsPage() {
                     data-cy="index-div-12"
                 >
                     <Search
-                        size={14}
-                        className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-neutral-400"
+                        size={16}
+                        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-neutral-400"
                         data-cy="index-search-13"
                     />
                     <input
@@ -320,7 +327,7 @@ export default function BiometricsPage() {
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Search trainee..."
-                        className="h-9 w-full rounded-md border border-neutral-200 pr-2.5 pl-8 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                        className="h-11 w-full rounded-xl border border-neutral-200 bg-white pr-3 pl-9 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
                         data-cy="index-input-search-trainee"
                     />
                 </div>
@@ -358,7 +365,7 @@ export default function BiometricsPage() {
                 >
                 <>
                     <div
-                        className="no-print hidden overflow-hidden rounded-lg border border-neutral-200 bg-white sm:block"
+                        className="no-print hidden overflow-hidden rounded-[20px] border border-neutral-200 bg-white shadow-card sm:block"
                         data-cy="index-div-19"
                     >
                         <div
@@ -371,65 +378,65 @@ export default function BiometricsPage() {
                             >
                                 <thead data-cy="index-thead-22">
                                     <tr
-                                        className="bg-neutral-50 text-left text-xs font-medium text-neutral-500"
+                                        className="border-b border-neutral-200 text-left text-xs font-bold text-neutral-500"
                                         data-cy="index-tr-23"
                                     >
                                         <th
-                                            className="px-4 py-2.5 font-medium"
+                                            className="px-4 py-3.5 font-bold"
                                             data-cy="index-th-trainee"
                                         >
                                             Trainee
                                         </th>
                                         <th
-                                            className="px-4 py-2.5 font-medium"
+                                            className="px-4 py-3.5 font-bold"
                                             data-cy="index-th-batch"
                                         >
                                             Batch
                                         </th>
                                         <th
-                                            className="px-4 py-2.5 font-medium"
+                                            className="px-4 py-3.5 font-bold"
                                             data-cy="index-th-date"
                                         >
                                             Date
                                         </th>
                                         <th
-                                            className="px-4 py-2.5 font-medium"
+                                            className="px-4 py-3.5 font-bold"
                                             data-cy="index-th-morning-in"
                                         >
                                             Morning In
                                         </th>
                                         <th
-                                            className="px-4 py-2.5 font-medium"
+                                            className="px-4 py-3.5 font-bold"
                                             data-cy="index-th-lunch-out"
                                         >
                                             Lunch Out
                                         </th>
                                         <th
-                                            className="px-4 py-2.5 font-medium"
+                                            className="px-4 py-3.5 font-bold"
                                             data-cy="index-th-afternoon-in"
                                         >
                                             Afternoon In
                                         </th>
                                         <th
-                                            className="px-4 py-2.5 font-medium"
+                                            className="px-4 py-3.5 font-bold"
                                             data-cy="index-th-day-out"
                                         >
                                             Day Out
                                         </th>
                                         <th
-                                            className="px-4 py-2.5 font-medium"
+                                            className="px-4 py-3.5 font-bold"
                                             data-cy="index-th-hours"
                                         >
                                             Hours
                                         </th>
                                         <th
-                                            className="px-4 py-2.5 font-medium"
+                                            className="px-4 py-3.5 font-bold"
                                             data-cy="index-th-remarks"
                                         >
                                             Remarks
                                         </th>
                                         <th
-                                            className="px-4 py-2.5 text-right font-medium"
+                                            className="px-4 py-3.5 text-right font-bold"
                                             data-cy="index-th-actions"
                                         >
                                             Actions
@@ -440,59 +447,69 @@ export default function BiometricsPage() {
                                     {dailyRows.map((record) => (
                                         <tr
                                             key={record.id}
-                                            className="border-t border-neutral-100 transition-colors hover:bg-neutral-50"
+                                            className="border-t border-neutral-100 transition-colors hover:bg-brand-50"
                                             data-cy="index-tr-33"
                                         >
                                             <td
-                                                className="px-4 py-2.5 font-medium text-ink"
+                                                className="px-4 py-3.5 font-medium text-ink"
                                                 data-cy="index-td-34"
                                             >
-                                                {record.trainee_name}
+                                                <div className="flex items-center gap-3 text-[15px] font-bold">
+                                                    <Avatar
+                                                        name={record.trainee_name}
+                                                        size="sm"
+                                                    />
+                                                    <span className="whitespace-nowrap">
+                                                        {record.trainee_name}
+                                                    </span>
+                                                </div>
                                             </td>
                                             <td
-                                                className="px-4 py-2.5 font-mono text-xs text-neutral-600"
+                                                className="px-4 py-3.5"
                                                 data-cy="index-td-35"
                                             >
-                                                {record.batch_code}
+                                                <span className="rounded-lg bg-brand-50 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-brand-700">
+                                                    {record.batch_code}
+                                                </span>
                                             </td>
                                             <td
-                                                className="px-4 py-2.5 font-mono text-xs text-neutral-600"
+                                                className="px-4 py-3.5 font-mono text-xs text-neutral-600"
                                                 data-cy="index-td-36"
                                             >
                                                 {formatDate(record.date)}
                                             </td>
                                             <td
-                                                className="px-4 py-2.5 text-neutral-600"
+                                                className="px-4 py-3.5 text-neutral-600"
                                                 data-cy="index-td-37"
                                             >
                                                 {record.on_leave ? '—' : record.morning_time_in ?? '—'}
                                             </td>
                                             <td
-                                                className="px-4 py-2.5 text-neutral-600"
+                                                className="px-4 py-3.5 text-neutral-600"
                                                 data-cy="index-td-lunch"
                                             >
                                                 {record.on_leave ? '—' : record.lunch_time_out ?? '—'}
                                             </td>
                                             <td
-                                                className="px-4 py-2.5 text-neutral-600"
+                                                className="px-4 py-3.5 text-neutral-600"
                                                 data-cy="index-td-afternoon"
                                             >
                                                 {record.on_leave ? '—' : record.afternoon_time_in ?? '—'}
                                             </td>
                                             <td
-                                                className="px-4 py-2.5 text-neutral-600"
+                                                className="px-4 py-3.5 text-neutral-600"
                                                 data-cy="index-td-39"
                                             >
                                                 {record.on_leave ? '—' : record.day_time_out ?? '—'}
                                             </td>
                                             <td
-                                                className="px-4 py-2.5 font-mono text-xs text-neutral-600"
+                                                className="px-4 py-3.5 font-mono text-xs text-neutral-600"
                                                 data-cy="index-td-h"
                                             >
                                                 {record.total_hours}h
                                             </td>
                                             <td
-                                                className="px-4 py-2.5"
+                                                className="px-4 py-3.5"
                                                 data-cy="index-td-42"
                                             >
                                                 <div
@@ -534,7 +551,7 @@ export default function BiometricsPage() {
                                                 </div>
                                             </td>
                                             <td
-                                                className="px-4 py-2.5"
+                                                className="px-4 py-3.5"
                                                 data-cy="index-td-48"
                                             >
                                                 <div
@@ -587,7 +604,7 @@ export default function BiometricsPage() {
                         {dailyRows.map((record) => (
                             <div
                                 key={record.id}
-                                className="rounded-lg border border-neutral-200 bg-white p-3.5"
+                                className="rounded-[20px] border border-neutral-200 bg-white shadow-card p-3.5"
                                 data-cy="index-div-55"
                             >
                                 <button
@@ -685,7 +702,7 @@ export default function BiometricsPage() {
                         ))}
                         {dailyRows.length === 0 && (
                             <div
-                                className="rounded-lg border border-neutral-200 bg-white p-8 text-center text-xs text-neutral-400"
+                                className="rounded-[20px] border border-neutral-200 bg-white shadow-card p-8 text-center text-xs text-neutral-400"
                                 data-cy="index-div-no-biometric-records-match-your-search"
                             >
                                 No biometric records match your search or
@@ -705,7 +722,7 @@ export default function BiometricsPage() {
                 >
                 <>
                     <div
-                        className="no-print hidden overflow-hidden rounded-lg border border-neutral-200 bg-white sm:block"
+                        className="no-print hidden overflow-hidden rounded-[20px] border border-neutral-200 bg-white shadow-card sm:block"
                         data-cy="index-div-70"
                     >
                         <div
@@ -718,35 +735,35 @@ export default function BiometricsPage() {
                             >
                                 <thead data-cy="index-thead-73">
                                     <tr
-                                        className="bg-neutral-50 text-left text-xs font-medium text-neutral-500"
+                                        className="border-b border-neutral-200 text-left text-xs font-bold text-neutral-500"
                                         data-cy="index-tr-74"
                                     >
                                         <th
-                                            className="px-4 py-2.5 font-medium"
+                                            className="px-4 py-3.5 font-bold"
                                             data-cy="index-th-full-name"
                                         >
                                             Full name
                                         </th>
                                         <th
-                                            className="px-4 py-2.5 font-medium"
+                                            className="px-4 py-3.5 font-bold"
                                             data-cy="index-th-batch-2"
                                         >
                                             Batch
                                         </th>
                                         <th
-                                            className="px-4 py-2.5 font-medium"
+                                            className="px-4 py-3.5 font-bold"
                                             data-cy="index-th-total-training-hours"
                                         >
                                             Total training hours
                                         </th>
                                         <th
-                                            className="px-4 py-2.5 font-medium"
+                                            className="px-4 py-3.5 font-bold"
                                             data-cy="index-th-remarks-2"
                                         >
                                             Remarks
                                         </th>
                                         <th
-                                            className="px-4 py-2.5 text-right font-medium"
+                                            className="px-4 py-3.5 text-right font-bold"
                                             data-cy="index-th-actions-2"
                                         >
                                             Actions
@@ -757,29 +774,39 @@ export default function BiometricsPage() {
                                     {summaryRows.map((row) => (
                                         <tr
                                             key={row.traineeId}
-                                            className="border-t border-neutral-100 transition-colors hover:bg-neutral-50"
+                                            className="border-t border-neutral-100 transition-colors hover:bg-brand-50"
                                             data-cy="index-tr-82"
                                         >
                                             <td
-                                                className="px-4 py-2.5 font-medium text-ink"
+                                                className="px-4 py-3.5 font-medium text-ink"
                                                 data-cy="index-td-83"
                                             >
-                                                {row.trainee_name}
+                                                <div className="flex items-center gap-3 text-[15px] font-bold">
+                                                    <Avatar
+                                                        name={row.trainee_name}
+                                                        size="sm"
+                                                    />
+                                                    <span className="whitespace-nowrap">
+                                                        {row.trainee_name}
+                                                    </span>
+                                                </div>
                                             </td>
                                             <td
-                                                className="px-4 py-2.5 font-mono text-xs text-neutral-600"
+                                                className="px-4 py-3.5"
                                                 data-cy="index-td-85"
                                             >
-                                                {row.batch_code}
+                                                <span className="rounded-lg bg-brand-50 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-brand-700">
+                                                    {row.batch_code}
+                                                </span>
                                             </td>
                                             <td
-                                                className="px-4 py-2.5 font-mono text-xs font-medium text-ink"
+                                                className="px-4 py-3.5 font-mono text-xs font-medium text-ink"
                                                 data-cy="index-td-h-2"
                                             >
                                                 {row.totalHours}h
                                             </td>
                                             <td
-                                                className="max-w-[240px] truncate px-4 py-2.5 text-xs text-neutral-500"
+                                                className="max-w-[240px] truncate px-4 py-3.5 text-xs text-neutral-500"
                                                 title={summarizeAttendance(
                                                     row.records,
                                                 )}
@@ -788,7 +815,7 @@ export default function BiometricsPage() {
                                                 {summarizeAttendance(row.records)}
                                             </td>
                                             <td
-                                                className="px-4 py-2.5"
+                                                className="px-4 py-3.5"
                                                 data-cy="index-td-88"
                                             >
                                                 <div
@@ -842,7 +869,7 @@ export default function BiometricsPage() {
                                         batchCode: row.batch_code ?? '',
                                     })
                                 }
-                                className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white p-3.5 text-left transition-colors active:bg-neutral-50"
+                                className="flex items-center justify-between gap-3 rounded-[20px] border border-neutral-200 bg-white shadow-card p-3.5 text-left transition-colors active:bg-neutral-50"
                                 data-cy="index-button-set-preview-trainee"
                             >
                                 <div
@@ -878,7 +905,7 @@ export default function BiometricsPage() {
                         ))}
                         {summaryRows.length === 0 && (
                             <div
-                                className="rounded-lg border border-neutral-200 bg-white p-8 text-center text-xs text-neutral-400"
+                                className="rounded-[20px] border border-neutral-200 bg-white shadow-card p-8 text-center text-xs text-neutral-400"
                                 data-cy="index-div-no-trainees-match-your-search-or"
                             >
                                 No trainees match your search or filters.
@@ -924,6 +951,7 @@ export default function BiometricsPage() {
                 open={historyOpen}
                 onClose={() => setHistoryOpen(false)}
                 title="Import history"
+                variant="soft"
                 maxWidth={640}
                 data-cy="index-modal-import-history"
             >
@@ -946,7 +974,7 @@ export default function BiometricsPage() {
                             {sortedImports.map((imp) => (
                                 <div
                                     key={imp.id}
-                                    className="rounded-md border border-neutral-200 p-3"
+                                    className="rounded-2xl border border-neutral-200 p-3.5"
                                     data-cy="index-div-108"
                                 >
                                     <div
@@ -992,13 +1020,14 @@ export default function BiometricsPage() {
                     )}
                 </div>
                 <div className="mt-4 flex justify-end" data-cy="index-div-114">
-                    <Button
-                        variant="secondary"
+                    <button
+                        type="button"
                         onClick={() => setHistoryOpen(false)}
+                        className={PILL_SECONDARY}
                         data-cy="index-button-set-history-open-2"
                     >
                         Close
-                    </Button>
+                    </button>
                 </div>
             </Modal>
 
@@ -1007,6 +1036,7 @@ export default function BiometricsPage() {
                 open={!!previewTrainee}
                 onClose={() => setPreviewTrainee(null)}
                 title="Print preview"
+                variant="soft"
                 maxWidth={720}
                 data-cy="index-modal-print-preview"
             >
@@ -1030,22 +1060,24 @@ export default function BiometricsPage() {
                             className="flex justify-end gap-2"
                             data-cy="index-div-119"
                         >
-                            <Button
-                                variant="secondary"
-                                icon={X}
+                            <button
+                                type="button"
                                 onClick={() => setPreviewTrainee(null)}
+                                className={PILL_SECONDARY}
                                 data-cy="index-button-set-preview-trainee-2"
                             >
+                                <X size={16} />
                                 Close
-                            </Button>
-                            <Button
-                                variant="primary"
-                                icon={Printer}
+                            </button>
+                            <button
+                                type="button"
                                 onClick={() => window.print()}
+                                className={PILL_PRIMARY}
                                 data-cy="index-button-121"
                             >
+                                <Printer size={16} />
                                 Print
-                            </Button>
+                            </button>
                         </div>
                     </div>
                 )}

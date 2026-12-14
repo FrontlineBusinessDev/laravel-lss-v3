@@ -3,7 +3,8 @@ import { Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { errorInputCls, Field, inputCls } from '@/components/form/Field';
+import { errorInputCls, Field, softInputCls } from '@/components/form/Field';
+import { PILL_PRIMARY, PILL_SECONDARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import { TextAreaField } from '@/components/FormField';
 import { Modal } from '@/components/Modal';
 import { cn } from '@/lib/utils';
@@ -101,26 +102,27 @@ export function EditRecordModal({ record, onClose, onSave }: EditRecordModalProp
       title="Edit attendance record"
       description={record ? `Editing ${record.trainee_name}'s record` : undefined}
       maxWidth={460}
+      variant="soft"
       data-cy="edit-record-modal-modal-edit-attendance-record"
     >
       {record && (
         <form onSubmit={handleFormSubmit(onValid)} className="space-y-0" data-cy="edit-record-modal-form-submit">
-          <Field label="Date" error={errors.date?.message} data-cy="edit-record-modal-field-date">
+          <Field soft label="Date" error={errors.date?.message} data-cy="edit-record-modal-field-date">
             <input
               type="date"
-              className={cn(inputCls, errors.date && errorInputCls)}
+              className={cn(softInputCls, errors.date && errorInputCls)}
               {...register('date')}
               data-cy="edit-record-modal-text-field-date"
             />
           </Field>
 
-          <Field label="On leave" data-cy="edit-record-modal-field-on-leave">
+          <Field soft label="On leave" data-cy="edit-record-modal-field-on-leave">
             <Controller
               control={control}
               name="onLeave"
               render={({ field }) => (
                 <select
-                  className={inputCls}
+                  className={softInputCls}
                   value={field.value ? 'Yes' : 'No'}
                   onChange={(e) => field.onChange(e.target.value === 'Yes')}
                   data-cy="edit-record-modal-select-field-on-leave"
@@ -134,17 +136,17 @@ export function EditRecordModal({ record, onClose, onSave }: EditRecordModalProp
 
           {!onLeave && (
             <div className="mb-3 grid grid-cols-2 gap-x-4 gap-y-0" data-cy="edit-record-modal-div-4">
-              <Field label="Morning time in" data-cy="edit-record-modal-field-morning-in">
-                <input type="time" className={inputCls} {...register('morningTimeIn')} data-cy="edit-record-modal-text-field-morning-in" />
+              <Field soft label="Morning time in" data-cy="edit-record-modal-field-morning-in">
+                <input type="time" className={softInputCls} {...register('morningTimeIn')} data-cy="edit-record-modal-text-field-morning-in" />
               </Field>
-              <Field label="Lunch out" data-cy="edit-record-modal-field-lunch-out">
-                <input type="time" className={inputCls} {...register('lunchTimeOut')} data-cy="edit-record-modal-text-field-lunch-out" />
+              <Field soft label="Lunch out" data-cy="edit-record-modal-field-lunch-out">
+                <input type="time" className={softInputCls} {...register('lunchTimeOut')} data-cy="edit-record-modal-text-field-lunch-out" />
               </Field>
-              <Field label="After lunch time in" data-cy="edit-record-modal-field-afternoon-in">
-                <input type="time" className={inputCls} {...register('afternoonTimeIn')} data-cy="edit-record-modal-text-field-afternoon-in" />
+              <Field soft label="After lunch time in" data-cy="edit-record-modal-field-afternoon-in">
+                <input type="time" className={softInputCls} {...register('afternoonTimeIn')} data-cy="edit-record-modal-text-field-afternoon-in" />
               </Field>
-              <Field label="Day time out" data-cy="edit-record-modal-field-day-out">
-                <input type="time" className={inputCls} {...register('dayTimeOut')} data-cy="edit-record-modal-text-field-day-out" />
+              <Field soft label="Day time out" data-cy="edit-record-modal-field-day-out">
+                <input type="time" className={softInputCls} {...register('dayTimeOut')} data-cy="edit-record-modal-text-field-day-out" />
               </Field>
             </div>
           )}
@@ -168,7 +170,7 @@ export function EditRecordModal({ record, onClose, onSave }: EditRecordModalProp
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="flex-1 rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60"
+              className={`${PILL_SECONDARY} flex-1 justify-center`}
               data-cy="edit-record-modal-button-close"
             >
               Cancel
@@ -176,7 +178,7 @@ export function EditRecordModal({ record, onClose, onSave }: EditRecordModalProp
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-500/90 disabled:opacity-60"
+              className={`${PILL_PRIMARY} flex-1 justify-center`}
               data-cy="edit-record-modal-button-save"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" data-cy="edit-record-modal-loader" />}

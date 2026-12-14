@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Download, Upload, FileWarning } from 'lucide-react';
 import { Modal } from '@/components/Modal';
-import { Button } from '@/components/Button';
+import { PILL_PRIMARY, PILL_SECONDARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import { cn } from '@/lib/utils';
 import { traineeService } from '@/api-service-layer/admin/trainee';
 import { parseCsv, validateCsvRows, CSV_TEMPLATE, type ParsedRow, type CsvTrainee } from '@/pages/developer/biometrics/biometricsUtils';
@@ -89,7 +89,7 @@ export function ImportCsvModal({
     onConfirmImport(fileName, validRows, rows.length, errorRows.length);
     reset();
   }
-  return <Modal open={open} onClose={handleClose} title="Import biometrics CSV" maxWidth={rows ? 720 : 480} data-cy="import-csv-modal-modal-import-biometrics-csv">
+  return <Modal open={open} onClose={handleClose} title="Import biometrics CSV" variant="soft" maxWidth={rows ? 720 : 480} data-cy="import-csv-modal-modal-import-biometrics-csv">
       {!rows && !formatError && <div className="flex flex-col gap-3" data-cy="import-csv-modal-div-2">
           <div onDragOver={e => {
         e.preventDefault();
@@ -113,7 +113,7 @@ export function ImportCsvModal({
             <Download size={13} data-cy="import-csv-modal-download-9" /> Download CSV template
           </button>
           <div className="flex justify-end" data-cy="import-csv-modal-div-10">
-            <Button variant="secondary" onClick={handleClose} data-cy="import-csv-modal-button-close">Cancel</Button>
+            <button type="button" onClick={handleClose} className={PILL_SECONDARY} data-cy="import-csv-modal-button-close">Cancel</button>
           </div>
         </div>}
 
@@ -123,8 +123,8 @@ export function ImportCsvModal({
             <span data-cy="import-csv-modal-span-15">{formatError}</span>
           </div>
           <div className="flex justify-end gap-2" data-cy="import-csv-modal-div-16">
-            <Button variant="secondary" onClick={handleClose} data-cy="import-csv-modal-button-close-2">Cancel</Button>
-            <Button variant="primary" onClick={reset} data-cy="import-csv-modal-button-reset">Try another file</Button>
+            <button type="button" onClick={handleClose} className={PILL_SECONDARY} data-cy="import-csv-modal-button-close-2">Cancel</button>
+            <button type="button" onClick={reset} className={PILL_PRIMARY} data-cy="import-csv-modal-button-reset">Try another file</button>
           </div>
         </div>}
 
@@ -177,10 +177,10 @@ export function ImportCsvModal({
           </p>
 
           <div className="flex justify-end gap-2" data-cy="import-csv-modal-div-52">
-            <Button variant="secondary" onClick={handleClose} data-cy="import-csv-modal-button-close-3">Cancel</Button>
-            <Button variant="primary" onClick={handleConfirm} disabled={validRows.length === 0} data-cy="import-csv-modal-button-confirm">
+            <button type="button" onClick={handleClose} className={PILL_SECONDARY} data-cy="import-csv-modal-button-close-3">Cancel</button>
+            <button type="button" onClick={handleConfirm} disabled={validRows.length === 0} className={PILL_PRIMARY} data-cy="import-csv-modal-button-confirm">
               Confirm import ({validRows.length})
-            </Button>
+            </button>
           </div>
         </div>}
     </Modal>;
