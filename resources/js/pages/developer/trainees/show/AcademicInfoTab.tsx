@@ -6,8 +6,12 @@ import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { traineeService } from '@/api-service-layer/admin/trainee';
 import { ApiError } from '@/api-service-layer/client';
-import { Button } from '@/components/Button';
-import { errorInputCls, Field as FormField, inputCls, textareaCls } from '@/components/form/Field';
+import {
+    errorInputCls,
+    Field as FormField,
+    inputCls,
+    textareaCls,
+} from '@/components/form/Field';
 import { RequiredHoursCompletedPill } from '@/components/RatingsBadges';
 import { useToast } from '@/components/Toast';
 import { AsyncSelectField } from '@/hooks/use-async-select-field';
@@ -18,6 +22,10 @@ import { getHoursProgress } from '@/lib/ratings';
 import { cn } from '@/lib/utils';
 import type { TraineeDetail } from '@/types/modules/trainees/trainee-detail';
 import { loadLookupOptions } from '@/types/reusable/fields';
+import {
+    PILL_PRIMARY,
+    PILL_SECONDARY,
+} from '../../batches/ui/BatchDetailParts';
 
 // Readonly display atom for the always-visible summary fields that share this
 // tab's grid with the edit-mode FormField selects (school/program/level).
@@ -36,13 +44,13 @@ function Field({
     return (
         <div className="mb-1" data-cy="academic-info-tab-div-1">
             <div
-                className="flex items-center gap-1.5 text-xs text-neutral-500"
+                className="flex items-center gap-1.5 text-xs font-semibold text-neutral-500"
                 data-cy="academic-info-tab-div-2"
             >
                 {label}
                 {hint && (
                     <span
-                        className="text-neutral-400"
+                        className="font-normal text-neutral-500"
                         data-cy="academic-info-tab-span-3"
                     >
                         ({hint})
@@ -50,7 +58,7 @@ function Field({
                 )}
             </div>
             <div
-                className="mt-1 text-sm text-ink"
+                className="mt-1 text-[15px] font-semibold text-ink"
                 data-cy="academic-info-tab-div-4"
             >
                 {value || '—'}
@@ -79,7 +87,9 @@ const academicInfoSchema = z.object({
         .min(1, 'Required hours is required.')
         .refine(
             (v) =>
-                !Number.isNaN(Number(v)) && Number(v) >= 0 && Number(v) <= 999.99,
+                !Number.isNaN(Number(v)) &&
+                Number(v) >= 0 &&
+                Number(v) <= 999.99,
             'Required hours must be a number between 0 and 999.99.',
         ),
     date_completed: z.string(),
@@ -217,7 +227,9 @@ export default function AcademicInfoTab({
             }
 
             setFormError(
-                error instanceof ApiError ? error.message : 'Failed to save changes',
+                error instanceof ApiError
+                    ? error.message
+                    : 'Failed to save changes',
             );
         }
     };
@@ -230,60 +242,61 @@ export default function AcademicInfoTab({
         <>
             <TraineesDetailLayout trainee={trainee}>
                 <div
-                    className="rounded-lg border border-neutral-200 bg-white p-5"
+                    className="rounded-[20px] border border-neutral-200 bg-white p-6 shadow-card"
                     data-cy="academic-info-tab-div-5"
                 >
                     <div
-                        className="mb-4 flex items-start justify-between gap-3"
+                        className="mb-5 flex items-center justify-between gap-3"
                         data-cy="academic-info-tab-div-6"
                     >
                         <h3
-                            className="text-sm font-semibold text-ink"
+                            className="text-base font-bold text-ink"
                             data-cy="academic-info-tab-h3-academic-internship-information"
                         >
                             Academic & internship information
                         </h3>
                         {!editing ? (
-                            <Button
-                                variant="secondary"
-                                size="sm"
-                                icon={Pencil}
+                            <button
+                                type="button"
                                 onClick={startEdit}
+                                className={PILL_SECONDARY}
                                 data-cy="academic-info-tab-button-start-edit"
                             >
+                                <Pencil size={16} />
                                 Edit
-                            </Button>
+                            </button>
                         ) : (
                             <div
-                                className="flex gap-2"
+                                className="flex items-center gap-2"
                                 data-cy="academic-info-tab-div-9"
                             >
-                                <Button
-                                    variant="secondary"
-                                    size="sm"
-                                    icon={X}
+                                <button
+                                    type="button"
                                     onClick={cancel}
                                     disabled={saving}
+                                    className={PILL_SECONDARY}
                                     data-cy="academic-info-tab-button-cancel"
                                 >
+                                    <X size={16} />
                                     Cancel
-                                </Button>
-                                <Button
-                                    variant="primary"
-                                    size="sm"
-                                    icon={saving ? undefined : Check}
+                                </button>
+                                <button
+                                    type="button"
                                     onClick={handleFormSubmit(onValid)}
                                     disabled={saving}
+                                    className={PILL_PRIMARY}
                                     data-cy="academic-info-tab-button-save"
                                 >
-                                    {saving && (
+                                    {saving ? (
                                         <Loader2
-                                            size={13}
-                                            className="mr-1 animate-spin"
+                                            size={16}
+                                            className="animate-spin"
                                         />
+                                    ) : (
+                                        <Check size={16} />
                                     )}
                                     {saving ? 'Saving…' : 'Save changes'}
-                                </Button>
+                                </button>
                             </div>
                         )}
                     </div>
@@ -332,7 +345,9 @@ export default function AcademicInfoTab({
                                                     )?.school_name
                                                 }
                                                 placeholder={lookup.placeholder}
-                                                error={errors[lookup.key]?.message}
+                                                error={
+                                                    errors[lookup.key]?.message
+                                                }
                                             />
                                         </FormField>
                                     )}
@@ -379,7 +394,7 @@ export default function AcademicInfoTab({
 
                     {!editing ? (
                         <div
-                            className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                            className="mt-5 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3"
                             data-cy="academic-info-tab-div-12b"
                         >
                             <Field
@@ -467,17 +482,17 @@ export default function AcademicInfoTab({
 
                     {saved.termination_remarks && !editing && (
                         <div
-                            className="mt-5 rounded-md bg-danger-50 px-3.5 py-3"
+                            className="mt-5 rounded-2xl bg-danger-50 px-4 py-3.5"
                             data-cy="academic-info-tab-div-32"
                         >
                             <div
-                                className="text-xs font-medium text-danger-800"
+                                className="text-xs font-bold text-danger-800"
                                 data-cy="academic-info-tab-div-termination-remarks"
                             >
                                 Termination remarks
                             </div>
                             <p
-                                className="mt-1 text-xs leading-relaxed text-danger-800"
+                                className="mt-1 text-sm leading-relaxed text-danger-800"
                                 data-cy="academic-info-tab-p-34"
                             >
                                 {saved.termination_remarks}
@@ -486,17 +501,17 @@ export default function AcademicInfoTab({
                     )}
 
                     <div
-                        className="mt-5 border-t border-neutral-100 pt-4"
+                        className="mt-6 border-t border-neutral-200 pt-5"
                         data-cy="academic-info-tab-div-35"
                     >
                         <div
-                            className="mb-1.5 text-xs font-medium text-neutral-600"
+                            className="mb-2 text-xs font-semibold text-neutral-500"
                             data-cy="academic-info-tab-div-progress"
                         >
                             Progress
                         </div>
                         <div
-                            className="h-2 w-full overflow-hidden rounded-pill bg-neutral-100"
+                            className="h-3 w-full overflow-hidden rounded-pill bg-brand-50"
                             data-cy="academic-info-tab-div-37"
                         >
                             <div
@@ -508,7 +523,7 @@ export default function AcademicInfoTab({
                             />
                         </div>
                         <div
-                            className="mt-1.5 flex items-center gap-2 text-xs text-neutral-500"
+                            className="mt-2 flex items-center gap-2 text-sm font-semibold text-ink"
                             data-cy="academic-info-tab-div-of"
                         >
                             {formatToTwoDecimals(hours.completed)} of{' '}
