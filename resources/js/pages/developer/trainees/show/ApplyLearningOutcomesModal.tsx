@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Button } from '@/components/Button';
 import { Modal } from '@/components/Modal';
 import { useToast } from '@/components/Toast';
 import { AsyncMultiSelectField } from '@/hooks/use-async-multi-select-field';
 import { apiFetchJson } from '@/lib/apiFetch';
 import type { FieldOption } from '@/types/reusable/fields';
+import { PILL_PRIMARY, PILL_SECONDARY } from '../../batches/ui/BatchDetailParts';
 
 type TargetType = 'batch' | 'school' | 'industry' | 'specific';
 
@@ -92,6 +92,7 @@ export function ApplyLearningOutcomesModal({
 
     return (
         <Modal
+            variant="soft"
             open={open}
             onClose={() => {
                 if (submitting) return;
@@ -106,7 +107,7 @@ export function ApplyLearningOutcomesModal({
                 {TARGET_OPTIONS.map((opt) => (
                     <label
                         key={opt.value}
-                        className="flex cursor-pointer items-center gap-2.5 rounded-md border border-neutral-200 p-2.5 text-sm has-checked:border-brand-200 has-checked:bg-brand-50"
+                        className="flex cursor-pointer items-center gap-2.5 min-h-12 rounded-2xl border border-neutral-200 p-3 text-sm font-semibold has-checked:border-brand-200 has-checked:bg-brand-50"
                     >
                         <input
                             type="radio"
@@ -114,7 +115,7 @@ export function ApplyLearningOutcomesModal({
                             value={opt.value}
                             checked={targetType === opt.value}
                             onChange={() => setTargetType(opt.value)}
-                            className="accent-brand-500"
+                            className="h-5 w-5 accent-brand-500"
                         />
                         {opt.label}
                     </label>
@@ -123,7 +124,7 @@ export function ApplyLearningOutcomesModal({
 
             {targetType === 'specific' && (
                 <div className="mb-4">
-                    <label className="mb-1.5 block text-xs font-medium text-neutral-600">
+                    <label className="mb-1.5 block text-sm font-semibold text-ink">
                         Trainees
                     </label>
                     <AsyncMultiSelectField
@@ -136,11 +137,17 @@ export function ApplyLearningOutcomesModal({
             )}
 
             <div className="mt-2 flex justify-end gap-2">
-                <Button variant="secondary" onClick={onClose} disabled={submitting}>
+                <button
+                    type="button"
+                    onClick={onClose}
+                    disabled={submitting}
+                    className={PILL_SECONDARY}
+                >
                     Cancel
-                </Button>
-                <Button
-                    variant="primary"
+                </button>
+                <button
+                    type="button"
+                    className={PILL_PRIMARY}
                     onClick={() => void handleApply()}
                     disabled={
                         submitting ||
@@ -149,7 +156,7 @@ export function ApplyLearningOutcomesModal({
                     }
                 >
                     {submitting ? 'Applying…' : 'Apply'}
-                </Button>
+                </button>
             </div>
         </Modal>
     );
