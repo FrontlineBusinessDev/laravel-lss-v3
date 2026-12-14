@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { formatDate, formatDateTime } from '@/lib/date';
 import { Printer, AlertTriangle, Upload, X } from 'lucide-react';
 import { biometricsService } from '@/api-service-layer/admin/biometrics';
-import { Button } from '@/components/Button';
 import { Dropdown } from '@/components/Dropdown';
 import { Modal } from '@/components/Modal';
 import { useToast } from '@/components/Toast';
@@ -13,6 +12,10 @@ import { BiometricsPrint } from '@/pages/developer/biometrics/BiometricsPrint';
 import { ImportCsvModal } from '@/pages/developer/biometrics/ImportCsvModal';
 import TraineesDetailLayout from '@/layouts/trainees/TraineesDetailLayout';
 import type { TraineeDetail } from '@/types/modules/trainees/trainee-detail';
+import {
+    PILL_PRIMARY,
+    PILL_SECONDARY,
+} from '../../batches/ui/BatchDetailParts';
 
 export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
     const { showToast } = useToast();
@@ -72,22 +75,22 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
         <>
             <TraineesDetailLayout trainee={trainee}>
                 <div
-                    className="rounded-lg border border-neutral-200 bg-white p-5"
+                    className="rounded-[20px] border border-neutral-200 bg-white p-6 shadow-card"
                     data-cy="biometrics-tab-div-1"
                 >
                     <div
-                        className="no-print mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
+                        className="no-print mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
                         data-cy="biometrics-tab-div-2"
                     >
                         <div data-cy="biometrics-tab-div-3">
                             <h3
-                                className="text-sm font-semibold text-ink"
+                                className="text-base font-bold text-ink"
                                 data-cy="biometrics-tab-h3-biometric-records"
                             >
                                 Biometric records
                             </h3>
                             <p
-                                className="text-xs text-neutral-500"
+                                className="mt-0.5 text-sm text-neutral-500"
                                 data-cy="biometrics-tab-p-attendance-logs-for"
                             >
                                 Attendance logs for {trainee.name}. Import a
@@ -101,7 +104,7 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                         >
                             <div data-cy="biometrics-tab-div-training-period">
                                 <label
-                                    className="mb-1 block text-[11px] font-medium text-neutral-500"
+                                    className="mb-1 block text-xs font-semibold text-neutral-500"
                                     data-cy="biometrics-tab-label-training-period"
                                 >
                                     Training period
@@ -115,7 +118,7 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                             </div>
                             <div data-cy="biometrics-tab-div-7">
                                 <label
-                                    className="mb-1 block text-[11px] font-medium text-neutral-500"
+                                    className="mb-1 block text-xs font-semibold text-neutral-500"
                                     data-cy="biometrics-tab-label-from"
                                 >
                                     From
@@ -126,13 +129,13 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                                     onChange={(e) =>
                                         setDateFrom(e.target.value)
                                     }
-                                    className="h-8 rounded-md border border-neutral-200 px-2 text-xs text-ink focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                                    className="h-11 rounded-xl border border-neutral-200 bg-white px-3 text-sm text-ink focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
                                     data-cy="biometrics-tab-input-date"
                                 />
                             </div>
                             <div data-cy="biometrics-tab-div-10">
                                 <label
-                                    className="mb-1 block text-[11px] font-medium text-neutral-500"
+                                    className="mb-1 block text-xs font-semibold text-neutral-500"
                                     data-cy="biometrics-tab-label-to"
                                 >
                                     To
@@ -141,17 +144,17 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                                     type="date"
                                     value={dateTo}
                                     onChange={(e) => setDateTo(e.target.value)}
-                                    className="h-8 rounded-md border border-neutral-200 px-2 text-xs text-ink focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                                    className="h-11 rounded-xl border border-neutral-200 bg-white px-3 text-sm text-ink focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
                                     data-cy="biometrics-tab-input-date-2"
                                 />
                             </div>
                             <button
                                 onClick={() => setImportOpen(true)}
-                                className="flex h-8 items-center gap-1.5 rounded-md border border-neutral-200 px-3 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-50"
+                                className={PILL_SECONDARY}
                                 data-cy="biometrics-tab-button-import"
                             >
                                 <Upload
-                                    size={13}
+                                    size={16}
                                     data-cy="biometrics-tab-upload-icon"
                                 />{' '}
                                 Import CSV
@@ -159,11 +162,11 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                             <button
                                 onClick={() => setPreviewOpen(true)}
                                 disabled={records.length === 0}
-                                className="flex h-8 items-center gap-1.5 rounded-md border border-neutral-200 px-3 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                className={PILL_SECONDARY}
                                 data-cy="biometrics-tab-button-print"
                             >
                                 <Printer
-                                    size={13}
+                                    size={16}
                                     data-cy="biometrics-tab-printer-14"
                                 />{' '}
                                 Print preview
@@ -173,7 +176,7 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
 
                     {error && (
                         <p
-                            className="text-danger-700 mb-3 rounded-md bg-danger-50 px-2.5 py-1.5 text-xs"
+                            className="text-danger-700 mb-3 rounded-xl bg-danger-50 px-3.5 py-2.5 text-sm"
                             data-cy="biometrics-tab-p-error"
                         >
                             {error}
@@ -181,7 +184,7 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                     )}
 
                     <div
-                        className="no-print overflow-hidden rounded-md border border-neutral-200"
+                        className="no-print overflow-hidden rounded-2xl border border-neutral-200"
                         data-cy="biometrics-tab-div-15"
                     >
                         <table
@@ -190,47 +193,47 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                         >
                             <thead data-cy="biometrics-tab-thead-17">
                                 <tr
-                                    className="bg-neutral-50 text-left text-xs font-medium text-neutral-500"
+                                    className="bg-neutral-50 text-left text-xs font-bold text-neutral-500"
                                     data-cy="biometrics-tab-tr-18"
                                 >
                                     <th
-                                        className="px-3 py-2"
+                                        className="px-4 py-3"
                                         data-cy="biometrics-tab-th-date"
                                     >
                                         Date
                                     </th>
                                     <th
-                                        className="px-3 py-2"
+                                        className="px-4 py-3"
                                         data-cy="biometrics-tab-th-morning-in"
                                     >
                                         Morning Time In
                                     </th>
                                     <th
-                                        className="px-3 py-2"
+                                        className="px-4 py-3"
                                         data-cy="biometrics-tab-th-lunch-out"
                                     >
                                         Lunch Out
                                     </th>
                                     <th
-                                        className="px-3 py-2"
+                                        className="px-4 py-3"
                                         data-cy="biometrics-tab-th-afternoon-in"
                                     >
                                         After Lunch Time In
                                     </th>
                                     <th
-                                        className="px-3 py-2"
+                                        className="px-4 py-3"
                                         data-cy="biometrics-tab-th-day-out"
                                     >
                                         Day Time Out
                                     </th>
                                     <th
-                                        className="px-3 py-2"
+                                        className="px-4 py-3"
                                         data-cy="biometrics-tab-th-hours-rendered"
                                     >
                                         Total Daily Hours
                                     </th>
                                     <th
-                                        className="px-3 py-2"
+                                        className="px-4 py-3"
                                         data-cy="biometrics-tab-th-remarks"
                                     >
                                         Remarks
@@ -242,7 +245,7 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                                     <tr data-cy="biometrics-tab-tr-loading">
                                         <td
                                             colSpan={7}
-                                            className="px-3 py-8 text-center text-xs text-neutral-400"
+                                            className="px-4 py-10 text-center text-sm text-neutral-500"
                                             data-cy="biometrics-tab-td-loading"
                                         >
                                             Loading biometric records…
@@ -253,52 +256,52 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                                     records.map((r) => (
                                         <tr
                                             key={r.id}
-                                            className="border-t border-neutral-100"
+                                            className="border-t border-neutral-200 transition-colors hover:bg-brand-50"
                                             data-cy="biometrics-tab-tr-25"
                                         >
                                             <td
-                                                className="px-3 py-2.5 font-mono text-xs text-neutral-600"
+                                                className="px-4 py-3.5 font-mono text-xs text-neutral-500"
                                                 data-cy="biometrics-tab-td-26"
                                             >
                                                 {formatDate(r.date)}
                                             </td>
                                             <td
-                                                className="px-3 py-2.5 text-neutral-600"
+                                                className="px-4 py-3.5 text-neutral-500"
                                                 data-cy="biometrics-tab-td-27"
                                             >
                                                 {r.on_leave ? '—' : r.morning_time_in ?? '—'}
                                             </td>
                                             <td
-                                                className="px-3 py-2.5 text-neutral-600"
+                                                className="px-4 py-3.5 text-neutral-500"
                                                 data-cy="biometrics-tab-td-lunch"
                                             >
                                                 {r.on_leave ? '—' : r.lunch_time_out ?? '—'}
                                             </td>
                                             <td
-                                                className="px-3 py-2.5 text-neutral-600"
+                                                className="px-4 py-3.5 text-neutral-500"
                                                 data-cy="biometrics-tab-td-afternoon"
                                             >
                                                 {r.on_leave ? '—' : r.afternoon_time_in ?? '—'}
                                             </td>
                                             <td
-                                                className="px-3 py-2.5 text-neutral-600"
+                                                className="px-4 py-3.5 text-neutral-500"
                                                 data-cy="biometrics-tab-td-28"
                                             >
                                                 {r.on_leave ? '—' : r.day_time_out ?? '—'}
                                             </td>
                                             <td
-                                                className="px-3 py-2.5 font-mono text-xs text-neutral-600"
+                                                className="px-4 py-3.5 font-mono text-xs text-neutral-500"
                                                 data-cy="biometrics-tab-td-h"
                                             >
                                                 {r.total_hours}h
                                             </td>
                                             <td
-                                                className="px-3 py-2.5"
+                                                className="px-4 py-3.5"
                                                 data-cy="biometrics-tab-td-30"
                                             >
                                                 {r.on_leave && (
                                                     <span
-                                                        className="inline-flex items-center rounded-pill bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-neutral-600"
+                                                        className="inline-flex items-center rounded-pill bg-neutral-100 px-3 py-1 text-xs font-bold text-neutral-600"
                                                         data-cy="biometrics-tab-span-on-leave"
                                                     >
                                                         On leave
@@ -307,7 +310,7 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                                                 {!r.on_leave &&
                                                     r.exceptions.length > 0 && (
                                                         <span
-                                                            className="inline-flex items-center gap-1 rounded-pill bg-danger-50 px-2.5 py-0.5 text-xs font-medium text-danger-800"
+                                                            className="inline-flex items-center gap-1 rounded-pill bg-danger-50 px-3 py-1 text-xs font-bold text-danger-800"
                                                             data-cy="biometrics-tab-span-32"
                                                         >
                                                             <AlertTriangle
@@ -336,7 +339,7 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                                     <tr data-cy="biometrics-tab-tr-34">
                                         <td
                                             colSpan={7}
-                                            className="px-3 py-8 text-center text-xs text-neutral-400"
+                                            className="px-4 py-10 text-center text-sm text-neutral-500"
                                             data-cy="biometrics-tab-td-no-biometric-records-for-the-selected"
                                         >
                                             No biometric records for the
@@ -349,7 +352,7 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                     </div>
 
                     <div
-                        className="no-print mt-3 flex justify-end text-xs text-neutral-500"
+                        className="no-print mt-4 flex justify-end text-sm text-neutral-500"
                         data-cy="biometrics-tab-div-total-hours-rendered-filtered"
                     >
                         Total hours rendered (filtered):{' '}
@@ -377,6 +380,7 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                     />
 
                     <Modal
+                        variant="soft"
                         open={previewOpen}
                         onClose={() => setPreviewOpen(false)}
                         title="Print preview"
@@ -403,22 +407,24 @@ export default function BiometricsTab({ trainee }: { trainee: TraineeDetail }) {
                                 className="flex justify-end gap-2"
                                 data-cy="biometrics-tab-div-preview-actions"
                             >
-                                <Button
-                                    variant="secondary"
-                                    icon={X}
+                                <button
+                                    type="button"
                                     onClick={() => setPreviewOpen(false)}
+                                    className={PILL_SECONDARY}
                                     data-cy="biometrics-tab-button-close-preview"
                                 >
+                                    <X size={16} />
                                     Close
-                                </Button>
-                                <Button
-                                    variant="primary"
-                                    icon={Printer}
+                                </button>
+                                <button
+                                    type="button"
                                     onClick={() => window.print()}
+                                    className={PILL_PRIMARY}
                                     data-cy="biometrics-tab-button-print-confirm"
                                 >
+                                    <Printer size={16} />
                                     Print
-                                </Button>
+                                </button>
                             </div>
                         </div>
                     </Modal>
