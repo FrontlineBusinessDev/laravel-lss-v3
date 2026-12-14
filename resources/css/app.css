@@ -210,6 +210,12 @@
     color: #e9effd;
 }
 
+/* Solid green status pills: --color-success-600 turns light in dark mode, so the
+   white label flips to a dark green for contrast. */
+.dark .pill-solid-green {
+    color: #10260a;
+}
+
 /* Opt-out of dark mode for printed/exported documents (certificates): restores
    the light tokens and undoes the text overrides above inside the scope. */
 .force-light {

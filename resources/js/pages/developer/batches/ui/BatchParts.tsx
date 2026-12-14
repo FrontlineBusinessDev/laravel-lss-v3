@@ -3,11 +3,11 @@ import { usePermission } from '@/hooks/use-permissions';
 import type { StatusKind } from '@/types/reusable/status-kind';
 
 const PILL: Partial<Record<StatusKind, string>> = {
-    active: 'border-brand-500 bg-brand-500 text-white',
+    active: 'border-success-600 bg-success-600 text-white pill-solid-green',
     completed: 'border-brand-100 bg-brand-50 text-brand-700',
     terminated: 'border-danger-100 bg-danger-50 text-danger-800',
     pending: 'border-warning-100 bg-warning-50 text-warning-800',
-    approved: 'border-brand-500 bg-brand-500 text-white',
+    approved: 'border-success-600 bg-success-600 text-white pill-solid-green',
     declined: 'border-neutral-200 bg-neutral-50 text-danger-700',
 };
 const PILL_FALLBACK = 'border-neutral-200 bg-neutral-50 text-neutral-500';
