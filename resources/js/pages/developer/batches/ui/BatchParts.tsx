@@ -6,12 +6,14 @@ const PILL: Partial<Record<StatusKind, string>> = {
     active: 'border-brand-500 bg-brand-500 text-white',
     completed: 'border-brand-100 bg-brand-50 text-brand-700',
     terminated: 'border-danger-100 bg-danger-50 text-danger-800',
+    pending: 'border-warning-100 bg-warning-50 text-warning-800',
 };
 const PILL_FALLBACK = 'border-neutral-200 bg-neutral-50 text-neutral-500';
 const LABEL: Partial<Record<StatusKind, string>> = {
     active: 'Active',
     completed: 'Completed',
     terminated: 'Terminated',
+    pending: 'Pending',
 };
 
 /** Batch status pill with a leading dot (redesigned list look). */

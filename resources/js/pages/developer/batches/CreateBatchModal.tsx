@@ -206,7 +206,8 @@ export function CreateBatchModal({
         <Modal
             open={open}
             onClose={onClose}
-            maxWidth={520}
+            maxWidth={540}
+            variant="soft"
             title={isEdit ? 'Edit batch' : 'Add batch'}
             description="Batch number and created date are generated automatically by the system."
             data-cy="create-batch-modal-modal-close"
@@ -346,17 +347,17 @@ export function CreateBatchModal({
                 </div>
 
                 <label
-                    className="mb-3 flex cursor-pointer items-center gap-2.5 rounded-lg border border-neutral-200 px-3 py-2.5"
+                    className="mb-4 flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-neutral-200 px-3.5"
                     data-cy="create-batch-modal-label-12"
                 >
                     <input
                         type="checkbox"
                         {...register('is_public_url_enable')}
-                        className="h-4 w-4 rounded border-neutral-300 text-brand-500 focus:ring-brand-100"
+                        className="h-[18px] w-[18px] rounded border-neutral-300 text-brand-500 focus:ring-brand-100"
                         data-cy="create-batch-modal-input-checkbox"
                     />
                     <span
-                        className="text-sm font-medium text-neutral-700"
+                        className="text-sm font-semibold text-ink"
                         data-cy="create-batch-modal-span-enable-public-registration-url"
                     >
                         Enable public registration URL
@@ -380,7 +381,7 @@ export function CreateBatchModal({
                         type="button"
                         onClick={onClose}
                         disabled={submitting}
-                        className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60"
+                        className="inline-flex h-11 items-center rounded-pill border border-neutral-200 bg-white px-5 text-sm font-semibold text-ink transition-colors hover:bg-brand-50 disabled:opacity-60"
                         data-cy="create-batch-modal-button-button"
                     >
                         Cancel
@@ -388,7 +389,7 @@ export function CreateBatchModal({
                     <button
                         type="submit"
                         disabled={submitting}
-                        className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-500/90 disabled:opacity-60"
+                        className="inline-flex h-11 items-center gap-2 rounded-pill bg-brand-500 px-5 text-sm font-bold text-white transition-colors hover:bg-brand-600 disabled:opacity-60"
                         data-cy="create-batch-modal-button-submit"
                     >
                         {submitting && (

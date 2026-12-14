@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { Avatar } from '@/components/Avatar';
 import { SettingsListHeader, TextCell } from '@/components/settings';
-import { StatusBadge } from '@/components/StatusBadge';
+import { BatchStatusPill } from '../ui/BatchParts';
 import type { CardActions } from '@/components/table';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
 import { RowMenu, type RowMenuAction } from '@/components/RowMenu';
@@ -55,6 +55,7 @@ export default function BatchTraineesPage({ record, registrationUrl }: Props) {
         <SettingsListHeader
             grid={TRAINEE_GRID}
             labels={['Trainee', 'School', 'Required hrs', 'Status']}
+            soft
             data-cy="trainees-settings-list-header-1"
         />
     );
@@ -130,8 +131,8 @@ export default function BatchTraineesPage({ record, registrationUrl }: Props) {
         return (
             <div
                 className={cn(
-                    'flex flex-col gap-1 px-4 py-3',
-                    'hover:bg-slate-50',
+                    'flex min-h-16 flex-col gap-1 px-4 py-2',
+                    'hover:bg-brand-50',
                     GRID,
                     TRAINEE_GRID,
                     !['active', 'pending'].includes(row.status) && 'opacity-60',
@@ -140,7 +141,7 @@ export default function BatchTraineesPage({ record, registrationUrl }: Props) {
             >
                 <Link
                     href={`/trainees/${row.id}`}
-                    className="flex items-center gap-2 font-medium text-ink"
+                    className="flex items-center gap-3 text-[15px] font-bold text-ink"
                     data-cy="trainees-div-3"
                 >
                     <Avatar
@@ -160,7 +161,7 @@ export default function BatchTraineesPage({ record, registrationUrl }: Props) {
                 <TextCell muted data-cy="trainees-text-cell-7">
                     {row.required_hours ?? '—'} hrs
                 </TextCell>
-                <StatusBadge status={badge} data-cy="trainees-status-badge-8" />
+                <BatchStatusPill status={badge} />
                 <RowMenu actions={menuActions} />
             </div>
         );
@@ -173,6 +174,7 @@ export default function BatchTraineesPage({ record, registrationUrl }: Props) {
             data-cy="trainees-batch-detail-layout-10"
         >
             <DataTableCardField<TraineeRow>
+                variant="soft"
                 apiUrl={`/batches/${record.id}/trainees`}
                 apiQueryKey={['batch-trainees', String(record.id)]}
                 columns={columns}

@@ -35,7 +35,9 @@ export function TerminateTraineeModal({
         try {
             await apiFetchJson(`/trainees/${trainee.id}/terminate`, {
                 method: 'POST',
-                body: JSON.stringify({ termination_remarks: remarks || undefined }),
+                body: JSON.stringify({
+                    termination_remarks: remarks || undefined,
+                }),
             });
             showToast('Trainee terminated', 'success');
             setRemarks('');
@@ -54,6 +56,7 @@ export function TerminateTraineeModal({
 
     return (
         <Modal
+            variant="soft"
             open={open}
             onClose={onClose}
             title="Terminate trainee"
@@ -85,14 +88,14 @@ export function TerminateTraineeModal({
                         type="button"
                         onClick={onClose}
                         disabled={submitting}
-                        className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60"
+                        className="inline-flex h-11 items-center rounded-pill border border-neutral-200 bg-white px-5 text-sm font-semibold text-ink transition-colors hover:bg-brand-50 disabled:opacity-60"
                     >
                         Cancel
                     </button>
                     <button
                         type="submit"
                         disabled={submitting}
-                        className="inline-flex items-center gap-2 rounded-lg bg-danger-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-danger-600/90 disabled:opacity-60"
+                        className="inline-flex h-11 items-center gap-2 rounded-pill bg-danger-600 px-5 text-sm font-bold text-white transition-colors hover:bg-danger-600/90 disabled:opacity-60"
                     >
                         {submitting && (
                             <Loader2 className="h-4 w-4 animate-spin" />

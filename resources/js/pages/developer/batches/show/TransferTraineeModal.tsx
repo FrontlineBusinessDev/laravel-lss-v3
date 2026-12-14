@@ -62,6 +62,7 @@ export function TransferTraineeModal({
 
     return (
         <Modal
+            variant="soft"
             open={open}
             onClose={onClose}
             title="Transfer trainee"
@@ -103,7 +104,7 @@ export function TransferTraineeModal({
                         type="button"
                         onClick={onClose}
                         disabled={submitting}
-                        className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60"
+                        className="inline-flex h-11 items-center rounded-pill border border-neutral-200 bg-white px-5 text-sm font-semibold text-ink transition-colors hover:bg-brand-50 disabled:opacity-60"
                         data-cy="transfer-trainee-modal-cancel-button"
                     >
                         Cancel
@@ -111,7 +112,7 @@ export function TransferTraineeModal({
                     <button
                         type="submit"
                         disabled={submitting}
-                        className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-500/90 disabled:opacity-60"
+                        className="inline-flex h-11 items-center gap-2 rounded-pill bg-brand-500 px-5 text-sm font-bold text-white transition-colors hover:bg-brand-600 disabled:opacity-60"
                         data-cy="transfer-trainee-modal-submit-button"
                     >
                         {submitting && (

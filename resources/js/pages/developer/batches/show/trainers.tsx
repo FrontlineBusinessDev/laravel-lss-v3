@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Check, Save } from 'lucide-react';
-import { Button } from '@/components/Button';
 import { useToast } from '@/components/Toast';
 import BatchDetailLayout from '@/layouts/batches/BatchDetailLayout';
 import { batchViewService } from '@/api-service-layer/admin/batch-view';
@@ -55,19 +54,19 @@ export default function BatchTrainersPage({ record, registrationUrl }: Props) {
     return (
         <BatchDetailLayout batch={record} registrationUrl={registrationUrl}>
             <div
-                className="rounded-lg border border-neutral-200 bg-white p-5"
+                className="rounded-[20px] border border-neutral-200 bg-white p-6 shadow-card"
                 data-cy="batch-trainers-page-section"
             >
-                <div className="mb-4 flex items-center justify-between">
+                <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <h3
-                            className="text-sm font-semibold text-ink"
+                            className="text-base font-bold text-ink"
                             data-cy="batch-trainers-header"
                         >
                             Assigned trainers
                         </h3>
                         <p
-                            className="mt-1 text-xs text-neutral-500"
+                            className="mt-1 max-w-xl text-sm text-neutral-500"
                             data-cy="batch-trainers-description"
                         >
                             Trainers assigned here can see this batch, its
@@ -75,20 +74,20 @@ export default function BatchTrainersPage({ record, registrationUrl }: Props) {
                             batch-scoped announcements.
                         </p>
                     </div>
-                    <Button
-                        variant="primary"
-                        size="sm"
-                        icon={Save}
+                    <button
+                        type="button"
                         disabled={saving}
                         onClick={() => void save()}
+                        className="inline-flex h-11 items-center gap-2 rounded-pill bg-brand-500 px-5 text-sm font-bold text-white transition-colors hover:bg-brand-600 disabled:opacity-60"
                         data-cy="batch-trainers-trainers-button-save"
                     >
+                        <Save size={16} />
                         {saving ? 'Saving…' : 'Save changes'}
-                    </Button>
+                    </button>
                 </div>
 
                 {options.length === 0 ? (
-                    <div className="rounded-md border border-dashed border-neutral-200 p-6 text-center text-sm text-neutral-500">
+                    <div className="rounded-xl border border-dashed border-neutral-200 p-8 text-center text-sm text-neutral-500">
                         No trainer accounts exist yet.
                     </div>
                 ) : (
@@ -102,15 +101,15 @@ export default function BatchTrainersPage({ record, registrationUrl }: Props) {
                                     key={opt.value}
                                     type="button"
                                     onClick={() => toggle(Number(opt.value))}
-                                    className={`flex items-center gap-2 rounded-md border p-2.5 text-left text-sm transition-colors ${
+                                    className={`flex min-h-11 items-center gap-2.5 rounded-xl border px-3 text-left text-sm font-semibold transition-colors ${
                                         checked
-                                            ? 'border-brand-400 bg-brand-50 text-brand-800'
+                                            ? 'border-brand-500 bg-brand-50 text-brand-700'
                                             : 'border-neutral-200 text-ink hover:bg-neutral-50'
                                     }`}
                                     data-cy={`batch-trainers-trainers-button-${opt.value}`}
                                 >
                                     <span
-                                        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border ${
+                                        className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md border ${
                                             checked
                                                 ? 'border-brand-500 bg-brand-500'
                                                 : 'border-neutral-300 bg-white'

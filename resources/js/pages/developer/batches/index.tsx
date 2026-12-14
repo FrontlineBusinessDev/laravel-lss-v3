@@ -306,6 +306,7 @@ export default function BatchesListPage() {
 
             {/* Terminate confirmation */}
             <Modal
+                variant="soft"
                 open={terminateTarget !== null}
                 onClose={() => !terminating && setTerminateTarget(null)}
                 title="Terminate batch"
@@ -324,7 +325,7 @@ export default function BatchesListPage() {
                         type="button"
                         onClick={() => setTerminateTarget(null)}
                         disabled={terminating}
-                        className="rounded-md border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60"
+                        className="inline-flex h-11 items-center rounded-pill border border-neutral-200 bg-white px-5 text-sm font-semibold text-ink transition-colors hover:bg-brand-50 disabled:opacity-60"
                         data-cy="index-button-button"
                     >
                         Cancel
@@ -333,7 +334,7 @@ export default function BatchesListPage() {
                         type="button"
                         onClick={confirmTerminate}
                         disabled={terminating}
-                        className="rounded-md bg-danger-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-danger-600/90 disabled:opacity-60"
+                        className="inline-flex h-11 items-center rounded-pill bg-danger-600 px-5 text-sm font-bold text-white transition-colors hover:bg-danger-600/90 disabled:opacity-60"
                         data-cy="index-button-button-2"
                     >
                         {terminating ? 'Terminating…' : 'Terminate'}

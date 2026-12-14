@@ -1,37 +1,29 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-    Archive,
-    ArchiveRestore,
-    ArrowLeft,
-    Ban,
-    Briefcase,
-    Check,
-    Copy,
-    GraduationCap,
-    Hash,
-    Link2,
-    Pencil,
-    Trash2,
-    Users,
-} from 'lucide-react';
+import { Archive, ArchiveRestore, Ban, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Button } from '@/components/Button';
 import { Dropdown } from '@/components/Dropdown';
 import { Modal } from '@/components/Modal';
 import { ConfirmDeleteModal } from '@/components/modal/ConfirmDeleteModal';
-import { StatusBadge } from '@/components/StatusBadge';
+import { tableListInvalidateKeys } from '@/components/table/utils';
 import { useToast } from '@/components/Toast';
 import { apiFetchJson } from '@/lib/apiFetch';
 import { copyText } from '@/lib/clipboard';
-import { cn } from '@/lib/utils';
 import { CreateBatchModal } from '@/pages/developer/batches/CreateBatchModal';
-import { tableListInvalidateKeys } from '@/components/table/utils';
-import type { StatusKind } from '@/types/reusable/status-kind';
+import {
+    BackToBatches,
+    BatchHeaderCard,
+    BatchInfoCards,
+    BatchTabBar,
+    PILL_DANGER,
+    PILL_SECONDARY,
+    RegistrationLinkCard,
+} from '@/pages/developer/batches/ui/BatchDetailParts';
 import type { AppBatches } from '@/types/modules/batches/batches';
+import type { StatusKind } from '@/types/reusable/status-kind';
 
-// Batch statuses onto the shared StatusBadge palette (inactive → archived).
+// Batch statuses onto the shared StatusKind palette (inactive → archived).
 const STATUS_BADGE: Record<string, StatusKind> = {
     active: 'active',
     inactive: 'archived',
@@ -45,10 +37,9 @@ type Confirm = {
 };
 
 /**
- * Shared shell for the batch detail sub-routes (Trainees / Activity log /
- * Financials), the batch analog of SettingsPrimaryLayout: header + summary
- * cards + registration link + Link-based tab bar, with only the tab body
- * (`children`) changing per route. Header actions map to the real batch
+ * Shared shell for the batch detail sub-routes (Trainees / Trainers): header +
+ * summary cards + registration link + Link-based tab bar, with only the tab
+ * body (`children`) changing per route. Header actions map to the real batch
  * endpoints — the same transitions the /batches list exposes.
  */
 export default function BatchDetailLayout({
@@ -70,7 +61,6 @@ export default function BatchDetailLayout({
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [busy, setBusy] = useState(false);
     const isActive = batch.status === 'active';
-    const badge = STATUS_BADGE[batch.status] ?? 'active';
     const created = batch.created_at
         ? new Date(batch.created_at).toLocaleDateString('en-US', {
               month: 'short',
@@ -79,23 +69,11 @@ export default function BatchDetailLayout({
           })
         : '—';
     const setupLabel = batch.setup === 'f2f' ? 'Face-to-face' : 'Online';
+    const programName = batch.academic_program_type?.name ?? '—';
+    const industryName = batch.academic_industry?.name ?? '—';
     const tabs = [
-        {
-            label: 'Trainees',
-            href: `/batches/${batch.id}`,
-        },
-        // {
-        //     label: 'Activity log',
-        //     href: `/batches/${batch.id}/activity-log`,
-        // },
-        // {
-        //     label: 'Financials',
-        //     href: `/batches/${batch.id}/financial`,
-        // },
-        {
-            label: 'Trainers',
-            href: `/batches/${batch.id}/trainers`,
-        },
+        { label: 'Trainees', href: `/batches/${batch.id}` },
+        { label: 'Trainers', href: `/batches/${batch.id}/trainers` },
     ];
     const mutate = async (
         method: 'PATCH' | 'DELETE',
@@ -104,10 +82,9 @@ export default function BatchDetailLayout({
         onDone: () => void,
     ) => {
         setBusy(true);
+
         try {
-            await apiFetchJson(endpoint, {
-                method,
-            });
+            await apiFetchJson(endpoint, { method });
             tableListInvalidateKeys('batches').forEach((queryKey) =>
                 queryClient.invalidateQueries({ queryKey }),
             );
@@ -123,269 +100,118 @@ export default function BatchDetailLayout({
             setConfirm(null);
         }
     };
+    const transition = (action: string, okMsg: string) => () =>
+        void mutate('PATCH', `/batches/${batch.id}/${action}`, okMsg, () =>
+            router.reload(),
+        );
     const handleCopy = async () => {
         const ok = await copyText(registrationUrl);
+
         if (!ok) {
             showToast('Please copy the link manually.', 'error');
+
             return;
         }
+
         setLinkCopied(true);
         showToast('Registration link copied', 'success');
         setTimeout(() => setLinkCopied(false), 1800);
     };
+    const askTerminate = () =>
+        setConfirm({
+            title: 'Terminate batch',
+            description: `Set ${batch.batch_code} to terminated? You can restore it later.`,
+            run: () =>
+                mutate(
+                    'PATCH',
+                    `/batches/${batch.id}/terminate`,
+                    'Batch terminated',
+                    () => router.reload(),
+                ),
+        });
+    const actions = (
+        <>
+            <button
+                type="button"
+                className={PILL_SECONDARY}
+                onClick={() => setEditOpen(true)}
+                data-cy="batch-detail-layout-button-set-edit-open"
+            >
+                <Pencil size={16} />
+                Edit
+            </button>
+            {isActive ? (
+                <>
+                    <button
+                        type="button"
+                        className={PILL_SECONDARY}
+                        disabled={busy}
+                        onClick={transition('archive', 'Batch archived')}
+                        data-cy="batch-detail-layout-button-12"
+                    >
+                        <Archive size={16} />
+                        Archive
+                    </button>
+                    <button
+                        type="button"
+                        className={PILL_DANGER}
+                        disabled={busy}
+                        onClick={askTerminate}
+                        data-cy="batch-detail-layout-button-set-confirm"
+                    >
+                        <Ban size={16} />
+                        Terminate
+                    </button>
+                </>
+            ) : (
+                <>
+                    <button
+                        type="button"
+                        className={PILL_SECONDARY}
+                        disabled={busy}
+                        onClick={transition('restore', 'Batch restored')}
+                        data-cy="batch-detail-layout-button-14"
+                    >
+                        <ArchiveRestore size={16} />
+                        Restore
+                    </button>
+                    <button
+                        type="button"
+                        className={PILL_DANGER}
+                        disabled={busy}
+                        onClick={() => setDeleteOpen(true)}
+                        data-cy="batch-detail-layout-button-set-confirm-2"
+                    >
+                        <Trash2 size={16} />
+                        Delete
+                    </button>
+                </>
+            )}
+        </>
+    );
+
     return (
         <div data-cy="batch-detail-layout-div-1">
-            <Link
-                href="/batches"
-                className="mb-3 flex items-center gap-1.5 text-xs text-neutral-500 transition-opacity hover:opacity-60"
-                data-cy="batch-detail-layout-link-batches"
-            >
-                <ArrowLeft
-                    size={14}
-                    data-cy="batch-detail-layout-arrow-left-3"
-                />
-                Back to batches
-            </Link>
+            <BackToBatches />
+            <BatchHeaderCard
+                code={batch.batch_code}
+                status={STATUS_BADGE[batch.status] ?? 'active'}
+                meta={`${programName} · ${industryName} · ${setupLabel} · Created ${created}`}
+                actions={actions}
+            />
+            <BatchInfoCards
+                code={batch.batch_code}
+                trainees={batch.trainees_count ?? 0}
+                industry={industryName}
+                program={programName}
+            />
+            <RegistrationLinkCard
+                url={registrationUrl}
+                copied={linkCopied}
+                onCopy={handleCopy}
+            />
 
-            <div
-                className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
-                data-cy="batch-detail-layout-div-4"
-            >
-                <div data-cy="batch-detail-layout-div-5">
-                    <div
-                        className="mb-1 flex items-center gap-2"
-                        data-cy="batch-detail-layout-div-6"
-                    >
-                        <span
-                            className="font-mono text-lg font-semibold text-ink"
-                            data-cy="batch-detail-layout-span-7"
-                        >
-                            {batch.batch_code}
-                        </span>
-                        <StatusBadge
-                            status={badge}
-                            data-cy="batch-detail-layout-status-badge-8"
-                        />
-                    </div>
-                    <p
-                        className="text-xs text-neutral-500"
-                        data-cy="batch-detail-layout-p-9"
-                    >
-                        {batch.academic_program_type?.name ?? '—'} ·{' '}
-                        {batch.academic_industry?.name ?? '—'} · {setupLabel} ·
-                        Created {created}
-                    </p>
-                </div>
-                <div
-                    className="flex flex-wrap gap-2"
-                    data-cy="batch-detail-layout-div-10"
-                >
-                    <Button
-                        variant="secondary"
-                        size="sm"
-                        icon={Pencil}
-                        onClick={() => setEditOpen(true)}
-                        data-cy="batch-detail-layout-button-set-edit-open"
-                    >
-                        Edit
-                    </Button>
-                    {isActive ? (
-                        <>
-                            <Button
-                                variant="secondary"
-                                size="sm"
-                                icon={Archive}
-                                disabled={busy}
-                                onClick={() =>
-                                    void mutate(
-                                        'PATCH',
-                                        `/batches/${batch.id}/archive`,
-                                        'Batch archived',
-                                        () => router.reload(),
-                                    )
-                                }
-                                data-cy="batch-detail-layout-button-12"
-                            >
-                                Archive
-                            </Button>
-                            <Button
-                                variant="danger"
-                                size="sm"
-                                icon={Ban}
-                                disabled={busy}
-                                onClick={() =>
-                                    setConfirm({
-                                        title: 'Terminate batch',
-                                        description: `Set ${batch.batch_code} to terminated? You can restore it later.`,
-                                        run: () =>
-                                            mutate(
-                                                'PATCH',
-                                                `/batches/${batch.id}/terminate`,
-                                                'Batch terminated',
-                                                () => router.reload(),
-                                            ),
-                                    })
-                                }
-                                data-cy="batch-detail-layout-button-set-confirm"
-                            >
-                                Terminate
-                            </Button>
-                        </>
-                    ) : (
-                        <>
-                            <Button
-                                variant="secondary"
-                                size="sm"
-                                icon={ArchiveRestore}
-                                disabled={busy}
-                                onClick={() =>
-                                    void mutate(
-                                        'PATCH',
-                                        `/batches/${batch.id}/restore`,
-                                        'Batch restored',
-                                        () => router.reload(),
-                                    )
-                                }
-                                data-cy="batch-detail-layout-button-14"
-                            >
-                                Restore
-                            </Button>
-                            <Button
-                                variant="danger"
-                                size="sm"
-                                icon={Trash2}
-                                disabled={busy}
-                                onClick={() => setDeleteOpen(true)}
-                                data-cy="batch-detail-layout-button-set-confirm-2"
-                            >
-                                Delete
-                            </Button>
-                        </>
-                    )}
-                </div>
-            </div>
-
-            {/* Summary cards */}
-            <div
-                className="mb-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4"
-                data-cy="batch-detail-layout-div-16"
-            >
-                <SummaryCard
-                    icon={Hash}
-                    label="Batch number"
-                    data-cy="batch-detail-layout-summary-card-batch-number"
-                >
-                    <span
-                        className="font-mono text-sm font-semibold text-ink"
-                        data-cy="batch-detail-layout-span-18"
-                    >
-                        {batch.batch_code}
-                    </span>
-                </SummaryCard>
-                <SummaryCard
-                    icon={Users}
-                    label="Trainees"
-                    data-cy="batch-detail-layout-summary-card-trainees"
-                >
-                    <span
-                        className="text-2xl font-semibold text-ink"
-                        data-cy="batch-detail-layout-span-20"
-                    >
-                        {batch.trainees_count ?? 0}
-                    </span>
-                </SummaryCard>
-                <SummaryCard
-                    icon={Briefcase}
-                    label="Industry"
-                    data-cy="batch-detail-layout-summary-card-industry"
-                >
-                    <span
-                        className="text-sm font-medium text-ink"
-                        data-cy="batch-detail-layout-span-22"
-                    >
-                        {batch.academic_industry?.name ?? '—'}
-                    </span>
-                </SummaryCard>
-                <SummaryCard
-                    icon={GraduationCap}
-                    label="Program type"
-                    data-cy="batch-detail-layout-summary-card-program-type"
-                >
-                    <span
-                        className="text-sm font-medium text-ink"
-                        data-cy="batch-detail-layout-span-24"
-                    >
-                        {batch.academic_program_type?.name ?? '—'}
-                    </span>
-                </SummaryCard>
-            </div>
-
-            {/* Registration link */}
-            <div
-                className="mb-4 rounded-lg border border-neutral-200 bg-white p-3.5"
-                data-cy="batch-detail-layout-div-25"
-            >
-                <div
-                    className="mb-1.5 flex items-center gap-1.5 text-xs text-neutral-500"
-                    data-cy="batch-detail-layout-div-registration-link"
-                >
-                    <Link2 size={13} data-cy="batch-detail-layout-link2-27" />{' '}
-                    Registration link
-                </div>
-                <div
-                    className="flex flex-col gap-2 sm:flex-row sm:items-center"
-                    data-cy="batch-detail-layout-div-28"
-                >
-                    <code
-                        className="min-w-0 flex-1 truncate rounded-md bg-neutral-50 px-2.5 py-1.5 text-xs text-neutral-600"
-                        data-cy="batch-detail-layout-code-29"
-                    >
-                        {registrationUrl}
-                    </code>
-                    <Button
-                        variant="secondary"
-                        size="sm"
-                        icon={linkCopied ? Check : Copy}
-                        onClick={handleCopy}
-                        className="shrink-0"
-                        data-cy="batch-detail-layout-button-copy"
-                    >
-                        {linkCopied ? 'Copied' : 'Copy link'}
-                    </Button>
-                </div>
-                <p
-                    className="mt-1.5 text-[11px] text-neutral-400"
-                    data-cy="batch-detail-layout-p-trainees-who-open-this-link-land"
-                >
-                    Trainees who open this link land on the registration form
-                    and are automatically associated with this batch.
-                </p>
-            </div>
-
-            {/* Tab bar (Link-based, mirrors SettingsPrimaryLayout); collapses to a dropdown on mobile. */}
-            <div
-                className="mb-3 hidden gap-5 border-b border-neutral-200 pl-0.5 sm:flex"
-                data-cy="batch-detail-layout-div-32"
-            >
-                {tabs.map((t) => {
-                    const active = path === t.href;
-                    return (
-                        <Link
-                            key={t.href}
-                            href={t.href}
-                            className={cn(
-                                'pb-2.5 text-xs font-medium transition-colors',
-                                active
-                                    ? 'border-b-2 border-brand-500 text-ink'
-                                    : 'text-neutral-500 hover:text-neutral-700',
-                            )}
-                            data-cy="batch-detail-layout-link-t-href"
-                        >
-                            {t.label}
-                        </Link>
-                    );
-                })}
-            </div>
+            <BatchTabBar tabs={tabs} path={path} />
             <div className="mb-3 sm:hidden">
                 <Dropdown
                     options={tabs.map((t) => ({
@@ -420,15 +246,12 @@ export default function BatchDetailLayout({
                 description={confirm?.description}
                 data-cy="batch-detail-layout-modal-35"
             >
-                <div
-                    className="mt-2 flex justify-end gap-2"
-                    data-cy="batch-detail-layout-div-36"
-                >
+                <div className="mt-2 flex justify-end gap-2">
                     <button
                         type="button"
                         onClick={() => setConfirm(null)}
                         disabled={busy}
-                        className="rounded-md border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60"
+                        className={PILL_SECONDARY}
                         data-cy="batch-detail-layout-button-button"
                     >
                         Cancel
@@ -437,7 +260,7 @@ export default function BatchDetailLayout({
                         type="button"
                         onClick={() => void confirm?.run()}
                         disabled={busy}
-                        className="rounded-md bg-danger-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-danger-600/90 disabled:opacity-60"
+                        className="inline-flex h-11 items-center rounded-pill bg-danger-600 px-5 text-sm font-bold text-white transition-colors hover:bg-danger-600/90 disabled:opacity-60"
                         data-cy="batch-detail-layout-button-button-2"
                     >
                         {busy ? 'Working…' : 'Confirm'}
@@ -461,30 +284,6 @@ export default function BatchDetailLayout({
                 }
                 data-cy="batch-detail-layout-confirm-delete-modal"
             />
-        </div>
-    );
-}
-function SummaryCard({
-    icon: Icon,
-    label,
-    children,
-}: {
-    icon: typeof Hash;
-    label: string;
-    children: ReactNode;
-}) {
-    return (
-        <div
-            className="rounded-lg border border-neutral-200 bg-white p-3.5"
-            data-cy="batch-detail-layout-div-39"
-        >
-            <div
-                className="mb-1 flex items-center gap-1.5 text-xs text-neutral-500"
-                data-cy="batch-detail-layout-div-40"
-            >
-                <Icon size={13} data-cy="batch-detail-layout-icon-41" /> {label}
-            </div>
-            {children}
         </div>
     );
 }
