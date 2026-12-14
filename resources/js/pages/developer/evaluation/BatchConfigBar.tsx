@@ -15,6 +15,8 @@ interface Props {
     batch: EvaluationBatchOption | null;
     onBatchChange: (batch: EvaluationBatchOption) => void;
     sets: Array<{ id: number; name: string }>;
+    /** Every known program, used to name the batch's current program in the lock notice. */
+    knownPrograms: Array<{ id: number; name: string }>;
     selectedSetId: number | null;
     setName: string;
     locked: boolean;
@@ -26,6 +28,7 @@ export function BatchConfigBar({
     batch,
     onBatchChange,
     sets,
+    knownPrograms,
     selectedSetId,
     setName,
     locked,
@@ -47,7 +50,7 @@ export function BatchConfigBar({
         }
     }, [batch, batches, onBatchChange]);
 
-    const programName = sets.find(
+    const programName = [...sets, ...knownPrograms].find(
         (s) => s.id === batch?.academic_industry_id,
     )?.name;
 
@@ -202,8 +205,8 @@ export function BatchConfigBar({
                     className="rounded-xl border border-warning-400 bg-warning-50 px-3.5 py-2.5 text-[13px] text-warning-800"
                 >
                     {batch.batch_code} uses{' '}
-                    {programName ?? 'a different program'} questions, so the
-                    toggles below are locked. Switch its program above to{' '}
+                    {programName ?? 'a different program'}&apos;s questions, so
+                    the toggles below are locked. Switch its program above to{' '}
                     {setName} to enable them.
                 </p>
             )}

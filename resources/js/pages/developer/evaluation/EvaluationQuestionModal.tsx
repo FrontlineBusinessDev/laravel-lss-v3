@@ -27,7 +27,7 @@ export { TYPE_LABEL };
 const schema = z.object({
     question: z.string().trim().min(1, 'Question is required.'),
     type: z.enum(['rating', 'text']),
-    section: z.string().trim().min(1, 'Category is required.').max(255),
+    section: z.string().trim().max(255, 'Max 255 characters.'),
     is_critical: z.boolean(),
     order: z.string().regex(/^\d*$/, 'Whole number only.'),
 });
@@ -91,7 +91,7 @@ export default function EvaluationQuestionModal({
         const payload: EvaluationQuestionInput = {
             question: values.question,
             type: values.type,
-            section: values.section,
+            section: values.section || 'General',
             is_critical: values.is_critical,
             ...(isEdit && values.order !== ''
                 ? { order: Number(values.order) }
@@ -168,7 +168,6 @@ export default function EvaluationQuestionModal({
                     <Field
                         soft
                         label="Category"
-                        required
                         error={errors.section?.message}
                     >
                         <input

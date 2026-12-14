@@ -27,7 +27,7 @@ export function useQuestionnaireData(category: 'Trainer' | 'Seminar') {
     const trainerCats = isTrainer
         ? (categoriesQuery.data as EvaluationTrainerCategories | undefined)
         : undefined;
-    const pills = isTrainer
+    const basePills = isTrainer
         ? (trainerCats?.in_use ?? []).map((c) => ({
               value: c.id as number | string,
               label: c.name,
@@ -36,6 +36,21 @@ export function useQuestionnaireData(category: 'Trainer' | 'Seminar') {
               value: c as number | string,
               label: c,
           }));
+    // A just-added set has no questions yet, so it is not in the "in use" list.
+    const pending =
+        selected !== null && !basePills.some((p) => p.value === selected)
+            ? [
+                  {
+                      value: selected,
+                      label: isTrainer
+                          ? (trainerCats?.available.find(
+                                (a) => a.id === selected,
+                            )?.name ?? '')
+                          : String(selected),
+                  },
+              ]
+            : [];
+    const pills = [...basePills, ...pending];
     const currentSelected = selected ?? pills[0]?.value ?? null;
     const setName = pills.find((p) => p.value === currentSelected)?.label ?? '';
 

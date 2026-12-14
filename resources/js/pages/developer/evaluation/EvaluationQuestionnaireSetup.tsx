@@ -125,6 +125,10 @@ export function EvaluationQuestionnaireSetup({ category }: Props) {
                 <BatchConfigBar
                     batch={batch}
                     onBatchChange={setBatch}
+                    knownPrograms={[
+                        ...(trainerCats?.in_use ?? []),
+                        ...(trainerCats?.available ?? []),
+                    ]}
                     sets={pills.map((p) => ({
                         id: Number(p.value),
                         name: p.label,
