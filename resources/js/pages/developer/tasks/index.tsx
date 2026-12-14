@@ -10,27 +10,28 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAsyncOperations } from '@/components/AsyncOperations';
-import { Button } from '@/components/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import type { RowMenuAction } from '@/components/RowMenu';
 import { RowMenu } from '@/components/RowMenu';
 import { SettingsListHeader, TextCell } from '@/components/settings';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
-import { TaskPriorityBadge } from '@/components/task/TaskPriorityBadge';
 import { useToast } from '@/components/Toast';
 import TasksPrimaryLayout from '@/layouts/tasks/TasksPrimaryLayout';
 import { apiFetchJson } from '@/lib/apiFetch';
 import { cn } from '@/lib/utils';
+import { PILL_PRIMARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import { AddTaskModal } from '@/pages/developer/tasks/AddTaskModal';
 import type { TaskSavePayload } from '@/pages/developer/tasks/AddTaskModal';
+import {
+    TaskPriorityPill,
+    TaskStatusPill,
+} from '@/pages/developer/tasks/TaskParts';
 import { TaskRosterModal } from '@/pages/developer/tasks/TaskRosterModal';
 import type { CardActions } from '@/types/reusable/card';
 import type { ColumnDef } from '@/types/reusable/data-table';
 import { loadLookupOptions } from '@/types/reusable/fields';
 import type { FieldOption } from '@/types/reusable/fields';
 import {
-    GROUP_STATUS_LABEL,
-    GROUP_STATUS_STYLE,
     TASK_PRIORITY_OPTIONS,
     TASK_STATUS_FILTER_OPTIONS,
 } from '@/types/task';
@@ -131,6 +132,7 @@ const listHeader = (
             'Trainer',
             'Date',
         ]}
+        soft
         data-cy="index-settings-list-header-1"
     />
 );
@@ -344,44 +346,52 @@ export default function TasksPage() {
         return (
             <div
                 className={cn(
-                    'flex flex-col gap-1 px-4 py-3',
+                    'flex min-h-15 flex-col gap-1 px-4 py-2',
                     'sm:grid sm:items-center sm:gap-2',
                     customGRID,
                 )}
                 data-cy="index-div-row"
             >
                 <div data-cy="index-div-status">
-                    <span
-                        className={cn(
-                            'inline-flex items-center rounded-pill px-2.5 py-0.5 text-xs font-medium',
-                            GROUP_STATUS_STYLE[row.status],
-                        )}
+                    <TaskStatusPill
+                        status={row.status}
                         data-cy="index-span-status"
-                    >
-                        {GROUP_STATUS_LABEL[row.status]}
-                    </span>
+                    />
                 </div>
                 <div data-cy="index-div-priority">
-                    <TaskPriorityBadge
+                    <TaskPriorityPill
                         priority={row.priority}
                         data-cy="index-badge-priority"
                     />
                 </div>
-                <TextCell muted data-cy="index-text-cell-batch">
-                    {row.batch?.batch_code ?? '—'}
-                </TextCell>
-                <TextCell muted data-cy="index-text-cell-task">
+                <div data-cy="index-text-cell-batch">
+                    {row.batch?.batch_code ? (
+                        <span className="rounded-lg bg-brand-50 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-brand-700">
+                            {row.batch.batch_code}
+                        </span>
+                    ) : (
+                        <span className="text-sm text-neutral-400">—</span>
+                    )}
+                </div>
+                <div
+                    className="min-w-0 truncate text-[15px] font-bold text-ink"
+                    title={row.task}
+                    data-cy="index-text-cell-task"
+                >
                     {row.task}
-                </TextCell>
+                </div>
                 <TextCell muted data-cy="index-text-cell-description">
                     {row.description ?? '—'}
                 </TextCell>
-                <TextCell muted data-cy="index-text-cell-time-goal">
+                <div
+                    className="text-sm font-semibold text-ink"
+                    data-cy="index-text-cell-time-goal"
+                >
                     {Number(row.time_goal)}h
-                </TextCell>
+                </div>
                 <button
                     type="button"
-                    className="text-left text-sm text-brand-600 underline-offset-2 hover:underline"
+                    className="text-left text-sm font-bold whitespace-nowrap text-brand-700 underline-offset-2 hover:underline"
                     onClick={() => setRosterGroup(row)}
                     data-cy="index-button-trainee-count"
                 >
@@ -407,18 +417,20 @@ export default function TasksPage() {
         <TasksPrimaryLayout
             data-cy="index-tasks-primary-layout-1"
             actionNode={
-                <Button
-                    variant="primary"
-                    icon={Plus}
+                <button
+                    type="button"
                     onClick={() => setAddModalOpen(true)}
+                    className={PILL_PRIMARY}
                     data-cy="index-button-set-add-modal-open"
                 >
+                    <Plus size={16} strokeWidth={2.4} />
                     Add tasks
-                </Button>
+                </button>
             }
         >
             <div data-cy="index-div-1">
                 <DataTableCardField<ApiTaskGroup>
+                    variant="soft"
                     apiUrl="/tasks"
                     apiQueryKey="tasks"
                     columns={columns}
@@ -461,6 +473,7 @@ export default function TasksPage() {
                 />
                 {/* Add task modal — creates a new batch-assignment (fan-out). */}
                 <AddTaskModal
+                    soft
                     open={addModalOpen}
                     editingTask={null}
                     onClose={() => setAddModalOpen(false)}
@@ -469,6 +482,7 @@ export default function TasksPage() {
                 />
                 {/* Per-trainee roster behind the group row ("View roster" action). */}
                 <TaskRosterModal
+                    soft
                     open={!!rosterGroup}
                     groupId={rosterGroup?.group_id ?? null}
                     groupTask={rosterGroup?.task ?? ''}

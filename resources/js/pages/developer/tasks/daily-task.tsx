@@ -1,4 +1,3 @@
-import { Button } from '@/components/Button';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
 import { useToast } from '@/components/Toast';
 import TasksPrimaryLayout from '@/layouts/tasks/TasksPrimaryLayout';
@@ -6,6 +5,8 @@ import { apiFetchJson } from '@/lib/apiFetch';
 import { formatDateTime } from '@/lib/date';
 import { formatToTwoDecimals } from '@/lib/number';
 import { cn } from '@/lib/utils';
+import { PILL_SECONDARY } from '@/pages/developer/batches/ui/BatchDetailParts';
+import { RemarkPill } from '@/pages/developer/biometrics/RemarkPill';
 import { DailyTaskSheetPrint } from '@/pages/developer/tasks/DailyTaskSheetPrint';
 import type { TaskRecord } from '@/types/modules/tasks/daily-task';
 import type { ColumnDef } from '@/types/reusable/data-table';
@@ -120,7 +121,7 @@ const columns: ColumnDef<ApiDailyTaskRow>[] = [
 const listHeader = (
     <div
         className={cn(
-            'hidden bg-neutral-50 px-4 py-2.5 text-left text-xs font-medium text-neutral-500',
+            'hidden border-b border-neutral-200 px-4 py-3.5 text-left text-xs font-bold text-neutral-500',
             GRID,
         )}
         data-cy="daily-task-list-header"
@@ -215,27 +216,29 @@ export default function DailyTaskSheetPage() {
     function renderRow(row: ApiDailyTaskRow) {
         return (
             <div
-                className={cn('px-4 py-3 text-sm', GRID)}
+                className={cn('min-h-15 px-4 py-2 text-sm', GRID)}
                 data-cy="daily-task-row"
             >
-                <span className="font-mono text-xs text-neutral-600">
-                    {row.batch_code}
+                <span>
+                    <span className="rounded-lg bg-brand-50 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-brand-700">
+                        {row.batch_code}
+                    </span>
                 </span>
-                <span className="font-medium text-ink">{row.task}</span>
+                <span className="text-[15px] font-bold text-ink">
+                    {row.task}
+                </span>
                 <span
                     className="max-w-[200px] truncate text-xs text-neutral-500"
                     title={row.description ?? ''}
                 >
                     {row.description}
                 </span>
-                <span className="font-mono text-xs text-neutral-600">
+                <span className="text-sm font-semibold text-ink">
                     {row.time_goal}h
                 </span>
                 <span>
                     {row.on_leave ? (
-                        <span className="font-mono text-xs text-neutral-400">
-                            0h
-                        </span>
+                        <span className="text-sm text-neutral-400">0h</span>
                     ) : (
                         <input
                             type="number"
@@ -244,19 +247,16 @@ export default function DailyTaskSheetPage() {
                             onBlur={(e) =>
                                 updateTimeSpent(row.id, Number(e.target.value))
                             }
-                            className="h-8 w-16 rounded-md border border-neutral-200 px-2 font-mono text-xs focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                            className="h-11 w-20 rounded-xl border border-neutral-200 bg-white px-3 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
                             data-cy="daily-task-input-time-spent"
                         />
                     )}
                 </span>
                 <span className="max-w-[220px]">
                     {row.on_leave ? (
-                        <span
-                            className="inline-flex items-center rounded-pill bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600"
-                            title={row.leave_reason ?? ''}
-                        >
-                            {row.leave_reason}
-                        </span>
+                        <RemarkPill tone="leave" size="sm">
+                            {row.leave_reason || 'On Leave'}
+                        </RemarkPill>
                     ) : (
                         <input
                             type="text"
@@ -270,14 +270,14 @@ export default function DailyTaskSheetPage() {
                                     updateRemarks(row.id, e.target.value);
                                 }
                             }}
-                            className="h-8 w-full min-w-[140px] rounded-md border border-transparent px-2 text-xs text-neutral-600 transition-colors hover:border-neutral-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                            className="h-11 w-full min-w-[140px] rounded-xl border border-transparent px-3 text-sm text-neutral-600 transition-colors hover:border-neutral-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
                             data-cy="daily-task-input-remarks"
                         />
                     )}
                 </span>
                 <span className="text-neutral-600">{row.trainee}</span>
                 <span className="text-neutral-600">{row.trainer}</span>
-                <span className="font-mono text-xs text-neutral-600">
+                <span className="text-xs text-neutral-500">
                     {row.date?.slice(0, 10)}
                 </span>
             </div>
@@ -295,39 +295,40 @@ export default function DailyTaskSheetPage() {
         <TasksPrimaryLayout data-cy="daily-task-tasks-primary-layout-1">
             <div data-cy="daily-task-div-1">
                 <div
-                    className="no-print mb-3 flex items-start gap-1.5 rounded-lg border border-neutral-200 bg-white p-3 text-[11px] text-neutral-400"
+                    className="no-print mb-4 flex items-center gap-2.5 rounded-2xl border border-neutral-200 bg-brand-50 px-4 py-3 text-[13px] font-medium text-ink"
                     data-cy="daily-task-div-showing-completed-tasks-only-open-or"
                 >
-                    <Info size={12} className="mt-0.5 shrink-0" />
+                    <Info size={18} className="shrink-0 text-brand-600" />
                     {
                         'Showing completed tasks only. Open or locked tasks aren’t part of the Daily Task Sheet report.'
                     }
                 </div>
 
                 <div
-                    className="no-print mb-3 flex items-center justify-between"
+                    className="no-print mb-4 flex flex-wrap items-center justify-between gap-3"
                     data-cy="daily-task-div-80"
                 >
                     <span
-                        className="text-xs text-neutral-500"
+                        className="text-sm font-semibold text-neutral-500"
                         data-cy="daily-task-span-record"
                     >
                         {`${reportRows.length} record${reportRows.length === 1 ? '' : 's'}`}
                     </span>
-                    <Button
-                        variant="secondary"
-                        size="sm"
-                        icon={Printer}
+                    <button
+                        type="button"
                         onClick={() => window.print()}
                         disabled={reportRows.length === 0}
+                        className={`${PILL_SECONDARY} disabled:opacity-50`}
                         data-cy="daily-task-button-82"
                     >
+                        <Printer size={16} />
                         Print daily task sheet
-                    </Button>
+                    </button>
                 </div>
 
                 <div className="no-print">
                     <DataTableCardField<ApiDailyTaskRow>
+                        variant="soft"
                         apiUrl="/tasks/daily-task"
                         apiQueryKey="daily-task-sheet"
                         columns={columns}
@@ -342,11 +343,11 @@ export default function DailyTaskSheetPage() {
                 </div>
 
                 <div
-                    className="no-print mt-3 flex justify-end text-xs text-neutral-500"
+                    className="no-print mt-4 flex items-center justify-end text-sm font-semibold text-neutral-500"
                     data-cy="daily-task-div-total-time-spent-filtered"
                 >
                     Total time spent (filtered):{' '}
-                    <span className="ml-1 font-mono font-semibold text-ink">
+                    <span className="ml-2 rounded-pill bg-brand-50 px-3 py-1 font-bold text-brand-700">
                         {formatToTwoDecimals(totalTimeSpent)}h
                     </span>
                 </div>

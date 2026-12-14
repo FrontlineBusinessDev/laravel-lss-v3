@@ -10,6 +10,7 @@ import { apiFetchJson } from '@/lib/apiFetch';
 import { cn } from '@/lib/utils';
 import { AddTaskModal  } from '@/pages/developer/tasks/AddTaskModal';
 import type {TaskSavePayload} from '@/pages/developer/tasks/AddTaskModal';
+import { TaskStatusPill } from '@/pages/developer/tasks/TaskParts';
 import { TASK_STATUS_LABEL, TASK_STATUS_STYLE  } from '@/types/task';
 import type {ApiTask} from '@/types/task';
 
@@ -25,6 +26,7 @@ interface TaskRosterModalProps {
     groupTask: string;
     onClose: () => void;
     onChanged: () => void;
+    soft?: boolean;
 }
 
 /**
@@ -38,6 +40,7 @@ export function TaskRosterModal({
     groupTask,
     onClose,
     onChanged,
+    soft = false,
 }: TaskRosterModalProps) {
     const { showToast } = useToast();
     const queryClient = useQueryClient();
@@ -103,6 +106,7 @@ return;
                 title={groupTask}
                 description="Roster for this batch-assigned task."
                 maxWidth={560}
+                variant={soft ? 'soft' : undefined}
                 data-cy="task-roster-modal-modal"
             >
                 <div className="flex flex-col gap-2" data-cy="task-roster-modal-div-list">
@@ -158,7 +162,10 @@ return;
                         return (
                             <div
                                 key={row.id}
-                                className="flex items-center justify-between gap-3 rounded-md border border-neutral-200 px-3 py-2"
+                                className={cn(
+                                    'flex items-center justify-between gap-3 border border-neutral-200',
+                                    soft ? 'rounded-2xl px-4 py-3' : 'rounded-md px-3 py-2',
+                                )}
                                 data-cy="task-roster-modal-div-row"
                             >
                                 <div className="min-w-0" data-cy="task-roster-modal-div-info">
@@ -180,15 +187,19 @@ return;
                                     </p>
                                 </div>
                                 <div className="flex items-center gap-2" data-cy="task-roster-modal-div-actions">
-                                    <span
-                                        className={cn(
-                                            'inline-flex items-center rounded-pill px-2.5 py-0.5 text-xs font-medium',
-                                            TASK_STATUS_STYLE[row.status],
-                                        )}
-                                        data-cy="task-roster-modal-span-status"
-                                    >
-                                        {TASK_STATUS_LABEL[row.status]}
-                                    </span>
+                                    {soft ? (
+                                        <TaskStatusPill status={row.status} data-cy="task-roster-modal-span-status" />
+                                    ) : (
+                                        <span
+                                            className={cn(
+                                                'inline-flex items-center rounded-pill px-2.5 py-0.5 text-xs font-medium',
+                                                TASK_STATUS_STYLE[row.status],
+                                            )}
+                                            data-cy="task-roster-modal-span-status"
+                                        >
+                                            {TASK_STATUS_LABEL[row.status]}
+                                        </span>
+                                    )}
                                     <RowMenu actions={menu} data-cy="task-roster-modal-row-menu" />
                                 </div>
                             </div>
@@ -198,6 +209,7 @@ return;
             </Modal>
 
             <AddTaskModal
+                soft={soft}
                 open={!!editingRow}
                 editingTask={
                     editingRow

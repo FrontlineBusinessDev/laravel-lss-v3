@@ -106,10 +106,16 @@ export function DataTableCardField<T extends Record<string, unknown>>(
             <React.Fragment key={String(getRowId(row) || i)}>
                 {hasBulkActions ? (
                     <div className="flex items-center">
-                        <div className="flex w-9 shrink-0 items-center justify-center self-stretch">
+                        <div
+                            className={`flex shrink-0 items-center justify-center self-stretch ${soft ? 'w-11' : 'w-9'}`}
+                        >
                             <input
                                 type="checkbox"
-                                className="h-4 w-4 rounded border-gray-300"
+                                className={
+                                    soft
+                                        ? 'h-[18px] w-[18px] rounded border-gray-300 accent-brand-500'
+                                        : 'h-4 w-4 rounded border-gray-300'
+                                }
                                 checked={c.selectedKeys.has(c.resolveRowKey(row))}
                                 onChange={() => c.toggleRow(row)}
                                 aria-label="Select row"
@@ -152,7 +158,7 @@ export function DataTableCardField<T extends Record<string, unknown>>(
             >
                 {hasBulkActions ? (
                     <div className="flex items-center">
-                        <div className="w-9 shrink-0" />
+                        <div className={soft ? 'w-11 shrink-0' : 'w-9 shrink-0'} />
                         <div className="min-w-0 flex-1">{listHeader}</div>
                     </div>
                 ) : (
@@ -217,12 +223,22 @@ export function DataTableCardField<T extends Record<string, unknown>>(
             />
 
             {hasBulkActions && c.displayRows.length > 0 && (
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#ecedf1] bg-white px-4 py-2.5 shadow-sm">
+                <div
+                    className={
+                        soft
+                            ? 'mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-neutral-200 bg-white px-4 py-2.5 shadow-card'
+                            : 'mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#ecedf1] bg-white px-4 py-2.5 shadow-sm'
+                    }
+                >
                     <div className="flex flex-wrap items-center gap-3">
                         <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
                             <input
                                 type="checkbox"
-                                className="h-4 w-4 rounded border-gray-300"
+                                className={
+                                    soft
+                                        ? 'h-[18px] w-[18px] rounded border-gray-300 accent-brand-500'
+                                        : 'h-4 w-4 rounded border-gray-300'
+                                }
                                 checked={allScopedSelected}
                                 onChange={() =>
                                     allScopedSelected
@@ -249,7 +265,11 @@ export function DataTableCardField<T extends Record<string, unknown>>(
                                     setBulkStatusScope(e.target.value);
                                     c.clearSelection();
                                 }}
-                                className="rounded-lg border border-gray-200 py-1 pl-2 pr-6 text-xs text-gray-700"
+                                className={
+                                    soft
+                                        ? 'h-10 rounded-xl border border-neutral-200 bg-white pl-3 pr-8 text-sm font-semibold text-ink'
+                                        : 'rounded-lg border border-gray-200 py-1 pl-2 pr-6 text-xs text-gray-700'
+                                }
                                 aria-label="Limit select-all to this status (current page)"
                             >
                                 <option value="all">All statuses</option>
@@ -316,7 +336,13 @@ export function DataTableCardField<T extends Record<string, unknown>>(
 
                     {c.selectedKeys.size > 0 && (
                         <div className="flex items-center gap-2">
-                            <span className="text-xs text-gray-500">
+                            <span
+                                className={
+                                    soft
+                                        ? 'rounded-pill bg-brand-50 px-3.5 py-1 text-[13px] font-bold text-brand-700'
+                                        : 'text-xs text-gray-500'
+                                }
+                            >
                                 {c.selectedKeys.size} selected
                             </span>
                             {bulkActions!.map((action) => (
@@ -330,7 +356,9 @@ export function DataTableCardField<T extends Record<string, unknown>>(
                                     className={
                                         action.variant === 'danger'
                                             ? 'rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50'
-                                            : 'rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium hover:bg-gray-50'
+                                            : soft
+                                          ? 'h-10 rounded-pill border border-neutral-200 bg-white px-4 text-sm font-semibold text-ink hover:bg-brand-50'
+                                          : 'rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium hover:bg-gray-50'
                                     }
                                 >
                                     {action.label}

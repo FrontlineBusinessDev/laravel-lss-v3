@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
+import { ListChecks, Loader2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -8,9 +8,12 @@ import {
     errorInputCls,
     Field,
     inputCls,
+    softInputCls,
+    softTextareaCls,
     textareaCls,
 } from '@/components/form/Field';
 import { Modal } from '@/components/Modal';
+import { PILL_PRIMARY, PILL_SECONDARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import { AsyncMultiSelectField } from '@/hooks/use-async-multi-select-field';
 import { AsyncSelectField } from '@/hooks/use-async-select-field';
 import { apiFetchJson } from '@/lib/apiFetch';
@@ -87,6 +90,8 @@ interface AddTaskModalProps {
    * `/trainer/batches/lookup` so the dropdown never lists a batch the
    * backend would reject (Rule::in(assignedBatchIds()) on store()/update()). */
   batchLookupUrl?: string;
+  /** Redesigned look (developer/admin Task Management). */
+  soft?: boolean;
 }
 function personLabel(p: PersonOption): string {
   return `${p.first_name} ${p.last_name}`.trim();
@@ -162,8 +167,11 @@ export function AddTaskModal({
   onClose,
   onSave,
   editingTask,
-  batchLookupUrl = '/batches'
+  batchLookupUrl = '/batches',
+  soft = false
 }: AddTaskModalProps) {
+  const inputClass = soft ? softInputCls : inputCls;
+  const textareaClass = soft ? softTextareaCls : textareaCls;
   const isEdit = !!editingTask;
   const {
     control,
@@ -235,13 +243,13 @@ export function AddTaskModal({
     }
   }
 
-  return <Modal open={open} onClose={onClose} title={isEdit ? 'Edit task' : 'Add task'} description={isEdit ? 'Task details can be edited regardless of status.' : 'Assign a daily task to one or more trainees. It will appear as Open in the task list.'} maxWidth={440} data-cy="add-task-modal-modal-add-task">
+  return <Modal open={open} onClose={onClose} title={isEdit ? 'Edit task' : 'Add task'} description={isEdit ? 'Task details can be edited regardless of status.' : 'Assign a daily task to one or more trainees. It will appear as Open in the task list.'} maxWidth={soft ? 520 : 440} variant={soft ? 'soft' : undefined} icon={soft ? <ListChecks size={20} /> : undefined} data-cy="add-task-modal-modal-add-task">
       <form onSubmit={handleFormSubmit(onValid)} className="space-y-0" data-cy="add-task-modal-form-submit">
-        <Field label="Date" required error={errors.date?.message} data-cy="add-task-modal-field-date">
-          <input type="date" className={cn(inputCls, errors.date && errorInputCls)} {...register('date')} data-cy="add-task-modal-text-field-date" />
+        <Field soft={soft} label="Date" required error={errors.date?.message} data-cy="add-task-modal-field-date">
+          <input type="date" className={cn(inputClass, errors.date && errorInputCls)} {...register('date')} data-cy="add-task-modal-text-field-date" />
         </Field>
 
-        <Field label="Batch" required error={errors.batchId?.message} data-cy="add-task-modal-field-batch">
+        <Field soft={soft} label="Batch" required error={errors.batchId?.message} data-cy="add-task-modal-field-batch">
           <Controller
             control={control}
             name="batchId"
@@ -261,7 +269,7 @@ export function AddTaskModal({
           />
         </Field>
 
-        <Field label="Trainee" required error={errors.traineeIds?.message} data-cy="add-task-modal-field-trainee">
+        <Field soft={soft} label="Trainee" required error={errors.traineeIds?.message} data-cy="add-task-modal-field-trainee">
           <Controller
             control={control}
             name="traineeIds"
@@ -290,7 +298,7 @@ export function AddTaskModal({
           />
         </Field>
 
-        <Field label="Trainer" required error={errors.trainerId?.message} data-cy="add-task-modal-field-trainer">
+        <Field soft={soft} label="Trainer" required error={errors.trainerId?.message} data-cy="add-task-modal-field-trainer">
           <Controller
             control={control}
             name="trainerId"
@@ -307,20 +315,20 @@ export function AddTaskModal({
           />
         </Field>
 
-        <Field label="Task" required error={errors.task?.message} data-cy="add-task-modal-field-task">
-          <input placeholder="Task title" className={cn(inputCls, errors.task && errorInputCls)} {...register('task')} data-cy="add-task-modal-text-field-task" />
+        <Field soft={soft} label="Task" required error={errors.task?.message} data-cy="add-task-modal-field-task">
+          <input placeholder="Task title" className={cn(inputClass, errors.task && errorInputCls)} {...register('task')} data-cy="add-task-modal-text-field-task" />
         </Field>
 
-        <Field label="Description" error={errors.description?.message} data-cy="add-task-modal-field-description">
-          <textarea placeholder="What should the trainee do for this task?" rows={3} className={cn(textareaCls, errors.description && errorInputCls)} {...register('description')} data-cy="add-task-modal-text-area-field-description" />
+        <Field soft={soft} label="Description" error={errors.description?.message} data-cy="add-task-modal-field-description">
+          <textarea placeholder="What should the trainee do for this task?" rows={3} className={cn(textareaClass, errors.description && errorInputCls)} {...register('description')} data-cy="add-task-modal-text-area-field-description" />
         </Field>
 
-        <Field label="Time goal (hours)" required error={errors.timeGoal?.message} data-cy="add-task-modal-field-time-goal">
-          <input type="number" min={0} step="0.5" placeholder="8" className={cn(inputCls, errors.timeGoal && errorInputCls)} {...register('timeGoal')} data-cy="add-task-modal-text-field-time-goal" />
+        <Field soft={soft} label="Time goal (hours)" required error={errors.timeGoal?.message} data-cy="add-task-modal-field-time-goal">
+          <input type="number" min={0} step="0.5" placeholder="8" className={cn(inputClass, errors.timeGoal && errorInputCls)} {...register('timeGoal')} data-cy="add-task-modal-text-field-time-goal" />
         </Field>
 
-        <Field label="Priority" error={errors.priority?.message} data-cy="add-task-modal-field-priority">
-          <select className={inputCls} {...register('priority')} data-cy="add-task-modal-select-field-priority">
+        <Field soft={soft} label="Priority" error={errors.priority?.message} data-cy="add-task-modal-field-priority">
+          <select className={inputClass} {...register('priority')} data-cy="add-task-modal-select-field-priority">
             {PRIORITY_OPTIONS.map((o) => (
               <option key={o} value={o} data-cy="add-task-modal-option">
                 {o || 'None'}
@@ -336,6 +344,15 @@ export function AddTaskModal({
         )}
 
         <div className="mt-2 flex gap-2" data-cy="add-task-modal-div-15">
+          {soft ? <>
+            <button type="button" className={`${PILL_SECONDARY} flex-1 justify-center`} onClick={onClose} disabled={submitting} data-cy="add-task-modal-button-close">
+              Cancel
+            </button>
+            <button type="submit" className={`${PILL_PRIMARY} flex-1 justify-center`} disabled={submitting} data-cy="add-task-modal-button-submit">
+              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isEdit ? 'Save changes' : 'Add'}
+            </button>
+          </> : <>
           <Button type="button" variant="secondary" className="flex-1" onClick={onClose} disabled={submitting} data-cy="add-task-modal-button-close">
             Cancel
           </Button>
@@ -343,6 +360,7 @@ export function AddTaskModal({
             {submitting && <Loader2 className="mr-1.5 inline h-4 w-4 animate-spin" />}
             {isEdit ? 'Save changes' : 'Add'}
           </Button>
+          </>}
         </div>
       </form>
     </Modal>;
