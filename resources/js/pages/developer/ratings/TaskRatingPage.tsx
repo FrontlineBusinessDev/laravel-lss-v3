@@ -19,10 +19,7 @@ import type {
 } from '@/types/modules/ratings/task-rating';
 import type { FieldOption } from '@/types/reusable/fields';
 import { ClipboardList, History, Printer } from 'lucide-react';
-import {
-    PILL_PRIMARY,
-    PILL_SECONDARY,
-} from '@/pages/developer/batches/ui/BatchDetailParts';
+import { PILL_SECONDARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RatingSheetPrint } from './RatingSheetPrint';
 
@@ -30,6 +27,9 @@ interface BatchOption {
     id: number;
     batch_code: string;
 }
+const SMALL_PILL =
+    'inline-flex h-9 items-center justify-center gap-1.5 rounded-pill px-3 text-[13px] font-bold transition-colors disabled:opacity-60';
+
 function SaveButton({
     soft,
     full,
@@ -49,7 +49,7 @@ function SaveButton({
             <button
                 type="button"
                 onClick={onClick}
-                className={`${PILL_PRIMARY} justify-center ${full ? 'flex-1' : ''}`}
+                className={`${SMALL_PILL} bg-brand-500 text-white hover:bg-brand-600 ${full ? 'flex-1' : ''}`}
                 data-cy={dataCy}
             >
                 {label}
@@ -83,10 +83,10 @@ function HistoryButton({
             <button
                 type="button"
                 onClick={onClick}
-                className={`${PILL_SECONDARY} justify-center`}
+                className={`${SMALL_PILL} border border-neutral-200 bg-white text-ink hover:bg-brand-50`}
                 data-cy={dataCy}
             >
-                <History size={16} />
+                <History size={14} />
                 History
             </button>
         );
@@ -660,7 +660,7 @@ export default function TaskRatingPage({
                                                     <div
                                                         className={
                                                             soft
-                                                                ? 'ml-auto flex w-28 flex-col items-stretch gap-2'
+                                                                ? 'ml-auto flex w-24 flex-col items-stretch gap-1.5'
                                                                 : 'flex flex-col items-end gap-1.5'
                                                         }
                                                         data-cy="task-rating-page-div-39"
