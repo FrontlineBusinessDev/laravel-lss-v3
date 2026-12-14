@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Megaphone } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import {
     errorInputCls,
     Field,
-    inputCls,
-    textareaCls,
+    softInputCls,
+    softTextareaCls,
 } from '@/components/form/Field';
 import { Modal } from '@/components/Modal';
 import { AsyncMultiSelectField } from '@/hooks/use-async-multi-select-field';
@@ -58,7 +58,9 @@ const EMPTY_VALUES: FormValues = {
 
 // AUDIENCE_TYPE_OPTIONS' leading blank entry ("All Audiences") is a list-filter
 // reset affordance, not a valid audience_type to save — excluded here.
-const AUDIENCE_TYPE_CHOICES = AUDIENCE_TYPE_OPTIONS.filter((o) => o.value !== '');
+const AUDIENCE_TYPE_CHOICES = AUDIENCE_TYPE_OPTIONS.filter(
+    (o) => o.value !== '',
+);
 
 // Mirrors AnnoucementController::storeRules()/updateRules(): subject required;
 // audience_batch_id/audience/audience_user_ids are each required only when
@@ -90,7 +92,10 @@ const announcementFormSchema = announcementSchema.superRefine((values, ctx) => {
         });
     }
 
-    if (values.audience_type === 'custom' && values.audience_user_ids.length === 0) {
+    if (
+        values.audience_type === 'custom' &&
+        values.audience_user_ids.length === 0
+    ) {
         ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ['audience_user_ids'],
@@ -152,7 +157,9 @@ export function AddAnnouncementModal({
             onClose();
         } catch (err: unknown) {
             setFormError(
-                err instanceof Error ? err.message : 'Failed to save announcement.',
+                err instanceof Error
+                    ? err.message
+                    : 'Failed to save announcement.',
             );
         }
     }
@@ -165,58 +172,111 @@ export function AddAnnouncementModal({
             description="Notifications are sent automatically to the selected audience once posted."
             maxWidth={520}
             variant="soft"
+            icon={<Megaphone size={20} />}
         >
             <form onSubmit={handleFormSubmit(onValid)} className="space-y-0">
-                <Field label="Subject" required error={errors.subject?.message}>
+                <Field
+                    soft
+                    label="Subject"
+                    required
+                    error={errors.subject?.message}
+                >
                     <input
                         placeholder="e.g. Reminder: Submit your MOA before Friday"
-                        className={cn(inputCls, errors.subject && errorInputCls)}
+                        className={cn(
+                            softInputCls,
+                            errors.subject && errorInputCls,
+                        )}
                         {...register('subject')}
                     />
                 </Field>
 
-                <Field label="Description" error={errors.description?.message}>
+                <Field
+                    soft
+                    label="Description"
+                    error={errors.description?.message}
+                >
                     <textarea
                         placeholder="Write the announcement details..."
                         rows={4}
-                        className={cn(textareaCls, errors.description && errorInputCls)}
+                        className={cn(
+                            softTextareaCls,
+                            errors.description && errorInputCls,
+                        )}
                         {...register('description')}
                     />
                 </Field>
 
-                <Field label="Audience" error={errors.audience_type?.message}>
-                    <Controller
-                        control={control}
-                        name="audience_type"
-                        render={({ field }) => (
-                            <select
-                                className={cn(inputCls, errors.audience_type && errorInputCls)}
-                                value={field.value}
-                                onChange={field.onChange}
-                            >
-                                {AUDIENCE_TYPE_CHOICES.map((o) => (
-                                    <option key={o.value} value={o.value}>
-                                        {o.label}
-                                    </option>
-                                ))}
-                            </select>
-                        )}
-                    />
-                </Field>
+                <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+                    <Field
+                        soft
+                        label="Audience"
+                        error={errors.audience_type?.message}
+                    >
+                        <Controller
+                            control={control}
+                            name="audience_type"
+                            render={({ field }) => (
+                                <select
+                                    className={cn(
+                                        softInputCls,
+                                        errors.audience_type && errorInputCls,
+                                    )}
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                >
+                                    {AUDIENCE_TYPE_CHOICES.map((o) => (
+                                        <option key={o.value} value={o.value}>
+                                            {o.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            )}
+                        />
+                    </Field>
+
+                    <Field
+                        soft
+                        label="Publish"
+                        error={errors.scheduled_at?.message}
+                        helpText="Leave blank to publish immediately."
+                    >
+                        <input
+                            type="datetime-local"
+                            className={cn(
+                                softInputCls,
+                                errors.scheduled_at && errorInputCls,
+                            )}
+                            {...register('scheduled_at')}
+                        />
+                    </Field>
+                </div>
 
                 {audienceType === 'batch' && (
-                    <Field label="Batch" error={errors.audience_batch_id?.message}>
+                    <Field
+                        soft
+                        label="Batch"
+                        error={errors.audience_batch_id?.message}
+                    >
                         <Controller
                             control={control}
                             name="audience_batch_id"
                             render={({ field }) => (
                                 <AsyncSelectField
-                                    value={field.value ? String(field.value) : ''}
+                                    value={
+                                        field.value ? String(field.value) : ''
+                                    }
                                     onChange={(v) =>
-                                        field.onChange(v ? Number(v as string) : null)
+                                        field.onChange(
+                                            v ? Number(v as string) : null,
+                                        )
                                     }
                                     loadOptions={(q) =>
-                                        loadLookupOptions('/batches', q, 'batch_code')
+                                        loadLookupOptions(
+                                            '/batches',
+                                            q,
+                                            'batch_code',
+                                        )
                                     }
                                     placeholder="Select a batch"
                                     error={errors.audience_batch_id?.message}
@@ -227,16 +287,22 @@ export function AddAnnouncementModal({
                 )}
 
                 {audienceType === 'role' && (
-                    <Field label="Role" error={errors.audience?.message}>
+                    <Field soft label="Role" error={errors.audience?.message}>
                         <Controller
                             control={control}
                             name="audience"
                             render={({ field }) => (
                                 <select
-                                    className={cn(inputCls, errors.audience && errorInputCls)}
+                                    className={cn(
+                                        softInputCls,
+                                        errors.audience && errorInputCls,
+                                    )}
                                     value={field.value ?? ''}
                                     onChange={(e) =>
-                                        field.onChange(e.target.value as FormValues['audience'])
+                                        field.onChange(
+                                            e.target
+                                                .value as FormValues['audience'],
+                                        )
                                     }
                                 >
                                     {AUDIENCE_ROLE_OPTIONS.map((o) => (
@@ -251,14 +317,20 @@ export function AddAnnouncementModal({
                 )}
 
                 {audienceType === 'custom' && (
-                    <Field label="Trainees" error={errors.audience_user_ids?.message}>
+                    <Field
+                        soft
+                        label="Trainees"
+                        error={errors.audience_user_ids?.message}
+                    >
                         <Controller
                             control={control}
                             name="audience_user_ids"
                             render={({ field }) => (
                                 <AsyncMultiSelectField
                                     value={field.value.map(String)}
-                                    onChange={(v) => field.onChange(v.map(Number))}
+                                    onChange={(v) =>
+                                        field.onChange(v.map(Number))
+                                    }
                                     loadOptions={loadTraineeOptions}
                                     placeholder="Select trainee(s)"
                                     error={errors.audience_user_ids?.message}
@@ -267,18 +339,6 @@ export function AddAnnouncementModal({
                         />
                     </Field>
                 )}
-
-                <Field
-                    label="Publish"
-                    error={errors.scheduled_at?.message}
-                    helpText="Leave blank to publish immediately."
-                >
-                    <input
-                        type="datetime-local"
-                        className={cn(inputCls, errors.scheduled_at && errorInputCls)}
-                        {...register('scheduled_at')}
-                    />
-                </Field>
 
                 {formError && (
                     <p className="text-danger-700 rounded-md bg-danger-50 px-3 py-2 text-xs">

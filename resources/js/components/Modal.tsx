@@ -10,6 +10,8 @@ interface ModalProps {
     maxWidth?: number;
     /** `soft` = redesigned look (rounded-3xl card, bigger title, 44px close). */
     variant?: 'default' | 'soft';
+    /** Optional icon tile shown before the title (soft variant only). */
+    icon?: ReactNode;
     'data-cy'?: string;
 }
 export function Modal({
@@ -20,6 +22,7 @@ export function Modal({
     children,
     maxWidth = 440,
     variant = 'default',
+    icon,
     'data-cy': dataCy = 'modal-div-2',
 }: ModalProps) {
     useEffect(() => {
@@ -54,11 +57,19 @@ export function Modal({
                     className="mb-1 flex items-start justify-between gap-4"
                     data-cy="modal-div-3"
                 >
+                    {soft && icon && (
+                        <span
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-500 text-white"
+                            data-cy="modal-span-icon"
+                        >
+                            {icon}
+                        </span>
+                    )}
                     <h2
                         id="modal-title"
                         className={
                             soft
-                                ? 'text-[22px] font-extrabold tracking-tight text-ink'
+                                ? `min-w-0 flex-1 text-[22px] font-extrabold tracking-tight text-ink ${icon ? 'pt-2' : ''}`
                                 : 'text-lg font-semibold text-ink'
                         }
                         data-cy="modal-h2-modal-title"

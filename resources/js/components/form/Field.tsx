@@ -28,6 +28,12 @@ export const inputCls =
 export const textareaCls =
     'w-full rounded-md border border-neutral-200 bg-white px-2.5 py-2 text-sm text-ink placeholder:text-neutral-400 transition-colors hover:border-neutral-300 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-neutral-50 resize-none';
 
+/** Redesigned (opt-in) variants: 44px tall, rounded-xl. */
+export const softInputCls =
+    'w-full rounded-xl border border-neutral-200 bg-white px-3.5 h-11 text-sm text-ink placeholder:text-neutral-400 transition-colors hover:border-neutral-300 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-neutral-50';
+export const softTextareaCls =
+    'w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-3 text-sm text-ink placeholder:text-neutral-400 transition-colors hover:border-neutral-300 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-neutral-50 resize-none';
+
 /** "Mon D, YYYY" — the read-only Created-date display format. */
 export const formatDate = formatDateShort;
 export function Field({
@@ -35,18 +41,25 @@ export function Field({
     error,
     required,
     helpText,
+    soft,
     children,
 }: {
     label: string;
     error?: string;
     required?: boolean;
     helpText?: string;
+    /** Redesigned label look (bold 13px, ink). */
+    soft?: boolean;
     children: ReactNode;
 }) {
     return (
         <div data-cy="field-div-1">
             <label
-                className={labelCls}
+                className={
+                    soft
+                        ? 'mb-1.5 block text-[13px] font-bold text-ink'
+                        : labelCls
+                }
                 data-cy="field-label-2"
             >
                 {label}
