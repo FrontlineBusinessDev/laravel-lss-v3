@@ -36,7 +36,7 @@ export function BiometricsPrint({
   variant = 'print'
 }: BiometricsPrintProps) {
   const sorted = [...records].sort((a, b) => a.date < b.date ? -1 : 1);
-  const wrapperClass = variant === 'print' ? 'hidden print:block print-area bg-white p-8 text-ink' : 'bg-white p-6 text-ink border border-neutral-200 rounded-lg';
+  const wrapperClass = variant === 'print' ? 'force-light hidden print:block print-area bg-white p-8 text-ink' : 'force-light bg-white p-6 text-ink border border-neutral-200 rounded-lg';
   return <div className={wrapperClass} data-cy="biometrics-print-div-1">
       <header className="mb-5 flex items-center justify-between border-b-2 border-ink pb-4" data-cy="biometrics-print-header-2">
         <div className="flex items-center gap-3" data-cy="biometrics-print-div-3">
