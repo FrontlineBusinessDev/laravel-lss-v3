@@ -7,12 +7,12 @@ import {
     SettingsRow,
     TextCell,
 } from '@/components/settings';
-import { StatusBadge } from '@/components/StatusBadge';
 import type { CardActions } from '@/components/table';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
 import type { StatusKind } from '@/types/reusable/status-kind';
 import type { AppTrainees } from '@/types/modules/trainees/trainees';
 import { columns } from '@/types/modules/trainees/trainees';
+import { BatchStatusPill } from '../batches/ui/BatchParts';
 
 const PERMISSION = 'manage trainees';
 
@@ -31,6 +31,7 @@ const listHeader = (
             'Required hrs',
             'Status',
         ]}
+        soft
         data-cy="index-settings-list-header-1"
     />
 );
@@ -82,23 +83,23 @@ export default function TraineesListPage() {
                         router.visit(`/trainees/${row.id}`);
                     }
                 }}
-                className="cursor-pointer transition-colors hover:bg-neutral-50/70"
+                className="cursor-pointer transition-colors hover:bg-brand-50"
                 data-cy="index-div-row"
             >
                 <SettingsRow
                     grid={TRAINEE_GRID}
+                    soft
                     isArchived={nonActive}
                     badge={
-                        <StatusBadge
+                        <BatchStatusPill
                             status={completed ? 'completed' : badge}
-                            data-cy="index-status-badge"
                         />
                     }
                     menu={menu}
                     data-cy="index-settings-row-1"
                 >
                     <div
-                        className="flex items-center gap-2.5 font-medium text-ink"
+                        className="flex items-center gap-3 text-[15px] font-bold text-ink"
                         data-cy="index-div-name"
                     >
                         <Avatar
@@ -134,19 +135,22 @@ export default function TraineesListPage() {
 
     return (
         <>
-            <h1
-                className="text-xl font-semibold text-ink"
-                data-cy="index-h1-trainees"
-            >
-                Trainees
-            </h1>
-            <p
-                className="mb-4 text-sm text-neutral-500"
-                data-cy="index-p-manage-trainees"
-            >
-                Manage Trainees data.
-            </p>
+            <div className="mb-5">
+                <h1
+                    className="text-3xl font-extrabold tracking-tight text-ink"
+                    data-cy="index-h1-trainees"
+                >
+                    Trainees
+                </h1>
+                <p
+                    className="mt-1 text-sm text-neutral-500"
+                    data-cy="index-p-manage-trainees"
+                >
+                    Manage Trainees data.
+                </p>
+            </div>
             <DataTableCardField<AppTrainees>
+                variant="soft"
                 apiUrl="/trainees"
                 apiQueryKey="trainees"
                 columns={columns}
