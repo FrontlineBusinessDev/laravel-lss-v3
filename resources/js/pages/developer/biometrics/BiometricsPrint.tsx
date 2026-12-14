@@ -56,7 +56,7 @@ export function BiometricsPrint({
         <div data-cy="biometrics-print-div-12"><span className="font-semibold" data-cy="biometrics-print-span-full-name">Full Name:</span> {trainee.name}</div>
         {trainee.school && <div data-cy="biometrics-print-div-14"><span className="font-semibold" data-cy="biometrics-print-span-school">School:</span> {trainee.school}</div>}
         <div data-cy="biometrics-print-div-16"><span className="font-semibold" data-cy="biometrics-print-span-batch">Batch:</span> {trainee.batchCode}</div>
-        <div data-cy="biometrics-print-div-h"><span className="font-semibold" data-cy="biometrics-print-span-total-training-hours">Total Training Hours:</span> {totalHours}h</div>
+        <div data-cy="biometrics-print-div-h"><span className="font-semibold" data-cy="biometrics-print-span-total-training-hours">Total Training Hours:</span> {Math.round(totalHours * 100) / 100}h</div>
         <div className="col-span-2" data-cy="biometrics-print-div-20"><span className="font-semibold" data-cy="biometrics-print-span-remarks">Remarks:</span> {summarizeAttendance(records)}</div>
       </div>
 
@@ -91,7 +91,7 @@ export function BiometricsPrint({
         <tfoot data-cy="biometrics-print-tfoot-39">
           <tr className="bg-neutral-100 font-semibold" data-cy="biometrics-print-tr-40">
             <td className="border border-ink px-2 py-1.5" colSpan={5} data-cy="biometrics-print-td-total">Total</td>
-            <td className="border border-ink px-2 py-1.5 text-right" data-cy="biometrics-print-td-h-2">{totalHours}h</td>
+            <td className="border border-ink px-2 py-1.5 text-right" data-cy="biometrics-print-td-h-2">{Math.round(totalHours * 100) / 100}h</td>
             <td className="border border-ink px-2 py-1.5" data-cy="biometrics-print-td-43" />
           </tr>
         </tfoot>

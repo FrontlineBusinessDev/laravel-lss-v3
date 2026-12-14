@@ -803,7 +803,7 @@ export default function BiometricsPage() {
                                                 className="px-4 py-3.5 font-mono text-xs font-medium text-ink"
                                                 data-cy="index-td-h-2"
                                             >
-                                                {row.totalHours}h
+                                                {Math.round(row.totalHours * 100) / 100}h
                                             </td>
                                             <td
                                                 className="max-w-[240px] truncate px-4 py-3.5 text-xs text-neutral-500"
@@ -899,7 +899,7 @@ export default function BiometricsPage() {
                                     className="shrink-0 font-mono text-sm font-semibold text-ink"
                                     data-cy="index-span-h-2"
                                 >
-                                    {row.totalHours}h
+                                    {Math.round(row.totalHours * 100) / 100}h
                                 </span>
                             </button>
                         ))}
