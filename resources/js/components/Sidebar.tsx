@@ -1,5 +1,4 @@
 import { ChangePasswordModal } from '@/components/modal/ChangePasswordModal';
-import { useGlobalSearchTrigger } from '@/contexts/GlobalSearchContext';
 import { useAuth } from '@/hooks/use-auth';
 import { usePermission } from '@/hooks/use-permissions';
 import { NavLink, useNavigate } from '@/lib/router-compat';
@@ -24,7 +23,6 @@ import {
     LogOut,
     Megaphone,
     ScrollText,
-    Search,
     Settings,
     Star,
     User,
@@ -159,7 +157,6 @@ interface SidebarProps {
 export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
     const { role } = useAuth();
     const { hasRole } = usePermission();
-    const { open: openSearch } = useGlobalSearchTrigger();
     // A user may hold more than one role (e.g. admin + trainer) — union every
     // matching role's nav set instead of picking just one, so no access is
     // silently hidden. Deduped by `to` in case two role sets ever overlap.
@@ -230,17 +227,6 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
                         </button>
                     </div>
                 </div>
-                <button
-                    onClick={openSearch}
-                    className="flex h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-left text-[13px] text-neutral-500 transition-colors hover:bg-brand-50"
-                    data-cy="sidebar-button-open-search"
-                >
-                    <Search size={16} className="shrink-0" />
-                    <span className="flex-1">Search…</span>
-                    <span className="rounded-md border border-neutral-200 bg-white px-1.5 py-px text-[11px]">
-                        Ctrl K
-                    </span>
-                </button>
                 <nav
                     className="lss-scrollbar flex flex-1 flex-col gap-0.5 overflow-y-auto"
                     data-cy="sidebar-nav-11"

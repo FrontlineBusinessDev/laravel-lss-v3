@@ -132,6 +132,50 @@
     }
 }
 
+/* Dark mode: remap the neutral/brand/status tokens so existing utilities flip
+   without per-component changes. Toggled by `useTheme` via the `dark` class. */
+.dark {
+    color-scheme: dark;
+    --color-white: #111c3a;
+    --color-ink: #e9effd;
+
+    --color-brand-50: #1a2b5a;
+    --color-brand-100: #22345f;
+    --color-brand-600: #6c96ff;
+    --color-brand-700: #9db9ff;
+    --color-brand-800: #c5d6ff;
+
+    --color-neutral-0: #111c3a;
+    --color-neutral-50: #0a1226;
+    --color-neutral-100: #1a2b5a;
+    --color-neutral-200: #22345f;
+    --color-neutral-300: #3a4d7c;
+    --color-neutral-400: #7f93ba;
+    --color-neutral-500: #a3b3d8;
+    --color-neutral-600: #c5d0ea;
+    --color-neutral-700: #dbe3f5;
+    --color-neutral-800: #e9effd;
+    --color-neutral-900: #f3f6fd;
+
+    --color-success-50: #14301a;
+    --color-success-600: #8fd16a;
+    --color-success-800: #b5e59a;
+    --color-warning-50: #3a2a10;
+    --color-warning-600: #f0b45a;
+    --color-warning-800: #f6cf8f;
+    --color-danger-50: #3a1717;
+    --color-danger-600: #f0777a;
+    --color-danger-800: #f6a3a5;
+    --color-info-50: #1a2b5a;
+    --color-info-600: #6c96ff;
+    --color-info-800: #9db9ff;
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.dark .text-white {
+    color: #fff;
+}
+
 @layer base {
     * {
         box-sizing: border-box;
