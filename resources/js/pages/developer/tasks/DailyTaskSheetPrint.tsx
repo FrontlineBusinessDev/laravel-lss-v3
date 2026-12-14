@@ -2,10 +2,62 @@ import { LogoMark } from '@/components/Logo';
 import { formatDate } from '@/lib/date';
 import { formatToTwoDecimals } from '@/lib/number';
 import type { TaskRecord } from '@/types/modules/tasks/daily-task';
+
 interface DailyTaskSheetPrintProps {
     rows: TaskRecord[];
     generatedAt: string;
     dateRangeLabel: string;
+}
+
+const TH = 'border border-neutral-400 px-2 py-1.5 text-left';
+const TD = 'border border-neutral-300 px-2 py-1.5 align-top';
+const NUM = 'whitespace-nowrap text-right';
+
+function InfoItem({ label, value }: { label: string; value: string }) {
+    return (
+        <div>
+            <div className="text-[9px] font-semibold tracking-wide text-neutral-500 uppercase">
+                {label}
+            </div>
+            <div className="text-xs font-bold">{value || '—'}</div>
+        </div>
+    );
+}
+
+function SheetHeader({ dateRangeLabel }: { dateRangeLabel: string }) {
+    return (
+        <header className="mb-4 flex items-center justify-between border-b-2 border-ink pb-3">
+            <div className="flex items-center gap-3">
+                <LogoMark size={38} />
+                <div>
+                    <div className="text-sm font-bold tracking-wide">
+                        FRONTLINE BUSINESS SOLUTIONS
+                    </div>
+                    <div className="text-[10px] text-neutral-500">
+                        Learning Solutions System
+                    </div>
+                </div>
+            </div>
+            <div className="text-right">
+                <div className="text-base font-bold">Daily Task Sheet</div>
+                <div className="text-[10px] text-neutral-500">
+                    {dateRangeLabel}
+                </div>
+            </div>
+        </header>
+    );
+}
+
+function Signatures() {
+    return (
+        <div className="mt-10 grid grid-cols-2 gap-10 text-xs">
+            {['Trainee', 'Trainer'].map((who) => (
+                <div key={who} className="border-t border-ink pt-1.5">
+                    {who} Signature over Printed Name
+                </div>
+            ))}
+        </div>
+    );
 }
 
 /**
@@ -13,11 +65,9 @@ interface DailyTaskSheetPrintProps {
  * shown only inside the print media query (`print:block`, combined with the
  * global `.print-area` isolation rule in index.css).
  *
- * Per trainee: Trainee Name, Batch, and their list of Date / Task /
- * Description / Time Goal / Time Spent / Remarks / Trainer — with a
- * signature line, matching the spec's "Daily Task Sheet" contents. Trainer
- * rides per-row (not the summary header) since a trainee's tasks across a
- * date range can span more than one trainer.
+ * One sheet per trainee: info box, summary figures, numbered task table with
+ * totals, signature lines and a footer. Trainer rides per-row since a
+ * trainee's tasks across a date range can span more than one trainer.
  */
 export function DailyTaskSheetPrint({
     rows,
@@ -30,285 +80,144 @@ export function DailyTaskSheetPrint({
         list.push(r);
         byTrainee.set(r.trainee, list);
     }
+    const sheets = [...byTrainee.entries()];
+
     return (
         <div
-            className="print-area hidden bg-white text-ink print:block"
+            className="print-area force-light hidden bg-white text-ink print:block"
             data-cy="daily-task-sheet-print-div-1"
         >
-            {[...byTrainee.entries()].map(([trainee, tasks], idx) => {
-                const totalTimeSpent = tasks.reduce(
+            {sheets.map(([trainee, tasks], idx) => {
+                const spent = tasks.reduce(
                     (sum, t) => sum + (t.onLeave ? 0 : t.timeSpent),
                     0,
                 );
-                const totalTimeGoal = tasks.reduce(
-                    (sum, t) => sum + t.timeGoal,
-                    0,
-                );
-                const batchNo = tasks[0]?.batchNo ?? '';
+                const goal = tasks.reduce((sum, t) => sum + t.timeGoal, 0);
+
                 return (
                     <section
                         key={trainee}
                         className="p-8"
                         style={{
                             pageBreakAfter:
-                                idx < byTrainee.size - 1 ? 'always' : 'auto',
+                                idx < sheets.length - 1 ? 'always' : 'auto',
                         }}
-                        data-cy="daily-task-sheet-print-section-2"
                     >
-                        <header
-                            className="mb-5 flex items-center justify-between border-b-2 border-ink pb-4"
-                            data-cy="daily-task-sheet-print-header-3"
-                        >
-                            <div
-                                className="flex items-center gap-3"
-                                data-cy="daily-task-sheet-print-div-4"
-                            >
-                                <LogoMark
-                                    size={38}
-                                    data-cy="daily-task-sheet-print-logo-mark-5"
-                                />
-                                <div data-cy="daily-task-sheet-print-div-6">
-                                    <div
-                                        className="text-sm font-bold tracking-wide"
-                                        data-cy="daily-task-sheet-print-div-frontline-business-solutions"
-                                    >
-                                        FRONTLINE BUSINESS SOLUTIONS
-                                    </div>
-                                    <div
-                                        className="text-[10px] text-neutral-500"
-                                        data-cy="daily-task-sheet-print-div-learning-solutions-system"
-                                    >
-                                        Learning Solutions System
-                                    </div>
-                                </div>
-                            </div>
-                            <div
-                                className="text-right"
-                                data-cy="daily-task-sheet-print-div-9"
-                            >
-                                <div
-                                    className="text-base font-bold"
-                                    data-cy="daily-task-sheet-print-div-daily-task-sheet"
-                                >
-                                    Daily Task Sheet
-                                </div>
-                                <div
-                                    className="text-[10px] text-neutral-500"
-                                    data-cy="daily-task-sheet-print-div-11"
-                                >
-                                    {dateRangeLabel}
-                                </div>
-                            </div>
-                        </header>
+                        <SheetHeader dateRangeLabel={dateRangeLabel} />
 
-                        <div
-                            className="mb-4 grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs"
-                            data-cy="daily-task-sheet-print-div-12"
-                        >
-                            <div data-cy="daily-task-sheet-print-div-13">
-                                <span
-                                    className="font-semibold"
-                                    data-cy="daily-task-sheet-print-span-trainee-name"
-                                >
-                                    Trainee Name:
-                                </span>{' '}
-                                {trainee}
-                            </div>
-                            <div data-cy="daily-task-sheet-print-div-15">
-                                <span
-                                    className="font-semibold"
-                                    data-cy="daily-task-sheet-print-span-batch"
-                                >
-                                    Batch:
-                                </span>{' '}
-                                {batchNo}
-                            </div>
-                            <div data-cy="daily-task-sheet-print-div-19">
-                                <span
-                                    className="font-semibold"
-                                    data-cy="daily-task-sheet-print-span-report-generated"
-                                >
-                                    Report generated:
-                                </span>{' '}
-                                {generatedAt}
-                            </div>
+                        <div className="mb-4 grid grid-cols-4 gap-4 rounded-md border border-neutral-300 bg-neutral-50 px-4 py-3">
+                            <InfoItem label="Trainee" value={trainee} />
+                            <InfoItem
+                                label="Batch"
+                                value={tasks[0]?.batchNo ?? ''}
+                            />
+                            <InfoItem
+                                label="Tasks"
+                                value={String(tasks.length)}
+                            />
+                            <InfoItem
+                                label="Time spent / goal"
+                                value={`${formatToTwoDecimals(spent)}h / ${formatToTwoDecimals(goal)}h`}
+                            />
                         </div>
 
-                        <table
-                            className="w-full border-collapse text-[11px]"
-                            data-cy="daily-task-sheet-print-table-21"
-                        >
-                            <thead data-cy="daily-task-sheet-print-thead-22">
-                                <tr
-                                    className="border border-ink bg-neutral-100"
-                                    data-cy="daily-task-sheet-print-tr-23"
-                                >
-                                    <th
-                                        className="border border-ink px-2 py-1.5 text-left"
-                                        data-cy="daily-task-sheet-print-th-date"
-                                    >
-                                        Date
+                        <table className="w-full border-collapse text-[11px]">
+                            <thead>
+                                <tr className="bg-neutral-200">
+                                    <th className={`${TH} w-6 text-center`}>
+                                        #
                                     </th>
-                                    <th
-                                        className="border border-ink px-2 py-1.5 text-left"
-                                        data-cy="daily-task-sheet-print-th-task"
-                                    >
-                                        Task
-                                    </th>
-                                    <th
-                                        className="border border-ink px-2 py-1.5 text-left"
-                                        data-cy="daily-task-sheet-print-th-description"
-                                    >
-                                        Description
-                                    </th>
-                                    <th
-                                        className="border border-ink px-2 py-1.5 text-right"
-                                        data-cy="daily-task-sheet-print-th-time-goal"
-                                    >
+                                    <th className={TH}>Date</th>
+                                    <th className={TH}>Task</th>
+                                    <th className={TH}>Description</th>
+                                    <th className={`${TH} ${NUM}`}>
                                         Time Goal
                                     </th>
-                                    <th
-                                        className="border border-ink px-2 py-1.5 text-right"
-                                        data-cy="daily-task-sheet-print-th-time-spent"
-                                    >
+                                    <th className={`${TH} ${NUM}`}>
                                         Time Spent
                                     </th>
-                                    <th
-                                        className="border border-ink px-2 py-1.5 text-left"
-                                        data-cy="daily-task-sheet-print-th-remarks"
-                                    >
-                                        Remarks
-                                    </th>
-                                    <th
-                                        className="border border-ink px-2 py-1.5 text-left"
-                                        data-cy="daily-task-sheet-print-th-trainer"
-                                    >
-                                        Trainer
-                                    </th>
+                                    <th className={`${TH} w-24`}>Remarks</th>
+                                    <th className={TH}>Trainer</th>
                                 </tr>
                             </thead>
-                            <tbody data-cy="daily-task-sheet-print-tbody-30">
-                                {tasks.map((t) => (
+                            <tbody>
+                                {tasks.map((t, i) => (
                                     <tr
                                         key={t.id}
-                                        data-cy="daily-task-sheet-print-tr-31"
+                                        className="break-inside-avoid"
                                     >
                                         <td
-                                            className="border border-ink px-2 py-1.5"
-                                            data-cy="daily-task-sheet-print-td-32"
+                                            className={`${TD} text-center text-neutral-500`}
+                                        >
+                                            {i + 1}
+                                        </td>
+                                        <td
+                                            className={`${TD} whitespace-nowrap`}
                                         >
                                             {formatDate(t.date)}
                                         </td>
-                                        <td
-                                            className="border border-ink px-2 py-1.5 font-medium"
-                                            data-cy="daily-task-sheet-print-td-33"
-                                        >
+                                        <td className={`${TD} font-medium`}>
                                             {t.task}
                                         </td>
-                                        <td
-                                            className="border border-ink px-2 py-1.5"
-                                            data-cy="daily-task-sheet-print-td-34"
-                                        >
-                                            {t.description}
-                                        </td>
-                                        <td
-                                            className="border border-ink px-2 py-1.5 text-right"
-                                            data-cy="daily-task-sheet-print-td-h"
-                                        >
+                                        <td className={TD}>{t.description}</td>
+                                        <td className={`${TD} ${NUM}`}>
                                             {t.timeGoal}h
                                         </td>
-                                        <td
-                                            className="border border-ink px-2 py-1.5 text-right"
-                                            data-cy="daily-task-sheet-print-td-36"
-                                        >
+                                        <td className={`${TD} ${NUM}`}>
                                             {t.onLeave
                                                 ? '0h'
                                                 : `${t.timeSpent}h`}
                                         </td>
-                                        <td
-                                            className="border border-ink px-2 py-1.5"
-                                            data-cy="daily-task-sheet-print-td-37"
-                                        >
+                                        <td className={TD}>
                                             {t.onLeave
                                                 ? (t.leaveReason ??
                                                   'On approved leave')
-                                                : (t.remarks ?? '\u2014')}
+                                                : t.remarks}
                                         </td>
-                                        <td
-                                            className="border border-ink px-2 py-1.5"
-                                            data-cy="daily-task-sheet-print-td-trainer"
-                                        >
-                                            {t.trainer}
-                                        </td>
+                                        <td className={TD}>{t.trainer}</td>
                                     </tr>
                                 ))}
                             </tbody>
-                            <tfoot data-cy="daily-task-sheet-print-tfoot-38">
-                                <tr
-                                    className="bg-neutral-100 font-semibold"
-                                    data-cy="daily-task-sheet-print-tr-39"
-                                >
+                            <tfoot>
+                                <tr className="bg-neutral-200 text-xs font-bold">
                                     <td
-                                        className="border border-ink px-2 py-1.5"
-                                        colSpan={3}
-                                        data-cy="daily-task-sheet-print-td-total"
+                                        className={`${TD} border-neutral-400`}
+                                        colSpan={4}
                                     >
                                         Total
                                     </td>
                                     <td
-                                        className="border border-ink px-2 py-1.5 text-right"
-                                        data-cy="daily-task-sheet-print-td-h-2"
+                                        className={`${TD} ${NUM} border-neutral-400`}
                                     >
-                                        {formatToTwoDecimals(totalTimeGoal)}h
+                                        {formatToTwoDecimals(goal)}h
                                     </td>
                                     <td
-                                        className="border border-ink px-2 py-1.5 text-right"
-                                        data-cy="daily-task-sheet-print-td-h-3"
+                                        className={`${TD} ${NUM} border-neutral-400`}
                                     >
-                                        {formatToTwoDecimals(totalTimeSpent)}h
+                                        {formatToTwoDecimals(spent)}h
                                     </td>
                                     <td
-                                        className="border border-ink px-2 py-1.5"
-                                        data-cy="daily-task-sheet-print-td-43"
-                                    />
-                                    <td
-                                        className="border border-ink px-2 py-1.5"
-                                        data-cy="daily-task-sheet-print-td-trainer-total"
+                                        className={`${TD} border-neutral-400`}
+                                        colSpan={2}
                                     />
                                 </tr>
                             </tfoot>
                         </table>
 
-                        <div
-                            className="mt-14 grid grid-cols-2 gap-10 text-xs"
-                            data-cy="daily-task-sheet-print-div-44"
-                        >
-                            <div data-cy="daily-task-sheet-print-div-45">
-                                <div
-                                    className="border-t border-ink pt-1.5"
-                                    data-cy="daily-task-sheet-print-div-trainee-signature-over-printed-name"
-                                >
-                                    Trainee Signature over Printed Name
-                                </div>
-                            </div>
-                            <div data-cy="daily-task-sheet-print-div-47">
-                                <div
-                                    className="border-t border-ink pt-1.5"
-                                    data-cy="daily-task-sheet-print-div-trainer-signature-over-printed-name"
-                                >
-                                    Trainer Signature over Printed Name
-                                </div>
-                            </div>
-                        </div>
+                        <Signatures />
+
+                        <footer className="mt-8 flex justify-between border-t border-neutral-300 pt-2 text-[9px] text-neutral-500">
+                            <span>Report generated: {generatedAt}</span>
+                            <span>
+                                Sheet {idx + 1} of {sheets.length}
+                            </span>
+                        </footer>
                     </section>
                 );
             })}
 
-            {byTrainee.size === 0 && (
-                <div
-                    className="p-8 text-sm text-neutral-500"
-                    data-cy="daily-task-sheet-print-div-no-records-match-the-applied-filters"
-                >
+            {sheets.length === 0 && (
+                <div className="p-8 text-sm text-neutral-500">
                     No records match the applied filters.
                 </div>
             )}
