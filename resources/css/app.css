@@ -210,6 +210,62 @@
     color: #e9effd;
 }
 
+/* Opt-out of dark mode for printed/exported documents (certificates): restores
+   the light tokens and undoes the text overrides above inside the scope. */
+.force-light {
+    color-scheme: light;
+    --color-white: #ffffff;
+    --color-ink: #1c1c1e;
+    --color-brand-50: #e6f1fb;
+    --color-brand-100: #b5d4f4;
+    --color-slate-400: #64748b;
+    --color-neutral-0: #ffffff;
+    --color-neutral-50: #f6f7f9;
+    --color-neutral-100: #eef1f4;
+    --color-neutral-200: #dde1e6;
+    --color-neutral-300: #c1c7cd;
+    --color-neutral-400: #656e77;
+    --color-neutral-500: #565d65;
+    --color-neutral-600: #4f565d;
+    --color-neutral-700: #33383d;
+    --color-neutral-800: #202428;
+    --color-neutral-900: #1c1c1e;
+    --color-success-50: #eaf3de;
+    --color-success-600: #3b6d11;
+    --color-success-800: #27500a;
+    --color-warning-50: #faeeda;
+    --color-warning-600: #854f0b;
+    --color-warning-800: #633806;
+    --color-danger-50: #fcebeb;
+    --color-danger-600: #a32d2d;
+    --color-danger-800: #791f1f;
+    --color-info-50: #e6f1fb;
+    --color-info-600: #185fa5;
+    --color-info-800: #0c447c;
+    --shadow-card: 0 1px 2px rgba(28, 28, 30, 0.04);
+}
+.dark .force-light .text-brand-500 {
+    color: #1a6bd0;
+}
+.dark .force-light .text-brand-600 {
+    color: #185fa5;
+}
+.dark .force-light .text-brand-700 {
+    color: #0c447c;
+}
+.dark .force-light .text-brand-800 {
+    color: #0a3868;
+}
+.dark .force-light .text-\[\#14151a\] {
+    color: #14151a;
+}
+.dark .force-light .border-\[\#ecedf1\] {
+    border-color: #ecedf1;
+}
+.dark .force-light .border-\[\#f1f2f5\] {
+    border-color: #f1f2f5;
+}
+
 @layer base {
     * {
         box-sizing: border-box;

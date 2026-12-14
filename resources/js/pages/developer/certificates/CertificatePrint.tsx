@@ -85,7 +85,7 @@ function TemplateRenderedSheet({
   const aspect = template.orientation === 'portrait' ? '1 / 1.4142' : '1.4142 / 1';
   return (
     <div
-      className={`relative w-full ${maxWidthClass} shadow-card`}
+      className={`force-light relative w-full ${maxWidthClass} shadow-card`}
       style={{ aspectRatio: aspect, backgroundColor: template.background_color || '#ffffff', border: `3px solid ${template.border_color || '#0b3d66'}` }}
       data-cy="certificate-print-template-div-1"
     >
@@ -207,7 +207,7 @@ export function CertificateSheet({ doc, variant = 'preview', breakAfter, maxWidt
 
   return (
     <div className={wrapperClass} data-cy="certificate-print-div-1">
-      <div className={`relative w-full ${maxWidthClass} border-[3px] border-brand-700 bg-white p-6 sm:p-10 shadow-card`} data-cy="certificate-print-div-2">
+      <div className={`force-light relative w-full ${maxWidthClass} border-[3px] border-brand-700 bg-white p-6 sm:p-10 shadow-card`} data-cy="certificate-print-div-2">
         <div className="absolute inset-2 border border-brand-200" aria-hidden="true" data-cy="certificate-print-div-3" />
         <div className="relative flex flex-col items-center text-center" data-cy="certificate-print-div-4">
           <LogoMark size={44} data-cy="certificate-print-logo-mark-5" />
