@@ -353,3 +353,13 @@
         break-after: page;
     }
 }
+
+.dark .remark-yellow {
+    color: #fde68a;
+}
+.dark .remark-orange {
+    color: #fdba74;
+}
+.dark .remark-purple {
+    color: #d8b4fe;
+}

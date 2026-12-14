@@ -4,7 +4,6 @@ import { formatDate, formatDateTime } from '@/lib/date';
 import {
     Upload,
     Printer,
-    AlertTriangle,
     Search,
     Pencil,
     Trash2,
@@ -33,6 +32,10 @@ import {
     toImportRow,
     type ParsedRow,
 } from '@/pages/developer/biometrics/biometricsUtils';
+import {
+    RemarkPill,
+    remarkTone,
+} from '@/pages/developer/biometrics/RemarkPill';
 import { ImportCsvModal } from '@/pages/developer/biometrics/ImportCsvModal';
 import {
     EditRecordModal,
@@ -517,37 +520,41 @@ export default function BiometricsPage() {
                                                     data-cy="index-div-43"
                                                 >
                                                     {record.on_leave && (
-                                                        <span
-                                                            className="inline-flex items-center rounded-pill bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-neutral-600"
+                                                        <RemarkPill
+                                                            tone="leave"
                                                             data-cy="index-span-on-leave"
                                                         >
                                                             On Leave
-                                                        </span>
+                                                        </RemarkPill>
                                                     )}
                                                     {!record.on_leave &&
                                                         record.exceptions.length > 0 && (
-                                                            <span
-                                                                className="inline-flex items-center gap-1 rounded-pill bg-danger-50 px-2.5 py-0.5 text-xs font-medium text-danger-800"
+                                                            <RemarkPill
+                                                                tone="missing"
                                                                 data-cy="index-span-45"
                                                             >
-                                                                <AlertTriangle
-                                                                    size={11}
-                                                                    data-cy="index-alert-triangle-46"
-                                                                />{' '}
                                                                 {missingPunchLabel(
                                                                     record.exceptions,
                                                                 )}
-                                                            </span>
+                                                            </RemarkPill>
                                                         )}
                                                     {!record.on_leave &&
-                                                        record.remarks && (
+                                                        record.remarks &&
+                                                        (remarkTone(record.remarks) ? (
+                                                            <RemarkPill
+                                                                tone={remarkTone(record.remarks)!}
+                                                                data-cy="index-span-47"
+                                                            >
+                                                                {record.remarks}
+                                                            </RemarkPill>
+                                                        ) : (
                                                             <span
                                                                 className="text-xs text-neutral-500"
                                                                 data-cy="index-span-47"
                                                             >
                                                                 {record.remarks}
                                                             </span>
-                                                        )}
+                                                        ))}
                                                 </div>
                                             </td>
                                             <td
@@ -641,27 +648,25 @@ export default function BiometricsPage() {
                                     data-cy="index-div-61"
                                 >
                                     {record.on_leave && (
-                                        <span
-                                            className="inline-flex items-center rounded-pill bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-600"
+                                        <RemarkPill
+                                            tone="leave"
+                                            size="sm"
                                             data-cy="index-span-on-leave-2"
                                         >
                                             On Leave
-                                        </span>
+                                        </RemarkPill>
                                     )}
                                     {!record.on_leave &&
                                         record.exceptions.length > 0 && (
-                                            <span
-                                                className="inline-flex items-center gap-1 rounded-pill bg-danger-50 px-2 py-0.5 text-[11px] font-medium text-danger-800"
+                                            <RemarkPill
+                                                tone="missing"
+                                                size="sm"
                                                 data-cy="index-span-63"
                                             >
-                                                <AlertTriangle
-                                                    size={10}
-                                                    data-cy="index-alert-triangle-64"
-                                                />{' '}
                                                 {missingPunchLabel(
                                                     record.exceptions,
                                                 )}
-                                            </span>
+                                            </RemarkPill>
                                         )}
                                     {!record.on_leave &&
                                         record.exceptions.length === 0 && (
