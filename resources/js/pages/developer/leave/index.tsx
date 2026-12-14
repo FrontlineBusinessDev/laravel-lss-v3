@@ -16,10 +16,12 @@ import { BatchStatusPill } from '@/pages/developer/batches/ui/BatchParts';
 import { GRID } from '@/types/reusable/data-table';
 import type { StatusKind } from '@/types/reusable/status-kind';
 import type { LeaveRequests } from '@/types/modules/leave/leave-requests';
-import { columns } from '@/types/modules/leave/leave-requests';
+import { columns as baseColumns } from '@/types/modules/leave/leave-requests';
 import { Check, Eye, Trash2, X } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { LeaveDetailsModal } from './LeaveDetailsModal';
+import { PENDING_LEAVE_KEY, PendingLeaveSection } from './PendingLeaveSection';
 
 const PERMISSION = 'manage leave';
 
@@ -43,6 +45,18 @@ const listHeader = (
     />
 );
 
+// The history table never lists pending requests, so its status filter doesn't offer them.
+const columns = baseColumns.map((col) =>
+    col.key === 'status'
+        ? {
+              ...col,
+              typeData: (col.typeData as { value: string }[]).filter(
+                  (o) => o.value !== 'pending',
+              ),
+          }
+        : col,
+);
+
 const STATUS_BADGE: Record<string, StatusKind> = {
     pending: 'pending',
     approved: 'approved',
@@ -62,6 +76,7 @@ function leaveDays(row: LeaveRequests): string {
 
 export default function LeaveManagementPage() {
     const { showToast } = useToast();
+    const queryClient = useQueryClient();
     const refreshRef = useRef<(() => void) | null>(null);
     const [declineTarget, setDeclineTarget] = useState<LeaveRequests | null>(
         null,
@@ -72,7 +87,10 @@ export default function LeaveManagementPage() {
         null,
     );
 
-    const refresh = () => refreshRef.current?.();
+    const refresh = () => {
+        refreshRef.current?.();
+        void queryClient.invalidateQueries({ queryKey: [PENDING_LEAVE_KEY] });
+    };
 
     async function approve(row: LeaveRequests) {
         setBusyId(row.id);
@@ -221,6 +239,11 @@ export default function LeaveManagementPage() {
                 </p>
             </div>
 
+            <PendingLeaveSection header={listHeader} renderRow={renderRow} />
+
+            <h2 className="mb-3 text-lg font-extrabold tracking-tight text-ink">
+                History
+            </h2>
             <DataTableCardField<LeaveRequests>
                 variant="soft"
                 viewType="table"
@@ -233,9 +256,7 @@ export default function LeaveManagementPage() {
                 archivePermission={PERMISSION}
                 deletePermission={PERMISSION}
                 renderCard={renderRow}
-                sectionLabel={(row) =>
-                    row.status === 'pending' ? 'Pending review' : 'Reviewed'
-                }
+                extraFilters={{ exclude_status: 'pending' }}
                 onRefreshRef={(fn) => (refreshRef.current = fn)}
             />
 

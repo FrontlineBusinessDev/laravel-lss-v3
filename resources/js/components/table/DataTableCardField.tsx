@@ -35,7 +35,6 @@ export function DataTableCardField<T extends Record<string, unknown>>(
     const {
         columns,
         renderCard,
-        sectionLabel,
         enableStatusFilter = false,
         statusFilterOptions,
         listHeader,
@@ -103,21 +102,8 @@ export function DataTableCardField<T extends Record<string, unknown>>(
             />
         );
 
-        const label = sectionLabel?.(row) ?? null;
-        const prevLabel =
-            i > 0 ? (sectionLabel?.(c.displayRows[i - 1]) ?? null) : null;
-        const showSection = label !== null && (i === 0 || label !== prevLabel);
-
         return (
             <React.Fragment key={String(getRowId(row) || i)}>
-                {showSection && (
-                    <div
-                        className={`bg-neutral-50 px-4 py-2 text-xs font-bold tracking-wide text-neutral-500 uppercase ${i > 0 ? 'border-t border-neutral-200' : ''}`}
-                        data-cy="data-table-section-label"
-                    >
-                        {label}
-                    </div>
-                )}
                 {hasBulkActions ? (
                     <div className="flex items-center">
                         <div className="flex w-9 shrink-0 items-center justify-center self-stretch">

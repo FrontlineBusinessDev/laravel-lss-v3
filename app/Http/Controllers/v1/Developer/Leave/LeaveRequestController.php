@@ -52,6 +52,19 @@ class LeaveRequestController extends BaseController
         return parent::paginationSearch($request);
     }
 
+    /**
+     * `filters[exclude_status]=pending` drops one status — lets the history
+     * table list everything except the pending requests shown in their own card.
+     */
+    protected function applyCustomFilters(Builder $query, array $filters, Request $request): void
+    {
+        $excluded = $filters['exclude_status'] ?? null;
+
+        if (is_string($excluded) && in_array($excluded, ['pending', 'approved', 'declined'], true)) {
+            $query->where('status', '!=', $excluded);
+        }
+    }
+
     protected function newQuery(): Builder
     {
         /** @var User $user */
@@ -77,9 +90,7 @@ class LeaveRequestController extends BaseController
                 ->orderByDesc('created_at');
         }
 
-        // Admin/developer list groups pending requests first; the requested
-        // sort then applies within each group.
-        return $query->orderByRaw("status = 'pending' desc");
+        return $query;
     }
 
     /** Narrows resolveModel()'s generic Model return to LeaveRequest for status/decision_remarks access below. */
