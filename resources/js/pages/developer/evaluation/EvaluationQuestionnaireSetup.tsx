@@ -13,9 +13,10 @@ import {
     evaluationSeminarQuestionsService,
     evaluationTrainerQuestionsService,
 } from '@/api-service-layer/admin/evaluation';
-import { Button } from '@/components/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { softInputCls } from '@/components/form/Field';
 import { Modal } from '@/components/Modal';
+import { PILL_PRIMARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import { useToast } from '@/components/Toast';
 import { formatDate } from '@/lib/date';
 import type {
@@ -192,12 +193,12 @@ export function EvaluationQuestionnaireSetup({ category }: Props) {
         <div>
             <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
-                    <h2 className="text-sm font-semibold text-ink">
+                    <h2 className="text-lg font-extrabold text-ink">
                         {isTrainer
                             ? 'Trainer evaluation questions'
                             : 'Seminar evaluation questions'}
                     </h2>
-                    <p className="text-xs text-neutral-500">
+                    <p className="mt-0.5 text-sm text-neutral-500">
                         {activeCount} active of {questions.length} total
                         {pills.find((p) => p.value === selected)
                             ? ` in "${pills.find((p) => p.value === selected)?.label}"`
@@ -208,17 +209,18 @@ export function EvaluationQuestionnaireSetup({ category }: Props) {
                             : 'participants to assess resource speakers'}
                     </p>
                 </div>
-                <Button
-                    variant="primary"
-                    icon={Plus}
+                <button
+                    type="button"
+                    className={PILL_PRIMARY}
                     disabled={selected === null}
                     onClick={() => {
                         setEditRow(null);
                         setQuestionModalOpen(true);
                     }}
                 >
+                    <Plus size={16} />
                     Add question
-                </Button>
+                </button>
             </div>
 
             <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -228,10 +230,10 @@ export function EvaluationQuestionnaireSetup({ category }: Props) {
                         type="button"
                         onClick={() => setSelected(pill.value)}
                         className={
-                            'rounded-pill px-3 py-1.5 text-xs font-medium transition-colors ' +
+                            'h-10 rounded-pill px-4 text-sm font-bold transition-colors ' +
                             (selected === pill.value
-                                ? 'bg-brand-500 text-white'
-                                : 'border border-neutral-200 text-neutral-600 hover:bg-neutral-50')
+                                ? 'bg-brand-500 text-white shadow-sm'
+                                : 'border border-neutral-200 bg-white text-neutral-600 hover:bg-brand-50')
                         }
                     >
                         {pill.label}
@@ -240,7 +242,7 @@ export function EvaluationQuestionnaireSetup({ category }: Props) {
                 <button
                     type="button"
                     onClick={openAddSet}
-                    className="inline-flex items-center gap-1.5 rounded-pill border border-dashed border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-500 hover:bg-neutral-50"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-pill border border-dashed border-neutral-300 px-4 text-sm font-bold text-neutral-500 hover:bg-brand-50"
                 >
                     <FolderPlus size={13} />
                     Add set
@@ -250,21 +252,21 @@ export function EvaluationQuestionnaireSetup({ category }: Props) {
             <div className="mb-3 flex items-center gap-2">
                 <div className="relative flex-1">
                     <Search
-                        size={14}
-                        className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-neutral-400"
+                        size={16}
+                        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-neutral-400"
                     />
                     <input
                         type="text"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search questions or author..."
-                        className="h-9 w-full rounded-md border border-neutral-200 pr-2.5 pl-8 text-sm transition-colors hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                        className="h-11 w-full rounded-xl border border-neutral-200 bg-white pr-3 pl-9 text-sm transition-colors hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
                     />
                 </div>
                 <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="h-9 rounded-md border border-neutral-200 px-2.5 text-sm text-neutral-600"
+                    className="h-11 rounded-xl border border-neutral-200 bg-white px-3.5 text-sm text-neutral-600"
                 >
                     <option value="">All statuses</option>
                     <option value="active">Active</option>
@@ -276,7 +278,7 @@ export function EvaluationQuestionnaireSetup({ category }: Props) {
             </div>
 
             {selected === null && (
-                <div className="rounded-md border border-dashed border-neutral-200 p-8 text-center text-sm text-neutral-500">
+                <div className="rounded-[20px] border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-500">
                     Add a set to start building this questionnaire.
                 </div>
             )}
@@ -284,7 +286,7 @@ export function EvaluationQuestionnaireSetup({ category }: Props) {
             {selected !== null &&
                 sections.length === 0 &&
                 !questionsQuery.isLoading && (
-                    <div className="rounded-md border border-dashed border-neutral-200 p-8 text-center text-sm text-neutral-500">
+                    <div className="rounded-[20px] border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-500">
                         No questions yet in this set.
                     </div>
                 )}
@@ -292,25 +294,25 @@ export function EvaluationQuestionnaireSetup({ category }: Props) {
             <div className="flex flex-col gap-4">
                 {sections.map(([section, qs]) => (
                     <div key={section}>
-                        <div className="mb-2 text-xs font-semibold tracking-wide text-neutral-400 uppercase">
+                        <div className="mb-2 text-xs font-extrabold tracking-widest text-neutral-500 uppercase">
                             {section}
                         </div>
-                        <div className="flex flex-col divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
+                        <div className="flex flex-col divide-y divide-neutral-100 overflow-hidden rounded-[20px] border border-neutral-200 bg-white shadow-card">
                             {qs.map((q) => (
                                 <div
                                     key={q.id}
-                                    className="flex items-start justify-between gap-3 px-4 py-3"
+                                    className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-neutral-50"
                                 >
                                     <div className="min-w-0">
                                         <div className="flex flex-wrap items-center gap-1.5">
-                                            <span className="text-sm text-ink">
+                                            <span className="text-sm font-semibold text-ink">
                                                 {q.question}
                                             </span>
-                                            <span className="rounded-pill bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium text-neutral-500">
+                                            <span className="rounded-lg bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700">
                                                 {TYPE_LABEL[q.type]}
                                             </span>
                                             {q.is_critical && (
-                                                <span className="text-warning-700 rounded-pill bg-warning-50 px-1.5 py-0.5 text-[10px] font-medium">
+                                                <span className="text-warning-700 rounded-lg bg-warning-50 px-2 py-0.5 text-[11px] font-bold">
                                                     Critical
                                                 </span>
                                             )}
@@ -331,27 +333,27 @@ export function EvaluationQuestionnaireSetup({ category }: Props) {
                                                 setQuestionModalOpen(true);
                                             }}
                                             title="Edit"
-                                            className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100"
+                                            className="flex h-10 w-10 items-center justify-center rounded-xl text-neutral-500 hover:bg-neutral-100"
                                         >
-                                            <Pencil size={14} />
+                                            <Pencil size={16} />
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => archive(q)}
                                             disabled={busyId === q.id}
                                             title="Archive"
-                                            className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100"
+                                            className="flex h-10 w-10 items-center justify-center rounded-xl text-neutral-500 hover:bg-neutral-100"
                                         >
-                                            <Archive size={14} />
+                                            <Archive size={16} />
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => setDeleteTarget(q)}
                                             disabled={busyId === q.id}
                                             title="Delete"
-                                            className="rounded-md p-1.5 text-danger-600 hover:bg-danger-50"
+                                            className="flex h-10 w-10 items-center justify-center rounded-xl text-danger-600 hover:bg-danger-50"
                                         >
-                                            <Trash2 size={14} />
+                                            <Trash2 size={16} />
                                         </button>
                                     </div>
                                 </div>
@@ -384,6 +386,8 @@ export function EvaluationQuestionnaireSetup({ category }: Props) {
                 onClose={() => setAddSetOpen(false)}
                 title="Add set"
                 maxWidth={420}
+                variant="soft"
+                icon={<FolderPlus size={20} />}
             >
                 {isTrainer ? (
                     <div className="flex flex-col gap-3">
@@ -402,7 +406,7 @@ export function EvaluationQuestionnaireSetup({ category }: Props) {
                                         key={ind.id}
                                         type="button"
                                         onClick={() => confirmAddSet(ind.id)}
-                                        className="rounded-md border border-neutral-200 px-3 py-2 text-left text-sm text-ink hover:bg-neutral-50"
+                                        className="h-11 rounded-xl border border-neutral-200 px-3.5 text-left text-sm font-semibold text-ink hover:bg-brand-50"
                                     >
                                         {ind.name}
                                     </button>
@@ -428,15 +432,16 @@ export function EvaluationQuestionnaireSetup({ category }: Props) {
                             value={newSetValue}
                             onChange={(e) => setNewSetValue(e.target.value)}
                             placeholder="Set name"
-                            className="h-9 rounded-md border border-neutral-200 px-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                            className={softInputCls}
                         />
-                        <Button
-                            variant="primary"
+                        <button
+                            type="button"
+                            className={`${PILL_PRIMARY} justify-center`}
                             disabled={!newSetValue.trim()}
                             onClick={() => confirmAddSet(newSetValue.trim())}
                         >
                             Continue
-                        </Button>
+                        </button>
                     </div>
                 )}
             </Modal>

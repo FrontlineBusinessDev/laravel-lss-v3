@@ -39,16 +39,16 @@ export default function EvaluationPrimaryLayout({
     return (
         <div>
             <div data-cy="evaluation-primary-layout-div-1">
-                <div className="mb-4 flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-2">
                     <div>
                         <h1
-                            className="text-xl font-semibold text-ink"
+                            className="text-3xl font-extrabold tracking-tight text-ink"
                             data-cy="evaluation-primary-layout-h1-settings"
                         >
                             Evaluation
                         </h1>
                         <p
-                            className="text-sm text-neutral-500"
+                            className="mt-1 mb-5 text-sm text-neutral-500"
                             data-cy="settings-primary-layout-p-manage-user-accounts-partner-schools-and"
                         >
                             Trainee-to-trainer and participant-to-speaker
@@ -58,7 +58,7 @@ export default function EvaluationPrimaryLayout({
                     <div>{actionNode}</div>
                 </div>
                 <div
-                    className="lss-scrollbar mb-4 flex gap-5 overflow-x-auto border-b border-neutral-200 pl-0.5"
+                    className="lss-scrollbar mb-4 flex gap-1 overflow-x-auto border-b border-neutral-200"
                     data-cy="settings-primary-layout-div-4"
                 >
                     {NAV_LINKS.map((link) => {
@@ -71,10 +71,10 @@ export default function EvaluationPrimaryLayout({
                                 key={link.id}
                                 href={link.href}
                                 className={cn(
-                                    'pb-2.5 text-sm font-medium whitespace-nowrap transition-colors',
+                                    '-mb-px flex h-11 items-center border-b-[3px] px-4 text-sm font-bold whitespace-nowrap transition-colors',
                                     isActive
-                                        ? 'border-b-2 border-brand-500 font-semibold text-ink'
-                                        : 'text-neutral-500 hover:text-neutral-700',
+                                        ? 'border-brand-500 text-brand-700'
+                                        : 'border-transparent text-neutral-500 hover:text-ink',
                                 )}
                                 data-cy="settings-primary-layout-link-link-href"
                             >

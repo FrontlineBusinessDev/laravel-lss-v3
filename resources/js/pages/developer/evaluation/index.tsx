@@ -1,16 +1,18 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     Archive,
+    Bell,
     ClipboardList,
     Lock,
     ListChecks,
     Star,
+    type LucideIcon,
     Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { evaluationOverviewService } from '@/api-service-layer/admin/evaluation';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { StatCard } from '@/components/StatCard';
+import { SettingsListHeader } from '@/components/settings/SettingsListHeader';
 import type { ColumnDef } from '@/components/table';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
 import { useToast } from '@/components/Toast';
@@ -50,10 +52,10 @@ function BarList({
 
                 return (
                     <div key={i} className="flex items-center gap-3">
-                        <span className="w-28 shrink-0 truncate text-xs text-neutral-600">
+                        <span className="w-28 shrink-0 truncate text-[13px] font-bold text-ink">
                             {String(row[labelKey] ?? '—')}
                         </span>
-                        <div className="h-2.5 flex-1 overflow-hidden rounded-pill bg-neutral-100">
+                        <div className="h-3 flex-1 overflow-hidden rounded-pill bg-neutral-200">
                             <div
                                 className="h-full rounded-pill bg-brand-500"
                                 style={{
@@ -61,7 +63,7 @@ function BarList({
                                 }}
                             />
                         </div>
-                        <span className="w-10 shrink-0 text-right text-xs font-medium text-ink">
+                        <span className="w-12 shrink-0 text-right text-[13px] font-bold text-ink">
                             {formatValue ? formatValue(row) : value}
                         </span>
                     </div>
@@ -70,6 +72,44 @@ function BarList({
         </div>
     );
 }
+
+function KpiCard({
+    label,
+    value,
+    hint,
+    icon: Icon,
+}: {
+    label: string;
+    value: string | number;
+    hint: string;
+    icon?: LucideIcon;
+}) {
+    return (
+        <div className="flex flex-col gap-0.5 rounded-[20px] border border-neutral-200 bg-white px-[18px] py-4 shadow-card">
+            <div className="flex items-center justify-between text-[13px] font-semibold text-neutral-500">
+                {label}
+                {Icon && (
+                    <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-brand-50 text-brand-700">
+                        <Icon size={16} />
+                    </span>
+                )}
+            </div>
+            <div className="text-3xl font-extrabold tracking-tight text-ink">
+                {value}
+            </div>
+            <div className="text-xs text-neutral-500">{hint}</div>
+        </div>
+    );
+}
+
+const recordGrid = 'sm:grid-cols-[1.6fr_2.2fr_0.9fr_1fr_2.5rem]!';
+const recordHeader = (
+    <SettingsListHeader
+        grid={recordGrid}
+        labels={['Respondent', 'Evaluated', 'Score', 'Submitted']}
+        soft
+    />
+);
 
 const recordColumns: ColumnDef<EvaluationRecordRow>[] = [
     { key: 'respondent', label: 'Respondent', searchable: true },
@@ -167,6 +207,8 @@ function RecordsTable() {
     return (
         <>
             <DataTableCardField<EvaluationRecordRow>
+                variant="soft"
+                listHeader={recordHeader}
                 apiUrl="/evaluation/overview/records"
                 apiQueryKey="evaluation-records"
                 columns={recordColumns}
@@ -177,23 +219,31 @@ function RecordsTable() {
                 enableEdit={false}
                 enableCreate={false}
                 renderCard={(row) => (
-                    <div className="grid grid-cols-[1.6fr_2.2fr_1.2fr_0.9fr_2.5rem] items-center gap-3 px-4 py-3">
-                        <span className="truncate text-sm font-medium text-ink">
+                    <div className="grid grid-cols-[1.6fr_2.2fr_0.9fr_1fr_2.5rem] items-center gap-3 px-5 py-3.5">
+                        <span className="truncate text-sm font-bold text-ink">
                             {row.respondent}
                         </span>
                         <span className="truncate text-sm text-neutral-600">
                             {row.evaluated}
-                            <span className="ml-1.5 rounded-pill bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium text-neutral-500 uppercase">
+                            <span className="mx-1.5 rounded-lg bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700 uppercase">
                                 {row.scope_label}
                             </span>{' '}
                             {row.scope_detail}
                         </span>
-                        <span className="text-sm text-neutral-600">
-                            {row.score != null
-                                ? `${Number(row.score).toFixed(1)} ★`
-                                : '—'}
+                        <span className="text-warning-700 inline-flex items-center gap-1.5 text-sm font-bold">
+                            {row.score != null ? (
+                                <>
+                                    <Star size={15} />
+                                    {Number(row.score).toFixed(1)}
+                                    <span className="font-medium text-neutral-500">
+                                        / 5
+                                    </span>
+                                </>
+                            ) : (
+                                <span className="text-neutral-400">—</span>
+                            )}
                         </span>
-                        <span className="text-xs text-neutral-500">
+                        <span className="text-[13px] text-neutral-500">
                             {formatDate(row.submitted_at)}
                         </span>
                         <div className="flex items-center justify-end gap-1">
@@ -211,7 +261,7 @@ function RecordsTable() {
                                         onClick={() => archive(row)}
                                         disabled={busyId === row.id}
                                         title="Archive"
-                                        className="rounded-md p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100"
+                                        className="flex h-10 w-10 items-center justify-center rounded-xl text-neutral-500 transition-colors hover:bg-neutral-100"
                                     >
                                         <Archive size={15} />
                                     </button>
@@ -220,7 +270,7 @@ function RecordsTable() {
                                         onClick={() => setDeleteTarget(row)}
                                         disabled={busyId === row.id}
                                         title="Delete"
-                                        className="rounded-md p-1.5 text-danger-600 transition-colors hover:bg-danger-50"
+                                        className="flex h-10 w-10 items-center justify-center rounded-xl text-danger-600 transition-colors hover:bg-danger-50"
                                     >
                                         <Trash2 size={15} />
                                     </button>
@@ -263,7 +313,7 @@ export default function EvaluationOverviewPage() {
                     className="grid grid-cols-2 gap-3 lg:grid-cols-4"
                     data-cy="overview-tab-div-3"
                 >
-                    <StatCard
+                    <KpiCard
                         label="Active questions"
                         value={
                             isLoading
@@ -274,7 +324,7 @@ export default function EvaluationOverviewPage() {
                         icon={ListChecks}
                         hint="Across trainer & seminar forms"
                     />
-                    <StatCard
+                    <KpiCard
                         label="Total responses"
                         value={
                             isLoading
@@ -285,16 +335,16 @@ export default function EvaluationOverviewPage() {
                         icon={ClipboardList}
                         hint="Active evaluation records"
                     />
-                    <StatCard
+                    <KpiCard
                         label="Average rating"
                         value={data?.average_trainer_score?.toFixed(1) ?? '—'}
                         icon={Star}
-                        tone="accent"
                         hint="Out of 5 stars"
                     />
-                    <StatCard
+                    <KpiCard
                         label="Pending reminders"
                         value={pendingReminders.data?.length ?? 0}
+                        icon={Bell}
                         hint="Hours met, evaluation not yet submitted"
                     />
                 </div>
@@ -303,8 +353,8 @@ export default function EvaluationOverviewPage() {
                     className="grid grid-cols-1 gap-4 lg:grid-cols-2"
                     data-cy="overview-tab-div-8"
                 >
-                    <div className="rounded-lg border border-neutral-200 bg-white p-5">
-                        <h3 className="mb-3 text-sm font-semibold text-ink">
+                    <div className="rounded-[20px] border border-neutral-200 bg-white p-5 shadow-card">
+                        <h3 className="mb-3.5 text-base font-extrabold text-ink">
                             Answers received per batch & seminar
                         </h3>
                         <BarList
@@ -331,8 +381,8 @@ export default function EvaluationOverviewPage() {
                             empty="No evaluations submitted yet."
                         />
                     </div>
-                    <div className="rounded-lg border border-neutral-200 bg-white p-5">
-                        <h3 className="mb-3 text-sm font-semibold text-ink">
+                    <div className="rounded-[20px] border border-neutral-200 bg-white p-5 shadow-card">
+                        <h3 className="mb-3.5 text-base font-extrabold text-ink">
                             Average rating per batch
                         </h3>
                         <BarList

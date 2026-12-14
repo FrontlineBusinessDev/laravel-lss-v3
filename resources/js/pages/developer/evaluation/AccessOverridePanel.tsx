@@ -38,27 +38,27 @@ export function AccessOverridePanel() {
 
     return (
         <div
-            className="rounded-lg border border-neutral-200 bg-white"
+            className="overflow-hidden rounded-[20px] border border-neutral-200 bg-white shadow-card"
             data-cy="access-override-panel-div-1"
         >
             <div
-                className="flex items-start gap-2 border-b border-neutral-200 p-4"
+                className="flex items-start gap-3 p-5"
                 data-cy="access-override-panel-div-2"
             >
                 <ShieldAlert
-                    size={15}
+                    size={18}
                     className="mt-0.5 shrink-0 text-warning-600"
                     data-cy="access-override-panel-shield-alert-3"
                 />
                 <div data-cy="access-override-panel-div-4">
                     <h2
-                        className="text-sm font-semibold text-ink"
+                        className="text-base font-extrabold text-ink"
                         data-cy="access-override-panel-h2-evaluation-access-overrides"
                     >
                         Evaluation access overrides
                     </h2>
                     <p
-                        className="text-xs text-neutral-500"
+                        className="text-[13px] leading-relaxed text-neutral-500"
                         data-cy="access-override-panel-p-trainees-with-incomplete-documents-are-normally"
                     >
                         Trainees with incomplete documents are normally blocked
@@ -69,7 +69,7 @@ export function AccessOverridePanel() {
             </div>
 
             <div
-                className="border-b border-neutral-100 p-3"
+                className="border-t border-neutral-200 px-5 py-3"
                 data-cy="access-override-panel-div-7"
             >
                 <div
@@ -77,8 +77,8 @@ export function AccessOverridePanel() {
                     data-cy="access-override-panel-div-8"
                 >
                     <Search
-                        size={14}
-                        className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-neutral-400"
+                        size={16}
+                        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-neutral-400"
                         data-cy="access-override-panel-search-9"
                     />
                     <input
@@ -86,14 +86,14 @@ export function AccessOverridePanel() {
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Search trainee or batch..."
-                        className="h-9 w-full rounded-md border border-neutral-200 pr-2.5 pl-8 text-sm transition-colors hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                        className="h-11 w-full rounded-xl border border-neutral-200 bg-white pr-3 pl-9 text-sm transition-colors hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
                         data-cy="access-override-panel-input-search-trainee-or-batch"
                     />
                 </div>
             </div>
 
             <div
-                className="divide-y divide-neutral-100"
+                className="divide-y divide-neutral-100 border-t border-neutral-200"
                 data-cy="access-override-panel-div-11"
             >
                 {isLoading && (
@@ -107,7 +107,7 @@ export function AccessOverridePanel() {
                         return (
                             <div
                                 key={t.id}
-                                className="flex items-center justify-between gap-3 px-4 py-3"
+                                className="flex items-center justify-between gap-3 px-5 py-2.5"
                                 data-cy="access-override-panel-div-12"
                             >
                                 <div
@@ -115,7 +115,7 @@ export function AccessOverridePanel() {
                                     data-cy="access-override-panel-div-13"
                                 >
                                     <p
-                                        className="truncate text-sm font-medium text-ink"
+                                        className="truncate text-sm font-bold text-ink"
                                         data-cy="access-override-panel-p-14"
                                     >
                                         {t.name}

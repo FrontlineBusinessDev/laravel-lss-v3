@@ -42,22 +42,22 @@ export function EvaluationProgressCards() {
               }));
 
     return (
-        <div className="rounded-lg border border-neutral-200 bg-white p-5">
+        <div className="rounded-[20px] border border-neutral-200 bg-white p-5 shadow-card">
             <div className="mb-1 flex items-center justify-between gap-3">
                 <div>
-                    <h3 className="text-sm font-semibold text-ink">
+                    <h3 className="text-base font-extrabold text-ink">
                         Answers received per batch & seminar
                     </h3>
-                    <p className="text-xs text-neutral-500">
+                    <p className="text-[13px] text-neutral-500">
                         Click a batch to see every individual who answered.
                     </p>
                 </div>
-                <div className="flex rounded-md border border-neutral-200 p-0.5">
+                <div className="flex rounded-pill border border-neutral-200 bg-neutral-50 p-1">
                     <button
                         type="button"
                         onClick={() => setScope('batch')}
                         className={cn(
-                            'rounded px-3 py-1 text-xs font-medium transition-colors',
+                            'h-9 rounded-pill px-[18px] text-[13px] font-bold transition-colors',
                             scope === 'batch'
                                 ? 'bg-brand-500 text-white'
                                 : 'text-neutral-500 hover:text-neutral-700',
@@ -69,7 +69,7 @@ export function EvaluationProgressCards() {
                         type="button"
                         onClick={() => setScope('seminar')}
                         className={cn(
-                            'rounded px-3 py-1 text-xs font-medium transition-colors',
+                            'h-9 rounded-pill px-[18px] text-[13px] font-bold transition-colors',
                             scope === 'seminar'
                                 ? 'bg-brand-500 text-white'
                                 : 'text-neutral-500 hover:text-neutral-700',
@@ -95,18 +95,21 @@ export function EvaluationProgressCards() {
                     rows.map((row) => {
                         const pct =
                             row.expected > 0
-                                ? Math.min(100, (row.submitted / row.expected) * 100)
+                                ? Math.min(
+                                      100,
+                                      (row.submitted / row.expected) * 100,
+                                  )
                                 : 0;
                         return (
                             <div
                                 key={row.id}
-                                className="rounded-md border border-neutral-200 p-3"
+                                className="rounded-2xl border border-neutral-200 px-4 py-3.5"
                             >
                                 <div className="mb-1 flex items-center justify-between gap-2">
-                                    <span className="truncate text-sm font-medium text-ink">
+                                    <span className="truncate text-[15px] font-extrabold text-ink">
                                         {row.title}
                                     </span>
-                                    <span className="rounded-pill bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600 capitalize">
+                                    <span className="rounded-pill bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold text-brand-700 capitalize">
                                         {row.status}
                                     </span>
                                 </div>
@@ -116,7 +119,7 @@ export function EvaluationProgressCards() {
                                         {row.submitted} / {row.expected}
                                     </span>
                                 </div>
-                                <div className="h-1.5 overflow-hidden rounded-pill bg-neutral-100">
+                                <div className="h-1.5 overflow-hidden rounded-pill bg-neutral-200">
                                     <div
                                         className="h-full rounded-pill bg-brand-500"
                                         style={{ width: `${pct}%` }}
