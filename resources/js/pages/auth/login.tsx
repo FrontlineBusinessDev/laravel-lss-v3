@@ -68,9 +68,16 @@ export default function LoginPage({ status }: { status?: string }) {
                     )}
                 >
                     <div className="mb-6 flex justify-center">
-                        <div className="rounded-xl bg-white px-3 py-2">
+                        {dark ? (
+                            <img
+                                src="/images/frontline-logo.webp"
+                                alt="Frontline business solutions"
+                                width={176}
+                                className="block h-auto w-44 [filter:invert(1)_hue-rotate(180deg)]"
+                            />
+                        ) : (
                             <LogoLockup />
-                        </div>
+                        )}
                     </div>
                     <h1
                         className={cn(

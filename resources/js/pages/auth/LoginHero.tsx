@@ -76,14 +76,12 @@ export function LoginHero({ dark = false }: { dark?: boolean }) {
                 ))}
             </div>
 
-            <div className="lh-rise relative w-fit rounded-2xl bg-white px-5 py-3 shadow-card">
-                <img
-                    src="/images/frontline-logo.webp"
-                    alt="Frontline business solutions"
-                    width={240}
-                    className="block h-auto w-60"
-                />
-            </div>
+            <img
+                src="/images/frontline-logo.webp"
+                alt="Frontline business solutions"
+                width={260}
+                className="lh-rise relative block h-auto w-65 [filter:invert(1)_hue-rotate(180deg)_drop-shadow(0_2px_8px_rgba(0,0,0,0.25))]"
+            />
 
             <div className="relative flex max-w-120 flex-col gap-7">
                 <div className="lh-rise" style={{ animationDelay: '0.1s' }}>
