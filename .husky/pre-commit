@@ -1,3 +1,4 @@
+#!/usr/bin/env sh
 app_url="http://127.0.0.1:8000"
 vite_url="http://localhost:5173"
 started_server=0

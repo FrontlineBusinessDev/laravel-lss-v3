@@ -1,13 +1,13 @@
 import { CalendarOff } from 'lucide-react';
-import { useNavigate } from '@/lib/router-compat';
-import { adminDashboardService } from '@/api-service-layer/admin/dashboard';
-import { DashboardWidgetCard } from '@/components/dashboard/DashboardWidgetCard';
-import { useDashboardWidget } from '@/hooks/use-dashboard-widget';
-import { ModalCenter } from '@/components/modal/ModalCenter';
 import { useState } from 'react';
+import { adminDashboardService } from '@/api-service-layer/admin/dashboard';
+import { ModalCenter } from '@/components/modal/ModalCenter';
 import type { ModalComponentProps } from '@/components/modal/ModalCenter';
+import { useDashboardWidget } from '@/hooks/use-dashboard-widget';
 import { formatDate } from '@/lib/date';
+import { useNavigate } from '@/lib/router-compat';
 import type { OnLeaveTrainee } from '@/types/modules/dashboard/trainer-dashboard';
+import { DashCard, DashCardState } from './ui/DashCard';
 
 const MAX_VISIBLE = 5;
 
@@ -23,7 +23,7 @@ function OnLeaveRow({
             <button
                 type="button"
                 onClick={onClick}
-                className="flex w-full items-center justify-between gap-3 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-neutral-50"
+                className="flex w-full items-center justify-between gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-neutral-50"
             >
                 <div>
                     <span className="font-medium text-ink">{row.name}</span>
@@ -75,40 +75,42 @@ export function OnLeaveWidget() {
     const remaining = rows.length - visibleRows.length;
 
     return (
-        <DashboardWidgetCard
-            title="Trainees on leave"
-            icon={CalendarOff}
-            isLoading={isLoading}
-            error={error}
-            isEmpty={rows.length === 0}
-            emptyMessage="No trainees currently on leave."
-        >
-            <ul className="flex flex-col gap-1">
-                {visibleRows.map((row) => (
-                    <OnLeaveRow
-                        key={row.trainee_id}
-                        row={row}
-                        onClick={() => navigate(`/trainees/${row.trainee_id}`)}
-                    />
-                ))}
-            </ul>
-            {remaining > 0 && (
-                <button
-                    type="button"
-                    onClick={() => setViewAllOpen(true)}
-                    className="mt-2 text-xs font-medium text-brand-600 hover:underline"
-                >
-                    View {remaining} more
-                </button>
-            )}
-            <ModalCenter<OnLeaveTrainee[]>
-                show={viewAllOpen}
-                onClose={() => setViewAllOpen(false)}
-                data={rows}
-                size="sm"
-                title="Trainees on leave"
-                ModalComponent={OnLeaveListModalBody}
-            />
-        </DashboardWidgetCard>
+        <DashCard flush title="Trainees on leave" icon={CalendarOff}>
+            <DashCardState
+                isLoading={isLoading}
+                error={error}
+                isEmpty={rows.length === 0}
+                emptyMessage="No trainees currently on leave."
+            >
+                <ul className="mt-1 flex flex-col gap-1 px-3 pb-2">
+                    {visibleRows.map((row) => (
+                        <OnLeaveRow
+                            key={row.trainee_id}
+                            row={row}
+                            onClick={() =>
+                                navigate(`/trainees/${row.trainee_id}`)
+                            }
+                        />
+                    ))}
+                </ul>
+                {remaining > 0 && (
+                    <button
+                        type="button"
+                        onClick={() => setViewAllOpen(true)}
+                        className="mx-5 mb-4 text-left text-xs font-bold text-brand-600 hover:underline"
+                    >
+                        View {remaining} more
+                    </button>
+                )}
+                <ModalCenter<OnLeaveTrainee[]>
+                    show={viewAllOpen}
+                    onClose={() => setViewAllOpen(false)}
+                    data={rows}
+                    size="sm"
+                    title="Trainees on leave"
+                    ModalComponent={OnLeaveListModalBody}
+                />
+            </DashCardState>
+        </DashCard>
     );
 }

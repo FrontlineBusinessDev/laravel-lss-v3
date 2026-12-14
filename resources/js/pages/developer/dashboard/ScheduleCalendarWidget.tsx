@@ -1,20 +1,20 @@
 import { useState } from 'react';
 import { adminDashboardService } from '@/api-service-layer/admin/dashboard';
-import { MiniCalendar } from '@/components/MiniCalendar';
 import { ModalCenter } from '@/components/modal/ModalCenter';
 import { useDashboardWidget } from '@/hooks/use-dashboard-widget';
-import { DayEventsModal, type DayEventsModalData } from './DayEventsModal';
+import { DayEventsModal  } from './DayEventsModal';
+import type {DayEventsModalData} from './DayEventsModal';
+import { DashCalendar } from './ui/DashCalendar';
 
 function toMonthKey(year: number, month: number): string {
     return `${year}-${String(month + 1).padStart(2, '0')}`;
 }
 
 /**
- * Thin wrapper around the shared MiniCalendar, refetching events whenever
- * the admin navigates to a different month. Dot indicators cover batch
- * projected-end dates, approved leave ranges, and task dates (see
- * DashboardController::calendarEvents()). Date clicks open a modal instead
- * of growing this card, so it never stretches its dashboard-row siblings.
+ * Calendar card refetching events whenever the admin navigates to a different
+ * month. Dot indicators cover batch projected-end dates, approved leave
+ * ranges, and task dates (see DashboardController::calendarEvents()). Date
+ * clicks open a modal instead of growing this card.
  */
 export function ScheduleCalendarWidget() {
     const today = new Date();
@@ -29,13 +29,16 @@ export function ScheduleCalendarWidget() {
     );
 
     return (
-        <div>
+        <section
+            aria-label="Calendar"
+            className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-card"
+        >
             {error && (
-                <p className="text-danger-700 mb-2 rounded-md bg-danger-50 px-2.5 py-1.5 text-xs">
+                <p className="text-danger-700 mb-2 rounded-lg bg-danger-50 px-3 py-2 text-xs">
                     {error}
                 </p>
             )}
-            <MiniCalendar
+            <DashCalendar
                 events={data ?? []}
                 initialDate={today}
                 onMonthChange={(year, month) =>
@@ -53,6 +56,6 @@ export function ScheduleCalendarWidget() {
                 title={dayModal?.dateKey}
                 ModalComponent={DayEventsModal}
             />
-        </div>
+        </section>
     );
 }

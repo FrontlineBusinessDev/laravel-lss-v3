@@ -1,10 +1,10 @@
 import { UsersRound } from 'lucide-react';
-import { useNavigate } from '@/lib/router-compat';
 import { adminDashboardService } from '@/api-service-layer/admin/dashboard';
-import { DashboardWidgetCard } from '@/components/dashboard/DashboardWidgetCard';
 import { StatusBadge } from '@/components/StatusBadge';
 import { useDashboardWidget } from '@/hooks/use-dashboard-widget';
+import { useNavigate } from '@/lib/router-compat';
 import type { StatusKind } from '@/types/reusable/status-kind';
+import { DashCard, DashCardState } from './ui/DashCard';
 
 /** The 4 most recently created batches. */
 export function RecentBatchesWidget() {
@@ -16,36 +16,40 @@ export function RecentBatchesWidget() {
     const rows = data ?? [];
 
     return (
-        <DashboardWidgetCard
-            title="Recent batches"
-            icon={UsersRound}
-            isLoading={isLoading}
-            error={error}
-            isEmpty={rows.length === 0}
-            emptyMessage="No batches yet."
-            className="max-h-82 min-h-82"
-        >
-            <ul className="flex flex-col gap-1.5">
-                {rows.map((batch) => (
-                    <li key={batch.id}>
-                        <button
-                            type="button"
-                            onClick={() => navigate(`/batches/${batch.id}`)}
-                            className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left transition-colors hover:bg-neutral-50"
+        <DashCard flush title="Recent batches" icon={UsersRound}>
+            <DashCardState
+                isLoading={isLoading}
+                error={error}
+                isEmpty={rows.length === 0}
+                emptyMessage="No batches yet."
+            >
+                <ul className="mt-1 flex flex-col">
+                    {rows.map((batch) => (
+                        <li
+                            key={batch.id}
+                            className="border-t border-neutral-200"
                         >
-                            <div className="min-w-0">
-                                <div className="truncate font-mono text-sm font-medium text-ink">
-                                    {batch.batch_code}
+                            <button
+                                type="button"
+                                onClick={() => navigate(`/batches/${batch.id}`)}
+                                className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-neutral-50"
+                            >
+                                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                                    <span className="truncate text-sm font-bold text-ink">
+                                        {batch.batch_code}
+                                    </span>
+                                    <span className="truncate text-xs text-neutral-500">
+                                        {batch.program_type ?? '—'}
+                                    </span>
                                 </div>
-                                <div className="truncate text-xs text-neutral-500">
-                                    {batch.program_type ?? '—'}
-                                </div>
-                            </div>
-                            <StatusBadge status={batch.status as StatusKind} />
-                        </button>
-                    </li>
-                ))}
-            </ul>
-        </DashboardWidgetCard>
+                                <StatusBadge
+                                    status={batch.status as StatusKind}
+                                />
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            </DashCardState>
+        </DashCard>
     );
 }
