@@ -211,22 +211,22 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
         <>
             <TraineesDetailLayout trainee={trainee}>
                 <div
-                    className="rounded-lg border border-neutral-200 bg-white p-5"
+                    className="rounded-[20px] border border-neutral-200 bg-white p-6 shadow-card"
                     data-cy="documents-tab-div-1"
                 >
                     <div
-                        className="mb-4 flex items-center justify-between"
+                        className="mb-5 flex flex-wrap items-center justify-between gap-3"
                         data-cy="documents-tab-div-2"
                     >
                         <div data-cy="documents-tab-div-3">
                             <h3
-                                className="text-sm font-semibold text-ink"
+                                className="text-base font-bold text-ink"
                                 data-cy="documents-tab-h3-required-documents"
                             >
                                 Required documents
                             </h3>
                             <p
-                                className="text-xs text-neutral-500"
+                                className="mt-0.5 text-sm text-neutral-500"
                                 data-cy="documents-tab-p-paste-a-document-link-or-upload"
                             >
                                 Paste a document link or upload a file
@@ -234,7 +234,7 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                             </p>
                         </div>
                         <span
-                            className="text-xs text-neutral-500"
+                            className="rounded-pill bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700"
                             data-cy="documents-tab-span-6"
                         >
                             {submittedCount} / {EXPECTED_DOCUMENTS.length}{' '}
@@ -256,7 +256,7 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                             return (
                                 <div
                                     key={item.type}
-                                    className="rounded-md border border-neutral-200 p-3.5"
+                                    className="rounded-2xl border border-neutral-200 p-4"
                                     data-cy="documents-tab-div-8"
                                 >
                                     <div
@@ -269,25 +269,25 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                         >
                                             {hasSubmission ? (
                                                 <CheckCircle2
-                                                    size={15}
+                                                    size={18}
                                                     className="text-success-600"
                                                     data-cy="documents-tab-check-circle2-11"
                                                 />
                                             ) : (
                                                 <Circle
-                                                    size={15}
+                                                    size={18}
                                                     className="text-neutral-300"
                                                     data-cy="documents-tab-circle-12"
                                                 />
                                             )}
                                             <span
-                                                className="text-sm font-medium text-ink"
+                                                className="text-[15px] font-bold text-ink"
                                                 data-cy="documents-tab-span-13"
                                             >
                                                 {item.label}{' '}
                                                 {item.optional && (
                                                     <span
-                                                        className="text-xs font-normal text-neutral-400"
+                                                        className="text-xs font-normal text-neutral-500"
                                                         data-cy="documents-tab-span-optional"
                                                     >
                                                         (optional)
@@ -297,7 +297,7 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                         </div>
                                         {state.submittedAt && (
                                             <span
-                                                className="text-xs text-neutral-500"
+                                                className="text-xs font-medium text-neutral-500"
                                                 data-cy="documents-tab-span-submitted"
                                             >
                                                 Submitted {formatDate(state.submittedAt)}
@@ -307,7 +307,7 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
 
                                     {/* Mode toggle */}
                                     <div
-                                        className="mb-2.5 inline-flex rounded-md border border-neutral-200 bg-neutral-50 p-0.5 text-xs font-medium"
+                                        className="mb-3 inline-flex rounded-pill border border-neutral-200 bg-neutral-50 p-1 text-xs font-semibold"
                                         data-cy="documents-tab-div-16"
                                     >
                                         <button
@@ -315,10 +315,10 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                                 setMode(item.type, 'link')
                                             }
                                             className={cn(
-                                                'flex items-center gap-1.5 rounded-[5px] px-2.5 py-1.5 transition-colors',
+                                                'flex h-9 items-center gap-1.5 rounded-pill px-3.5 transition-colors',
                                                 state.mode === 'link'
-                                                    ? 'bg-white text-ink shadow-card'
-                                                    : 'text-neutral-500 hover:text-neutral-700',
+                                                    ? 'bg-brand-500 text-white shadow-card'
+                                                    : 'text-neutral-500 hover:text-ink',
                                             )}
                                             data-cy="documents-tab-button-set-mode"
                                         >
@@ -333,10 +333,10 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                                 setMode(item.type, 'upload')
                                             }
                                             className={cn(
-                                                'flex items-center gap-1.5 rounded-[5px] px-2.5 py-1.5 transition-colors',
+                                                'flex h-9 items-center gap-1.5 rounded-pill px-3.5 transition-colors',
                                                 state.mode === 'upload'
-                                                    ? 'bg-white text-ink shadow-card'
-                                                    : 'text-neutral-500 hover:text-neutral-700',
+                                                    ? 'bg-brand-500 text-white shadow-card'
+                                                    : 'text-neutral-500 hover:text-ink',
                                             )}
                                             data-cy="documents-tab-button-set-mode-2"
                                         >
@@ -355,8 +355,8 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                         >
                                             <div className="relative flex-1" data-cy="documents-tab-div-21-input">
                                                 <Link2
-                                                    size={13}
-                                                    className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-neutral-400"
+                                                    size={15}
+                                                    className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-neutral-400"
                                                     data-cy="documents-tab-link2-22"
                                                 />
                                                 <input
@@ -369,7 +369,7 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                                         )
                                                     }
                                                     placeholder="Paste document link (e.g. Google Drive URL)"
-                                                    className="h-9 w-full rounded-md border border-neutral-200 bg-white pr-2.5 pl-8 text-xs text-ink transition-colors hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+                                                    className="h-11 w-full rounded-xl border border-neutral-200 bg-white pr-3 pl-9 text-base text-ink sm:text-sm transition-colors hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
                                                     data-cy="documents-tab-input-text"
                                                 />
                                             </div>
@@ -380,7 +380,7 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                                     !state.link?.trim() ||
                                                     state.link === state.savedLink
                                                 }
-                                                className="h-9 shrink-0 rounded-md bg-brand-500 px-3 text-xs font-medium text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                                className="h-11 shrink-0 rounded-pill bg-brand-500 px-5 text-sm font-bold text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
                                                 data-cy="documents-tab-button-save-link"
                                             >
                                                 {state.uploading ? 'Saving…' : 'Save'}
@@ -390,7 +390,7 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                         <div data-cy="documents-tab-div-24">
                                             {state.uploading ? (
                                                 <div
-                                                    className="flex items-center justify-center gap-2 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-5 text-xs text-neutral-500"
+                                                    className="flex items-center justify-center gap-2 rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-6 text-sm text-neutral-500"
                                                     data-cy="documents-tab-div-uploading"
                                                 >
                                                     <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-brand-300 border-t-brand-600" />
@@ -399,7 +399,7 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                             ) : state.fileName ? (
                                                 <div
                                                     className={cn(
-                                                        'flex items-center justify-between gap-2 rounded-md border px-3 py-2.5',
+                                                        'flex items-center justify-between gap-2 rounded-2xl border px-4 py-3',
                                                         state.fileMissing
                                                             ? 'border-danger-100 bg-danger-50'
                                                             : 'border-success-100 bg-success-50',
@@ -435,7 +435,7 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                                         >
                                                             <div
                                                                 className={cn(
-                                                                    'truncate text-xs font-medium',
+                                                                    'truncate text-sm font-semibold',
                                                                     state.fileMissing
                                                                         ? 'text-danger-700'
                                                                         : 'text-ink hover:underline',
@@ -447,7 +447,7 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                                                     : state.fileName}
                                                             </div>
                                                             <div
-                                                                className="text-[11px] text-neutral-500"
+                                                                className="text-xs text-neutral-500"
                                                                 data-cy="documents-tab-div-30"
                                                             >
                                                                 {!state.fileMissing &&
@@ -466,7 +466,7 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                                             )
                                                         }
                                                         aria-label="Remove file"
-                                                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-white hover:text-danger-600"
+                                                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-neutral-500 transition-colors hover:bg-white hover:text-danger-600"
                                                         data-cy="documents-tab-button-remove-file"
                                                     >
                                                         <Trash2
@@ -496,10 +496,10 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                                         );
                                                     }}
                                                     className={cn(
-                                                        'flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border-2 border-dashed px-3 py-5 text-center transition-colors',
+                                                        'flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed px-3 py-6 text-center transition-colors',
                                                         isDragOver
                                                             ? 'border-brand-400 bg-brand-50'
-                                                            : 'border-neutral-200 bg-neutral-50 hover:border-neutral-300 hover:bg-neutral-100',
+                                                            : 'border-neutral-200 bg-neutral-50 hover:border-brand-300 hover:bg-brand-50',
                                                     )}
                                                     data-cy="documents-tab-label-33"
                                                 >
@@ -508,12 +508,12 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                                         className={
                                                             isDragOver
                                                                 ? 'text-brand-500'
-                                                                : 'text-neutral-400'
+                                                                : 'text-neutral-500'
                                                         }
                                                         data-cy="documents-tab-upload-cloud-34"
                                                     />
                                                     <span
-                                                        className="text-xs font-medium text-ink"
+                                                        className="text-sm font-semibold text-ink"
                                                         data-cy="documents-tab-span-or-drag-and-drop"
                                                     >
                                                         <span
@@ -547,7 +547,7 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                                 </label>
                                             )}
                                             <p
-                                                className="mt-1.5 text-[11px] text-neutral-400"
+                                                className="mt-2 text-xs text-neutral-500"
                                                 data-cy="documents-tab-p-accepted-formats"
                                             >
                                                 Accepted formats:{' '}
@@ -556,7 +556,7 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                             </p>
                                             {state.error && (
                                                 <p
-                                                    className="mt-1 text-[11px] font-medium text-danger-600"
+                                                    className="mt-1 text-xs font-medium text-danger-600"
                                                     data-cy="documents-tab-p-39"
                                                 >
                                                     {state.error}
@@ -570,7 +570,7 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                             href={state.link}
                                             target="_blank"
                                             rel="noreferrer"
-                                            className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-brand-500 hover:text-brand-600"
+                                            className="mt-2 inline-flex min-h-8 items-center gap-1 text-xs font-bold text-brand-500 hover:text-brand-600"
                                             data-cy="documents-tab-a-state-link"
                                         >
                                             Open link{' '}
