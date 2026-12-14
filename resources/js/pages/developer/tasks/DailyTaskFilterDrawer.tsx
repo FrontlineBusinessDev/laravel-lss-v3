@@ -26,7 +26,7 @@ function personLabel(p: PersonOption): string {
 
 async function loadTraineeOptions(q: string): Promise<FieldOption[]> {
     const res = await apiFetchJson<PersonOption[]>(
-        `/trainees/lookup?status=active&per_page=50&q=${encodeURIComponent(q)}`,
+        `/trainees/lookup?status=all&per_page=50&q=${encodeURIComponent(q)}`,
     );
 
     return (res.data ?? []).map((p) => ({
