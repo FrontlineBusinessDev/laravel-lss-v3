@@ -96,7 +96,7 @@ export function EvaluationProgressCards() {
                 </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-4 grid max-h-[380px] grid-cols-1 gap-3 overflow-auto p-0.5 sm:grid-cols-2 lg:grid-cols-3">
                 {isLoading && (
                     <div className="col-span-full py-6 text-center text-sm text-neutral-400">
                         Loading...
