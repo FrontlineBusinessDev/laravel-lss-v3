@@ -20,7 +20,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     />
                 </div>
                 <div
-                    className="flex min-w-0 flex-1 flex-col lg:ml-59"
+                    className="flex min-w-0 flex-1 flex-col lg:ml-64"
                     data-cy="app-layout-div-5"
                 >
                     <div

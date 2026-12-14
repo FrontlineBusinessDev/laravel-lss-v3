@@ -189,7 +189,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
             )}
             <aside
                 className={cn(
-                    'fixed inset-y-0 left-0 z-50 flex h-screen w-59 flex-col gap-0.5 border-r border-neutral-200 bg-white p-3 transition-transform duration-200 ease-out lg:z-30 lg:translate-x-0',
+                    'fixed inset-y-0 left-0 z-50 flex h-screen w-64 flex-col gap-4 border-r border-neutral-200 bg-white px-3.5 py-5 transition-transform duration-200 ease-out lg:z-30 lg:translate-x-0',
                     mobileOpen
                         ? 'translate-x-0 animate-slideInLeft'
                         : '-translate-x-full',
@@ -197,16 +197,16 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
                 data-cy="sidebar-aside-2"
             >
                 <div
-                    className="mb-3 flex items-center justify-between gap-2 px-2 py-1"
+                    className="flex items-center justify-between gap-2 px-1.5"
                     data-cy="sidebar-div-3"
                 >
                     <div
-                        className="flex items-center gap-2"
+                        className="flex items-center gap-2.5"
                         data-cy="sidebar-div-4"
                     >
-                        <LogoMark size={22} data-cy="sidebar-logo-mark-5" />
+                        <LogoMark size={30} data-cy="sidebar-logo-mark-5" />
                         <span
-                            className="text-[11px] font-bold tracking-wide text-ink uppercase"
+                            className="text-[15px] font-extrabold tracking-wide text-ink uppercase"
                             data-cy="sidebar-span-ls-admin"
                         >
                             LS {role}
@@ -216,7 +216,10 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
                         className="flex items-center gap-1"
                         data-cy="sidebar-div-7"
                     >
-                        <NotificationBell data-cy="sidebar-notification-bell-8" />
+                        <NotificationBell
+                            className="h-11! w-11! rounded-xl!"
+                            data-cy="sidebar-notification-bell-8"
+                        />
                         <button
                             onClick={onCloseMobile}
                             className="rounded-sm p-1 text-neutral-400 hover:bg-neutral-100 lg:hidden"
@@ -229,12 +232,12 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
                 </div>
                 <button
                     onClick={openSearch}
-                    className="mb-2 flex items-center gap-2 rounded-md border border-neutral-200 px-2.5 py-2 text-left text-xs text-neutral-400 transition-colors hover:bg-neutral-50"
+                    className="flex h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-left text-[13px] text-neutral-500 transition-colors hover:bg-brand-50"
                     data-cy="sidebar-button-open-search"
                 >
-                    <Search size={14} className="shrink-0" />
+                    <Search size={16} className="shrink-0" />
                     <span className="flex-1">Search…</span>
-                    <span className="rounded-sm border border-neutral-200 bg-neutral-50 px-1 py-0.5 font-mono text-[10px]">
+                    <span className="rounded-md border border-neutral-200 bg-white px-1.5 py-px text-[11px]">
                         Ctrl K
                     </span>
                 </button>
@@ -249,16 +252,16 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
                             onClick={onCloseMobile}
                             className={({ isActive }) =>
                                 cn(
-                                    'flex items-center gap-2.5 rounded-md px-2.5 py-2.5 text-sm font-medium text-neutral-600 transition-colors duration-100',
+                                    'flex h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-sm transition-colors duration-100',
                                     isActive
-                                        ? 'bg-brand-50 text-brand-700'
-                                        : 'hover:bg-neutral-100',
+                                        ? 'bg-brand-500 font-bold text-white shadow-md shadow-brand-500/30'
+                                        : 'font-medium text-neutral-600 hover:bg-brand-50',
                                 )
                             }
                         >
                             <Icon
-                                size={17}
-                                strokeWidth={2}
+                                size={18}
+                                strokeWidth={1.9}
                                 data-cy="sidebar-icon-13"
                             />
                             {label}
@@ -295,7 +298,7 @@ function UserMenu() {
     return (
         <div
             ref={ref}
-            className="relative mt-1 border-t border-neutral-100 pt-2"
+            className="relative border-t border-neutral-200 pt-3"
             data-cy="sidebar-div-15"
         >
             {open && (
@@ -372,13 +375,13 @@ function UserMenu() {
                 aria-haspopup="menu"
                 aria-expanded={open}
                 className={cn(
-                    'flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left transition-colors',
-                    open ? 'bg-neutral-100' : 'hover:bg-neutral-100',
+                    'flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors',
+                    open ? 'bg-brand-50' : 'hover:bg-brand-50',
                 )}
                 data-cy="sidebar-button-set-open-3"
             >
                 <span
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-500 text-[11px] font-semibold text-white"
+                    className="flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-full bg-brand-500 text-[13px] font-bold text-white"
                     data-cy="sidebar-span-25"
                 >
                     {initials}
