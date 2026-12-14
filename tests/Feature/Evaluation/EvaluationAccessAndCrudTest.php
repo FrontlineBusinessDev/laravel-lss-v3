@@ -147,3 +147,123 @@ test('a trainer questionnaire question still referenced by an evaluation answer 
 
     expect(EvaluationTrainerQuestion::find($question->id))->not->toBeNull();
 });
+
+// ── Per-batch question switches ──────────────────────────────────────────────
+
+function makeEvaluationQuestion(AcademicIndustry $industry, string $text = 'Sample question'): EvaluationTrainerQuestion
+{
+    return EvaluationTrainerQuestion::create([
+        'question' => $text,
+        'section' => 'General',
+        'academic_industry_id' => $industry->id,
+        'type' => 'rating',
+        'status' => 'active',
+    ]);
+}
+
+test('a question can be switched off and on again for one batch', function () {
+    $industry = makeAcademicIndustryForEvaluation();
+    $batch = makeBatch(['academic_industry_id' => $industry->id]);
+    $question = makeEvaluationQuestion($industry);
+
+    $this->actingAs(userWithRole('developer'))
+        ->patchJson(route('evaluation.trainer-questionnaire.batch-toggle', $question->id), [
+            'batch_id' => $batch->id,
+            'enabled' => false,
+        ])
+        ->assertOk();
+
+    expect(EvaluationTrainerQuestion::enabledForBatch($batch->id)->whereKey($question->id)->exists())->toBeFalse();
+
+    $this->actingAs(userWithRole('developer'))
+        ->patchJson(route('evaluation.trainer-questionnaire.batch-toggle', $question->id), [
+            'batch_id' => $batch->id,
+            'enabled' => true,
+        ])
+        ->assertOk();
+
+    expect(EvaluationTrainerQuestion::enabledForBatch($batch->id)->whereKey($question->id)->exists())->toBeTrue();
+});
+
+test('questions with no override are enabled for every batch', function () {
+    $industry = makeAcademicIndustryForEvaluation();
+    $batch = makeBatch(['academic_industry_id' => $industry->id]);
+    $question = makeEvaluationQuestion($industry);
+
+    expect(EvaluationTrainerQuestion::enabledForBatch($batch->id)->whereKey($question->id)->exists())->toBeTrue();
+});
+
+test('for-category reports the per-batch flag and enabled batch count', function () {
+    $industry = makeAcademicIndustryForEvaluation();
+    $batchA = makeBatch(['academic_industry_id' => $industry->id]);
+    makeBatch(['academic_industry_id' => $industry->id]);
+    $question = makeEvaluationQuestion($industry);
+
+    $this->actingAs(userWithRole('developer'))
+        ->patchJson(route('evaluation.trainer-questionnaire.batch-toggle', $question->id), [
+            'batch_id' => $batchA->id,
+            'enabled' => false,
+        ])->assertOk();
+
+    $row = $this->actingAs(userWithRole('developer'))
+        ->getJson(route('evaluation.trainer-questionnaire.for-category', [
+            'academic_industry_id' => $industry->id,
+            'batch_id' => $batchA->id,
+        ]))
+        ->assertOk()
+        ->json('data.0');
+
+    expect($row['enabled_for_batch'])->toBeFalse()
+        ->and($row['enabled_batches_count'])->toBe(1);
+});
+
+test('enable all and disable all switch every active question of a set for a batch', function () {
+    $industry = makeAcademicIndustryForEvaluation();
+    $batch = makeBatch(['academic_industry_id' => $industry->id]);
+    $one = makeEvaluationQuestion($industry, 'One');
+    $two = makeEvaluationQuestion($industry, 'Two');
+
+    $this->actingAs(userWithRole('developer'))
+        ->postJson(route('evaluation.trainer-questionnaire.batch-toggle-all'), [
+            'academic_industry_id' => $industry->id,
+            'batch_id' => $batch->id,
+            'enabled' => false,
+        ])->assertOk();
+
+    expect(EvaluationTrainerQuestion::enabledForBatch($batch->id)->whereIn('id', [$one->id, $two->id])->count())->toBe(0);
+
+    $this->actingAs(userWithRole('developer'))
+        ->postJson(route('evaluation.trainer-questionnaire.batch-toggle-all'), [
+            'academic_industry_id' => $industry->id,
+            'batch_id' => $batch->id,
+            'enabled' => true,
+        ])->assertOk();
+
+    expect(EvaluationTrainerQuestion::enabledForBatch($batch->id)->whereIn('id', [$one->id, $two->id])->count())->toBe(2);
+});
+
+test('a batch can be switched to a different program', function () {
+    $industry = makeAcademicIndustryForEvaluation();
+    $other = AcademicIndustry::firstOrCreate(['name' => 'Other Industry'], ['status' => 'active']);
+    $batch = makeBatch(['academic_industry_id' => $industry->id]);
+
+    $this->actingAs(userWithRole('developer'))
+        ->patchJson(route('evaluation.trainer-questionnaire.batch-program'), [
+            'batch_id' => $batch->id,
+            'academic_industry_id' => $other->id,
+        ])->assertOk();
+
+    expect($batch->fresh()->academic_industry_id)->toBe($other->id);
+});
+
+test('trainer is forbidden from the per-batch switches', function () {
+    $industry = makeAcademicIndustryForEvaluation();
+    $batch = makeBatch(['academic_industry_id' => $industry->id]);
+    $question = makeEvaluationQuestion($industry);
+
+    $this->actingAs(userWithRole('trainer'))
+        ->patchJson(route('evaluation.trainer-questionnaire.batch-toggle', $question->id), [
+            'batch_id' => $batch->id,
+            'enabled' => false,
+        ])->assertForbidden();
+});

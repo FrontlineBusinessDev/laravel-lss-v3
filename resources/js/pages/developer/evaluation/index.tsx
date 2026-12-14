@@ -6,9 +6,9 @@ import {
     Lock,
     ListChecks,
     Star,
-    type LucideIcon,
     Trash2,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { evaluationOverviewService } from '@/api-service-layer/admin/evaluation';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -19,59 +19,9 @@ import { useToast } from '@/components/Toast';
 import EvaluationPrimaryLayout from '@/layouts/evaluation/EvaluationPrimaryLayout';
 import { formatDate } from '@/lib/date';
 import type { EvaluationRecordRow } from '@/types/modules/evaluation/evaluation';
+import { BarList, ColumnChart } from './EvaluationCharts';
 import { EvaluationProgressCards } from './EvaluationProgressCards';
 import { EvaluationRemindersPanel } from './EvaluationRemindersPanel';
-
-function BarList({
-    rows,
-    labelKey,
-    valueKey = 'answer_count',
-    formatValue,
-    empty,
-}: {
-    rows: Array<Record<string, unknown>>;
-    labelKey: string;
-    valueKey?: string;
-    formatValue?: (row: Record<string, unknown>) => string;
-    empty: string;
-}) {
-    const max = Math.max(1, ...rows.map((r) => Number(r[valueKey] ?? 0)));
-
-    if (rows.length === 0) {
-        return (
-            <div className="py-6 text-center text-sm text-neutral-400">
-                {empty}
-            </div>
-        );
-    }
-
-    return (
-        <div className="flex flex-col gap-2.5">
-            {rows.map((row, i) => {
-                const value = Number(row[valueKey] ?? 0);
-
-                return (
-                    <div key={i} className="flex items-center gap-3">
-                        <span className="w-28 shrink-0 truncate text-[13px] font-bold text-ink">
-                            {String(row[labelKey] ?? '—')}
-                        </span>
-                        <div className="h-3 flex-1 overflow-hidden rounded-pill bg-neutral-200">
-                            <div
-                                className="h-full rounded-pill bg-brand-500"
-                                style={{
-                                    width: `${Math.max(4, (value / max) * 100)}%`,
-                                }}
-                            />
-                        </div>
-                        <span className="w-12 shrink-0 text-right text-[13px] font-bold text-ink">
-                            {formatValue ? formatValue(row) : value}
-                        </span>
-                    </div>
-                );
-            })}
-        </div>
-    );
-}
 
 function KpiCard({
     label,
@@ -357,27 +307,21 @@ export default function EvaluationOverviewPage() {
                         <h3 className="mb-3.5 text-base font-extrabold text-ink">
                             Answers received per batch & seminar
                         </h3>
-                        <BarList
+                        <ColumnChart
                             rows={[
                                 ...(data?.answers_by_batch ?? []).map(
                                     (row) => ({
-                                        ...row,
-                                        label: `Batch ${row.batch_code}`,
+                                        label: row.batch_code,
+                                        value: Number(row.answer_count),
                                     }),
                                 ),
                                 ...(data?.answers_by_seminar ?? []).map(
                                     (row) => ({
-                                        ...row,
-                                        label: row.topic as string,
+                                        label: row.topic,
+                                        value: Number(row.answer_count),
                                     }),
                                 ),
-                            ].sort(
-                                (a, b) =>
-                                    Number(b.answer_count) -
-                                    Number(a.answer_count),
-                            )}
-                            labelKey="label"
-                            valueKey="answer_count"
+                            ]}
                             empty="No evaluations submitted yet."
                         />
                     </div>

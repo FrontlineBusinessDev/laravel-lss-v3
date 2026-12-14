@@ -25,6 +25,24 @@ class EvaluationTrainerQuestion extends Model
         return $this->hasMany(TrainerEvaluationAnswer::class, 'question_id');
     }
 
+    public function batchSettings(): HasMany
+    {
+        return $this->hasMany(EvaluationTrainerQuestionBatch::class, 'question_id');
+    }
+
+    /** Questions NOT explicitly switched off for the given batch (no row = enabled). */
+    public function scopeEnabledForBatch($query, ?int $batchId)
+    {
+        if ($batchId === null) {
+            return $query;
+        }
+
+        return $query->whereDoesntHave(
+            'batchSettings',
+            fn ($q) => $q->where('batch_id', $batchId)->where('enabled', false),
+        );
+    }
+
     public function academicIndustry(): BelongsTo
     {
         return $this->belongsTo(AcademicIndustry::class, 'academic_industry_id');

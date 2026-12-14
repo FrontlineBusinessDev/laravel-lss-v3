@@ -1,9 +1,9 @@
-import { evaluationAccessOverrideService } from '@/api-service-layer/admin/evaluation';
-import { Switch } from '@/components/Switch';
-import { useToast } from '@/components/Toast';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileWarning, Search, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
+import { evaluationAccessOverrideService } from '@/api-service-layer/admin/evaluation';
+import { useToast } from '@/components/Toast';
+import { SoftSwitch } from './SoftSwitch';
 
 export function AccessOverridePanel() {
     const { showToast } = useToast();
@@ -18,6 +18,7 @@ export function AccessOverridePanel() {
 
     async function toggle(traineeId: number, allowed: boolean, name: string) {
         setPendingId(traineeId);
+
         try {
             await evaluationAccessOverrideService.toggle(traineeId, allowed);
             await queryClient.invalidateQueries({
@@ -104,6 +105,7 @@ export function AccessOverridePanel() {
                 {!isLoading &&
                     candidates.map((t) => {
                         const allowed = t.evaluation_access_override;
+
                         return (
                             <div
                                 key={t.id}
@@ -137,13 +139,13 @@ export function AccessOverridePanel() {
                                             : 's'}
                                     </p>
                                 </div>
-                                <Switch
+                                <SoftSwitch
                                     checked={allowed}
                                     disabled={pendingId === t.id}
-                                    onClick={() =>
-                                        toggle(t.id, !allowed, t.name)
+                                    onChange={(next) =>
+                                        void toggle(t.id, next, t.name)
                                     }
-                                    ariaLabel={`Evaluation access override for ${t.name}`}
+                                    ariaLabel={`Grant override for ${t.name}`}
                                 />
                             </div>
                         );

@@ -20,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -280,6 +281,35 @@ class EvaluationViewController extends Controller implements HasMiddleware
         ]);
 
         return response()->json(['data' => $data]);
+    }
+
+    /** Everyone who has answered for one batch (or seminar), with their score. */
+    public function respondents(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'type' => ['required', Rule::in(['batch', 'seminar'])],
+            'id' => ['required', 'integer'],
+        ]);
+
+        $rows = $validated['type'] === 'batch'
+            ? DB::table('app_trainer_evaluations as te')
+                ->join('app_trainees as t', 't.id', '=', 'te.trainee_id')
+                ->where('te.batch_id', $validated['id'])
+                ->whereNotNull('te.submitted_at')
+                ->whereNull('te.archived_at')
+                ->orderBy('t.last_name')
+                ->selectRaw("concat(t.first_name, ' ', t.last_name) as name, te.total_score as score")
+                ->get()
+            : DB::table('app_seminar_evaluations as se')
+                ->join('app_seminar_participants as sp', 'sp.id', '=', 'se.participant_id')
+                ->where('se.seminar_id', $validated['id'])
+                ->whereNotNull('se.submitted_at')
+                ->whereNull('se.archived_at')
+                ->orderBy('sp.name')
+                ->selectRaw('sp.name as name, se.total_score as score')
+                ->get();
+
+        return response()->json(['data' => $rows]);
     }
 
     /** Per-seminar submitted/registered evaluation response ratio. */

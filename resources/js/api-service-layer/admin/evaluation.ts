@@ -6,10 +6,12 @@
  */
 
 import type {
+    EvaluationBatchOption,
     EvaluationBatchProgress,
     EvaluationOverrideCandidate,
     EvaluationOverviewMetrics,
     EvaluationReminderCandidate,
+    EvaluationRespondent,
     EvaluationSeminarProgress,
     EvaluationSeminarQuestion,
     EvaluationTrainerCategories,
@@ -71,7 +73,9 @@ export const evaluationOverviewService = {
         id: number,
     ): Promise<void> =>
         unwrap<void>(
-            await http.patch(`/evaluation/overview/records/${type}/${id}/archive`),
+            await http.patch(
+                `/evaluation/overview/records/${type}/${id}/archive`,
+            ),
         ),
     deleteRecord: async (
         type: 'trainer' | 'seminar',
@@ -87,6 +91,15 @@ export const evaluationOverviewService = {
     seminarProgress: async (): Promise<EvaluationSeminarProgress[]> =>
         unwrap<EvaluationSeminarProgress[]>(
             await http.get('/evaluation/overview/seminar-progress'),
+        ),
+    respondents: async (
+        type: 'batch' | 'seminar',
+        id: number,
+    ): Promise<EvaluationRespondent[]> =>
+        unwrap<EvaluationRespondent[]>(
+            await http.get('/evaluation/overview/respondents', {
+                params: { type, id },
+            }),
         ),
     reminders: async (): Promise<EvaluationReminderCandidate[]> =>
         unwrap<EvaluationReminderCandidate[]>(
@@ -113,6 +126,7 @@ export const evaluationQuestionCategoriesService = {
         ),
     trainerForCategory: async (params: {
         academic_industry_id: number;
+        batch_id?: number;
         search?: string;
         status?: string;
     }): Promise<EvaluationTrainerQuestion[]> =>
@@ -134,21 +148,59 @@ export const evaluationQuestionCategoriesService = {
 };
 
 export const evaluationAccessOverrideService = {
-    candidates: async (
-        search = '',
-    ): Promise<EvaluationOverrideCandidate[]> =>
+    candidates: async (search = ''): Promise<EvaluationOverrideCandidate[]> =>
         unwrap<EvaluationOverrideCandidate[]>(
             await http.get(
                 `/trainees/evaluation-override-candidates${search ? `?search=${encodeURIComponent(search)}` : ''}`,
             ),
         ),
-    toggle: async (
-        traineeId: number,
-        override: boolean,
-    ): Promise<void> =>
+    toggle: async (traineeId: number, override: boolean): Promise<void> =>
         unwrap<void>(
             await http.patch(`/trainees/${traineeId}/evaluation-override`, {
                 override,
+            }),
+        ),
+};
+
+const TRAINER_BASE = '/evaluation/trainer-questionnaire';
+
+/** Per-batch question switches and the batch → program assignment. */
+export const evaluationBatchConfigService = {
+    batches: async (q = ''): Promise<EvaluationBatchOption[]> =>
+        unwrap<EvaluationBatchOption[]>(
+            await http.get(`${TRAINER_BASE}/batches`, { params: { q } }),
+        ),
+    toggle: async (
+        questionId: number,
+        batchId: number,
+        enabled: boolean,
+    ): Promise<void> =>
+        unwrap<void>(
+            await http.patch(`${TRAINER_BASE}/${questionId}/batch-toggle`, {
+                batch_id: batchId,
+                enabled,
+            }),
+        ),
+    toggleAll: async (
+        academicIndustryId: number,
+        batchId: number,
+        enabled: boolean,
+    ): Promise<void> =>
+        unwrap<void>(
+            await http.post(`${TRAINER_BASE}/batch-toggle-all`, {
+                academic_industry_id: academicIndustryId,
+                batch_id: batchId,
+                enabled,
+            }),
+        ),
+    setProgram: async (
+        batchId: number,
+        academicIndustryId: number,
+    ): Promise<EvaluationBatchOption> =>
+        unwrap<EvaluationBatchOption>(
+            await http.patch(`${TRAINER_BASE}/batch-program`, {
+                batch_id: batchId,
+                academic_industry_id: academicIndustryId,
             }),
         ),
 };

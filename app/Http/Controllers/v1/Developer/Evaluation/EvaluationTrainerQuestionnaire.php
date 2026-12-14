@@ -4,11 +4,14 @@ namespace App\Http\Controllers\v1\Developer\Evaluation;
 
 use App\Http\Controllers\v1\BaseController;
 use App\Models\AcademicIndustry;
+use App\Models\Batches;
 use App\Models\EvaluationTrainerQuestion;
+use App\Models\EvaluationTrainerQuestionBatch;
 use App\Support\Statuses;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -95,6 +98,7 @@ class EvaluationTrainerQuestionnaire extends BaseController
     {
         $validated = $request->validate([
             'academic_industry_id' => ['required', 'integer'],
+            'batch_id' => ['nullable', 'integer', 'exists:app_batches,id'],
             'search' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::in(Statuses::all())],
         ]);
@@ -110,7 +114,114 @@ class EvaluationTrainerQuestionnaire extends BaseController
             ->orderBy('order')
             ->get();
 
-        return response()->json(['data' => $questions]);
+        return response()->json([
+            'data' => $this->withBatchFlags(
+                $questions,
+                (int) $validated['academic_industry_id'],
+                $validated['batch_id'] ?? null,
+            ),
+        ]);
+    }
+
+    /**
+     * Adds `enabled_batches_count` (batches of this program the question is
+     * still on for) and, when a batch is selected, `enabled_for_batch`.
+     * No override row means enabled.
+     */
+    private function withBatchFlags($questions, int $industryId, ?int $batchId)
+    {
+        $batchIds = Batches::query()->where('academic_industry_id', $industryId)->pluck('id');
+        $questionIds = $questions->pluck('id');
+
+        $disabled = EvaluationTrainerQuestionBatch::query()
+            ->whereIn('question_id', $questionIds)
+            ->whereIn('batch_id', $batchIds)
+            ->where('enabled', false)
+            ->get(['question_id', 'batch_id'])
+            ->groupBy('question_id');
+
+        return $questions->map(function ($question) use ($batchIds, $disabled, $batchId) {
+            $off = $disabled->get($question->id, collect());
+            $question->setAttribute('enabled_batches_count', $batchIds->count() - $off->count());
+            $question->setAttribute(
+                'enabled_for_batch',
+                $batchId === null ? null : ! $off->contains('batch_id', $batchId),
+            );
+
+            return $question;
+        });
+    }
+
+    /** Batches for the "Configure for batch" chips (newest first, optional code search). */
+    public function batches(Request $request): JsonResponse
+    {
+        $validated = $request->validate(['q' => ['nullable', 'string', 'max:50']]);
+
+        $batches = Batches::query()
+            ->when($validated['q'] ?? null, fn ($q, $term) => $q->whereLike('batch_code', "%{$term}%"))
+            ->orderByDesc('id')
+            ->limit(8)
+            ->get(['id', 'batch_code', 'status', 'academic_industry_id']);
+
+        return response()->json(['data' => $batches]);
+    }
+
+    /** Switch one question on/off for one batch. */
+    public function toggleBatch(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'batch_id' => ['required', 'integer', 'exists:app_batches,id'],
+            'enabled' => ['required', 'boolean'],
+        ]);
+
+        $question = EvaluationTrainerQuestion::query()->findOrFail($id);
+
+        EvaluationTrainerQuestionBatch::query()->updateOrCreate(
+            ['question_id' => $question->id, 'batch_id' => $validated['batch_id']],
+            ['enabled' => $validated['enabled']],
+        );
+
+        return response()->json(['data' => ['question_id' => $question->id, 'enabled' => $validated['enabled']]]);
+    }
+
+    /** Enable all / disable all active questions of one set for one batch. */
+    public function toggleAllBatch(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'academic_industry_id' => ['required', 'integer', 'exists:app_settings_academic_industry,id'],
+            'batch_id' => ['required', 'integer', 'exists:app_batches,id'],
+            'enabled' => ['required', 'boolean'],
+        ]);
+
+        $ids = EvaluationTrainerQuestion::query()
+            ->where('academic_industry_id', $validated['academic_industry_id'])
+            ->where('status', Statuses::ACTIVE)
+            ->pluck('id');
+
+        DB::transaction(function () use ($ids, $validated) {
+            foreach ($ids as $questionId) {
+                EvaluationTrainerQuestionBatch::query()->updateOrCreate(
+                    ['question_id' => $questionId, 'batch_id' => $validated['batch_id']],
+                    ['enabled' => $validated['enabled']],
+                );
+            }
+        });
+
+        return response()->json(['data' => ['updated' => $ids->count()]]);
+    }
+
+    /** Switch which program (question set) a batch uses. */
+    public function setBatchProgram(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'batch_id' => ['required', 'integer', 'exists:app_batches,id'],
+            'academic_industry_id' => ['required', 'integer', 'exists:app_settings_academic_industry,id'],
+        ]);
+
+        $batch = Batches::query()->findOrFail($validated['batch_id']);
+        $batch->update(['academic_industry_id' => $validated['academic_industry_id']]);
+
+        return response()->json(['data' => $batch->only(['id', 'batch_code', 'status', 'academic_industry_id'])]);
     }
 
     /**

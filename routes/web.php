@@ -333,10 +333,15 @@ Route::middleware('auth')->group(function () {
         Route::delete('/evaluation/overview/records/{type}/{id}', [EvaluationViewController::class, 'destroyRecord'])->name('evaluation.overview.records.destroy');
         Route::get('/evaluation/overview/batch-progress', [EvaluationViewController::class, 'batchProgress'])->name('evaluation.overview.batch-progress');
         Route::get('/evaluation/overview/seminar-progress', [EvaluationViewController::class, 'seminarProgress'])->name('evaluation.overview.seminar-progress');
+        Route::get('/evaluation/overview/respondents', [EvaluationViewController::class, 'respondents'])->name('evaluation.overview.respondents');
         Route::get('/evaluation/overview/reminders', [EvaluationViewController::class, 'reminders'])->name('evaluation.overview.reminders');
         Route::post('/evaluation/overview/reminders/notify', [EvaluationViewController::class, 'notifyReminders'])->name('evaluation.overview.reminders.notify');
         Route::get('/evaluation/trainer-questionnaire/categories', [EvaluationTrainerQuestionnaire::class, 'categories'])->name('evaluation.trainer-questionnaire.categories');
         Route::get('/evaluation/trainer-questionnaire/for-category', [EvaluationTrainerQuestionnaire::class, 'forCategory'])->name('evaluation.trainer-questionnaire.for-category');
+        Route::get('/evaluation/trainer-questionnaire/batches', [EvaluationTrainerQuestionnaire::class, 'batches'])->name('evaluation.trainer-questionnaire.batches');
+        Route::post('/evaluation/trainer-questionnaire/batch-toggle-all', [EvaluationTrainerQuestionnaire::class, 'toggleAllBatch'])->name('evaluation.trainer-questionnaire.batch-toggle-all');
+        Route::patch('/evaluation/trainer-questionnaire/batch-program', [EvaluationTrainerQuestionnaire::class, 'setBatchProgram'])->name('evaluation.trainer-questionnaire.batch-program');
+        Route::patch('/evaluation/trainer-questionnaire/{id}/batch-toggle', [EvaluationTrainerQuestionnaire::class, 'toggleBatch'])->whereNumber('id')->name('evaluation.trainer-questionnaire.batch-toggle');
         Route::crudModule('/evaluation/trainer-questionnaire', EvaluationTrainerQuestionnaire::class, 'evaluation.trainer-questionnaire');
         Route::get('/evaluation/seminar-questionnaire/categories', [EvaluationSeminarQuestionnaire::class, 'categories'])->name('evaluation.seminar-questionnaire.categories');
         Route::get('/evaluation/seminar-questionnaire/for-category', [EvaluationSeminarQuestionnaire::class, 'forCategory'])->name('evaluation.seminar-questionnaire.for-category');

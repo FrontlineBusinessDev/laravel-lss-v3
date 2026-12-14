@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import { Bell } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Bell } from 'lucide-react';
+import { useState } from 'react';
 import { evaluationOverviewService } from '@/api-service-layer/admin/evaluation';
-import { PILL_PRIMARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import { useToast } from '@/components/Toast';
 import { useAuth } from '@/hooks/use-auth';
+import { PILL_PRIMARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 
 /**
  * Manual, repeatable "trainee hasn't submitted their Trainer Evaluation yet"
@@ -26,6 +26,7 @@ export function EvaluationRemindersPanel() {
 
     async function notifyAll() {
         setSending(true);
+
         try {
             const { notified } =
                 await evaluationOverviewService.notifyReminders({

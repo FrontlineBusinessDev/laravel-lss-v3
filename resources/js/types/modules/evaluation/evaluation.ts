@@ -25,6 +25,10 @@ export interface EvaluationTrainerQuestion extends Record<string, unknown> {
     status: EvaluationQuestionStatus;
     created_at: string;
     creator?: EvaluationQuestionCreator | null;
+    /** Batches of this program the question is still switched on for. */
+    enabled_batches_count?: number;
+    /** Switch state for the batch passed as `batch_id` (null when none). */
+    enabled_for_batch?: boolean | null;
 }
 
 export interface EvaluationSeminarQuestion extends Record<string, unknown> {
@@ -114,4 +118,16 @@ export interface EvaluationReminderCandidate {
     trainee_id: number;
     name: string;
     batch_code: string | null;
+}
+
+export interface EvaluationBatchOption {
+    id: number;
+    batch_code: string;
+    status: string;
+    academic_industry_id: number | null;
+}
+
+export interface EvaluationRespondent {
+    name: string;
+    score: number | null;
 }

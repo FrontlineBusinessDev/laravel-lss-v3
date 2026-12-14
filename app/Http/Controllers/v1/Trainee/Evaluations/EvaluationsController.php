@@ -80,6 +80,7 @@ class EvaluationsController extends ApiController
 
         $questions = EvaluationTrainerQuestion::where('status', Statuses::ACTIVE)
             ->where('academic_industry_id', $batch?->academic_industry_id)
+            ->enabledForBatch($batch?->id)
             ->orderBy('order')
             ->get(['id', 'section', 'question', 'type', 'order']);
 
