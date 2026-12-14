@@ -17,7 +17,7 @@
     --color-brand-200: #85b7eb;
     --color-brand-300: #5aa0e6;
     --color-brand-400: #378add;
-    --color-brand-500: #2176e3;
+    --color-brand-500: #1a6bd0;
     --color-brand-600: #185fa5;
     --color-brand-700: #0c447c;
     --color-brand-800: #0a3868;
@@ -29,6 +29,8 @@
     --color-accent-end: #5a1a45;
 
     --color-ink: #1c1c1e;
+    /* Darkened so text-slate-400 stays readable (>= 4.5:1 on white). */
+    --color-slate-400: #64748b;
 
     /* Cool-toned 9-step neutral scale */
     --color-neutral-0: #ffffff;
@@ -36,8 +38,8 @@
     --color-neutral-100: #eef1f4;
     --color-neutral-200: #dde1e6;
     --color-neutral-300: #c1c7cd;
-    --color-neutral-400: #9aa2ab;
-    --color-neutral-500: #717981;
+    --color-neutral-400: #656e77;
+    --color-neutral-500: #565d65;
     --color-neutral-600: #4f565d;
     --color-neutral-700: #33383d;
     --color-neutral-800: #202428;
@@ -143,7 +145,7 @@
     --color-slate-100: #1a2b5a;
     --color-slate-200: #22345f;
     --color-slate-300: #3a4d7c;
-    --color-slate-400: #7f93ba;
+    --color-slate-400: #9aabcf;
     --color-slate-500: #a3b3d8;
     --color-slate-600: #c5d0ea;
     --color-slate-700: #dbe3f5;
@@ -161,7 +163,7 @@
     --color-neutral-100: #1a2b5a;
     --color-neutral-200: #22345f;
     --color-neutral-300: #3a4d7c;
-    --color-neutral-400: #7f93ba;
+    --color-neutral-400: #9aabcf;
     --color-neutral-500: #a3b3d8;
     --color-neutral-600: #c5d0ea;
     --color-neutral-700: #dbe3f5;
@@ -224,7 +226,7 @@
         @apply bg-brand-100 text-brand-800;
     }
     :focus-visible {
-        outline: 2px solid #2176e3;
+        outline: 2px solid #1a6bd0;
         outline-offset: 2px;
         border-radius: 4px;
     }
