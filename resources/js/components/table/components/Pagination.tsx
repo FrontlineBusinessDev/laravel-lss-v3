@@ -22,6 +22,7 @@ interface PageBtnProps {
     onClick: () => void;
     title?: string;
     active?: boolean;
+    soft?: boolean;
 }
 
 /**
@@ -34,6 +35,7 @@ export function PageBtn({
     onClick,
     title,
     active,
+    soft,
 }: PageBtnProps) {
     return (
         <button
@@ -41,7 +43,7 @@ export function PageBtn({
             disabled={disabled}
             onClick={onClick}
             title={title}
-            className={`inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${active ? 'bg-brand-400 text-white' : 'hover:brand-400/50'}`}
+            className={`inline-flex items-center justify-center px-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${soft ? `h-11 min-w-11 rounded-xl font-semibold ${active ? 'bg-brand-500 font-bold text-white' : 'text-neutral-600 hover:bg-brand-50'}` : `h-8 min-w-8 rounded-lg ${active ? 'bg-brand-400 text-white' : 'hover:brand-400/50'}`}`}
             data-cy="pagination-button-title"
         >
             {children}
@@ -55,6 +57,7 @@ interface PageNumbersProps {
     current: number;
     total: number;
     onChange: (page: number) => void;
+    soft?: boolean;
 }
 
 /**
@@ -62,7 +65,12 @@ interface PageNumbersProps {
  * Shows all pages when total ≤ 7, otherwise shows first, last, and a
  * window of ±1 around the current page.
  */
-export function PageNumbers({ current, total, onChange }: PageNumbersProps) {
+export function PageNumbers({
+    current,
+    total,
+    onChange,
+    soft,
+}: PageNumbersProps) {
     const pages: (number | '…')[] = [];
     if (total <= 7) {
         for (let i = 1; i <= total; i++) {
@@ -100,6 +108,7 @@ export function PageNumbers({ current, total, onChange }: PageNumbersProps) {
                     <PageBtn
                         key={p}
                         active={p === current}
+                        soft={soft}
                         onClick={() => onChange(p as number)}
                         data-cy="pagination-page-btn-change"
                     >
@@ -118,6 +127,7 @@ interface PaginationBarProps {
     page: number;
     loading: boolean;
     onPageChange: (page: number) => void;
+    soft?: boolean;
 }
 
 /**
@@ -129,6 +139,7 @@ export function PaginationBar({
     page,
     loading,
     onPageChange,
+    soft,
 }: PaginationBarProps) {
     if (!meta || meta.total === 0) {
         return null;
@@ -138,7 +149,12 @@ export function PaginationBar({
             className="mt-6 flex flex-col items-center justify-between gap-3 sm:flex-row"
             data-cy="pagination-div-4"
         >
-            <span className="text-sm" data-cy="pagination-span-5">
+            <span
+                className={
+                    soft ? 'text-sm font-semibold text-neutral-500' : 'text-sm'
+                }
+                data-cy="pagination-span-5"
+            >
                 {meta.from != null && meta.to != null
                     ? `${meta.from}–${meta.to} of ${meta.total} records`
                     : `${meta.total} records`}
@@ -149,6 +165,7 @@ export function PaginationBar({
             >
                 <PageBtn
                     disabled={page <= 1 || loading}
+                    soft={soft}
                     onClick={() => onPageChange(1)}
                     title="First page"
                     data-cy="pagination-page-btn-first-page"
@@ -160,6 +177,7 @@ export function PaginationBar({
                 </PageBtn>
                 <PageBtn
                     disabled={page <= 1 || loading}
+                    soft={soft}
                     onClick={() => onPageChange(page - 1)}
                     title="Previous page"
                     data-cy="pagination-page-btn-previous-page"
@@ -172,11 +190,13 @@ export function PaginationBar({
                 <PageNumbers
                     current={page}
                     total={meta.last_page}
+                    soft={soft}
                     onChange={onPageChange}
                     data-cy="pagination-page-numbers-page-change"
                 />
                 <PageBtn
                     disabled={page >= meta.last_page || loading}
+                    soft={soft}
                     onClick={() => onPageChange(page + 1)}
                     title="Next page"
                     data-cy="pagination-page-btn-next-page"
@@ -188,6 +208,7 @@ export function PaginationBar({
                 </PageBtn>
                 <PageBtn
                     disabled={page >= meta.last_page || loading}
+                    soft={soft}
                     onClick={() => onPageChange(meta.last_page)}
                     title="Last page"
                     data-cy="pagination-page-btn-last-page"

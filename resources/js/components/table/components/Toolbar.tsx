@@ -30,6 +30,9 @@ interface ToolbarProps<T> {
 
     /** Column filter panel content — rendered below when filtersOpen. */
     filterPanel: React.ReactNode;
+
+    /** Redesigned look: 44px rounded controls on a white surface. */
+    soft?: boolean;
 }
 
 /**
@@ -57,8 +60,12 @@ export function Toolbar<T>({
     hasActiveColumnFilters,
     showFiltersButton,
     filterPanel,
+    soft,
 }: ToolbarProps<T>) {
     const sortableColumns = columns.filter((c) => c.sortable !== false);
+    const ctl = soft
+        ? 'h-11 rounded-xl border-neutral-200 bg-white font-semibold text-ink'
+        : 'rounded-xl py-2.5';
     return (
         <div className="mb-4" data-cy="toolbar-div-1">
             {/* Top row: search + controls */}
@@ -75,7 +82,7 @@ export function Toolbar<T>({
                     />
                     <input
                         type="text"
-                        className="w-full rounded-xl border border-slate-200 py-2.5 pr-9 pl-9 text-sm transition-shadow outline-none placeholder:text-slate-400 focus:border-slate-300 focus:ring-2 focus:ring-slate-900/10"
+                        className={`w-full rounded-xl border border-slate-200 pr-9 pl-9 text-sm transition-shadow outline-none placeholder:text-slate-400 focus:border-slate-300 focus:ring-2 focus:ring-slate-900/10 ${soft ? 'h-11 border-neutral-200 bg-white' : 'py-2.5'}`}
                         placeholder={
                             searchableCols.length
                                 ? `Search by ${searchableCols.join(', ')}…`
@@ -108,7 +115,7 @@ export function Toolbar<T>({
                         <button
                             type="button"
                             onClick={onFiltersToggle}
-                            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors ${filtersOpen || hasActiveColumnFilters ? 'border-slate-300' : 'border-slate-200'}`}
+                            className={`inline-flex items-center gap-1.5 border px-3 text-sm font-medium transition-colors ${ctl} ${filtersOpen || hasActiveColumnFilters ? 'border-slate-300' : 'border-slate-200'}`}
                             data-cy="toolbar-button-button"
                         >
                             <SlidersHorizontal
@@ -129,7 +136,7 @@ export function Toolbar<T>({
                             <select
                                 value={sortBy}
                                 onChange={(e) => onSortByChange(e.target.value)}
-                                className="w-full appearance-none rounded-xl border border-slate-200 py-2.5 pr-8 pl-3 text-sm font-medium outline-none hover:bg-slate-50 focus:border-slate-300"
+                                className={`w-full appearance-none border border-slate-200 pr-8 pl-3 text-sm font-medium outline-none hover:bg-slate-50 focus:border-slate-300 ${ctl}`}
                                 data-cy="toolbar-select-sort-by-change"
                             >
                                 {sortableColumns.map((c) => (
@@ -170,7 +177,7 @@ export function Toolbar<T>({
                         onChange={(e) =>
                             onPerPageChange(Number(e.target.value))
                         }
-                        className="min-w-30 rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium outline-none focus:border-slate-300"
+                        className={`min-w-30 border border-slate-200 px-3 text-sm font-medium outline-none focus:border-slate-300 ${ctl}`}
                         title="Rows per page"
                         data-cy="toolbar-select-rows-per-page"
                     >

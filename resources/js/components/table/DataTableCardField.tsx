@@ -43,7 +43,9 @@ export function DataTableCardField<T extends Record<string, unknown>>(
         deleteConfirmText,
         bulkActions,
         crossPageBulkActions,
+        variant,
     } = props;
+    const soft = variant === 'soft';
 
     const c = useCardTableController<T>(props);
     const isTable = c.view === 'table';
@@ -145,7 +147,9 @@ export function DataTableCardField<T extends Record<string, unknown>>(
     // Table view keeps the column headers; card view drops all table chrome.
     const listShell = (content: React.ReactNode) =>
         isTable ? (
-            <div className="overflow-hidden rounded-2xl border border-[#ecedf1] bg-white shadow-sm">
+            <div
+                className={`overflow-hidden border bg-white ${soft ? 'rounded-[20px] border-neutral-200 shadow-card' : 'rounded-2xl border-[#ecedf1] shadow-sm'}`}
+            >
                 {hasBulkActions ? (
                     <div className="flex items-center">
                         <div className="w-9 shrink-0" />
@@ -182,6 +186,7 @@ export function DataTableCardField<T extends Record<string, unknown>>(
             )}
 
             <Toolbar
+                soft={soft}
                 columns={columns}
                 searchInput={c.searchInput}
                 onSearchChange={c.setSearchInput}
@@ -390,6 +395,7 @@ export function DataTableCardField<T extends Record<string, unknown>>(
 
             {c.meta && (
                 <PaginationBar
+                    soft={soft}
                     meta={c.meta}
                     page={c.page}
                     loading={c.isFetching}

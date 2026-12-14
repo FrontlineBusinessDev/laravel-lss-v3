@@ -16,12 +16,10 @@ import { useGlobalModal } from '@/components/global-modal';
 import { Modal } from '@/components/Modal';
 import type { RowMenuAction } from '@/components/RowMenu';
 import {
-    AddRecordButton,
     SettingsListHeader,
     SettingsRow,
     TextCell,
 } from '@/components/settings';
-import { StatusBadge } from '@/components/StatusBadge';
 import { Switch } from '@/components/Switch';
 import type { CardActions } from '@/components/table';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
@@ -33,6 +31,7 @@ import type { AppBatches } from '@/types/modules/batches/batches';
 import { columns } from '@/types/modules/batches/batches';
 import { BatchRegistrationModal } from './BatchRegistrationModal';
 import { CreateBatchModal } from './CreateBatchModal';
+import { AddBatchButton, BatchStatusPill } from './ui/BatchParts';
 
 const PERMISSION = 'manage batches';
 
@@ -42,6 +41,7 @@ const listHeader = (
     <SettingsListHeader
         grid={customGRID}
         labels={['Batch Code', 'Program', 'Industry', 'Setup', 'Trainees']}
+        soft
         data-cy="index-settings-list-header-1"
     />
 );
@@ -107,7 +107,9 @@ export default function BatchesListPage() {
             setTerminateTarget(null);
         } catch (err) {
             showToast(
-                err instanceof Error ? err.message : 'Failed to terminate batch.',
+                err instanceof Error
+                    ? err.message
+                    : 'Failed to terminate batch.',
                 'error',
             );
         } finally {
@@ -179,23 +181,21 @@ export default function BatchesListPage() {
                         router.visit(`/batches/${row.id}`);
                     }
                 }}
-                className="cursor-pointer transition-colors hover:bg-neutral-50/70"
+                className="cursor-pointer transition-colors hover:bg-brand-50"
                 data-cy="index-div-2"
             >
                 <SettingsRow
                     grid={customGRID}
+                    soft
                     isArchived={nonActive}
-                    badge={
-                        <StatusBadge
-                            status={badge}
-                            data-cy="index-status-badge-4"
-                        />
-                    }
+                    badge={<BatchStatusPill status={badge} />}
                     menu={menu}
                     data-cy="index-settings-row-3"
                 >
                     <TextCell data-cy="index-text-cell-5">
-                        {row.batch_code}
+                        <span className="text-[15px] font-bold">
+                            {row.batch_code}
+                        </span>
                     </TextCell>
                     <TextCell muted data-cy="index-text-cell-6">
                         {row.academic_program_type?.name ?? '—'}
@@ -240,23 +240,22 @@ export default function BatchesListPage() {
 
     return (
         <>
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1
-                        className="text-xl font-semibold text-ink"
+                        className="text-3xl font-extrabold tracking-tight text-ink"
                         data-cy="index-h1-batches"
                     >
                         Batches
                     </h1>
                     <p
-                        className="text-sm text-neutral-500"
+                        className="mt-1 text-sm text-neutral-500"
                         data-cy="index-p-manage-batches-data"
                     >
                         Manage Batches data.
                     </p>
                 </div>
-                <AddRecordButton
-                    label="Add batch"
+                <AddBatchButton
                     permission={PERMISSION}
                     onClick={() => {
                         modal.setData(null);
@@ -265,6 +264,7 @@ export default function BatchesListPage() {
                 />
             </div>
             <DataTableCardField<AppBatches>
+                variant="soft"
                 apiUrl="/batches"
                 apiQueryKey="batches"
                 columns={columns}

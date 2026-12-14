@@ -11,16 +11,20 @@ import { GRID } from '@/types/reusable/data-table';
 export function SettingsListHeader({
     grid,
     labels,
+    soft,
 }: {
     grid?: string;
     labels: string[];
+    soft?: boolean;
 }) {
     return (
         <div
             className={cn(
                 GRID,
                 grid,
-                'hidden bg-neutral-50 px-4 py-2.5 text-xs font-medium text-neutral-500',
+                soft
+                    ? 'hidden border-b border-neutral-200 px-4 py-3.5 text-xs font-bold text-neutral-500'
+                    : 'hidden bg-neutral-50 px-4 py-2.5 text-xs font-medium text-neutral-500',
             )}
             data-cy="settings-list-header-div-1"
         >

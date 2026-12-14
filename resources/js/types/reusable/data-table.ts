@@ -153,6 +153,8 @@ export interface DataTableProps<T> {
     setLocalModalState?: Dispatch<
         SetStateAction<{ mode: ModalMode; row?: T } | null>
     >;
+    /** Visual style. `soft` is the redesigned look (rounded 20px card, 44px controls). */
+    variant?: 'default' | 'soft';
     /** Initial presentation mode. Defaults to 'table'. */
     viewType?: TableViewType;
     /** Show a Table/Card segmented toggle in the toolbar row. */

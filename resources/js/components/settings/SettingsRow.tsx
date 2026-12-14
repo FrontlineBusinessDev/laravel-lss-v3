@@ -42,6 +42,7 @@ export function SettingsRow({
   badge,
   menu,
   classNameParent = '',
+  soft = false,
   children
 }: {
   grid?: string;
@@ -49,9 +50,10 @@ export function SettingsRow({
   badge: ReactNode;
   menu: RowMenuAction[];
   classNameParent?: string;
+  soft?: boolean;
   children: ReactNode;
 }) {
-  return <div className={cn('flex flex-col gap-1 px-4 py-3', GRID, grid, isArchived && 'opacity-60', classNameParent)} data-cy="settings-row-div-4">
+  return <div className={cn('flex flex-col gap-1 px-4', soft ? 'min-h-15 py-2' : 'py-3', GRID, grid, isArchived && 'opacity-60', classNameParent)} data-cy="settings-row-div-4">
             {children}
             <div className="flex items-center justify-between sm:contents" data-cy="settings-row-div-5">
                 {badge}
