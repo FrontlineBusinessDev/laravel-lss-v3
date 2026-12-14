@@ -48,7 +48,7 @@ function KpiTile({
                         className={cn(
                             'flex h-9 w-9 items-center justify-center rounded-xl',
                             highlight
-                                ? 'bg-white/20'
+                                ? 'bg-[rgba(255,255,255,0.2)]'
                                 : 'bg-brand-50 text-brand-600',
                         )}
                     >
@@ -67,7 +67,9 @@ function KpiTile({
                 <div
                     className={cn(
                         'mt-1.5 text-xs',
-                        highlight ? 'text-white/90' : 'text-neutral-500',
+                        highlight
+                            ? 'text-[rgba(255,255,255,0.9)]'
+                            : 'text-neutral-500',
                     )}
                 >
                     {hint}

@@ -197,6 +197,7 @@
 .dark .text-brand-800 {
     color: #9db9ff;
 }
+.dark .hover\:text-brand-600:hover,
 .dark .hover\:text-brand-700:hover {
     color: #c5d6ff;
 }
