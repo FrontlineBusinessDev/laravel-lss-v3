@@ -77,7 +77,9 @@ class LeaveRequestController extends BaseController
                 ->orderByDesc('created_at');
         }
 
-        return $query;
+        // Admin/developer list groups pending requests first; the requested
+        // sort then applies within each group.
+        return $query->orderByRaw("status = 'pending' desc");
     }
 
     /** Narrows resolveModel()'s generic Model return to LeaveRequest for status/decision_remarks access below. */

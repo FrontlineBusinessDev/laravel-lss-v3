@@ -113,6 +113,8 @@ export interface DataTableProps<T> {
     actions?: ReactNode | boolean;
     actionsCreateClassName?: string;
     renderCard?: (row: T, actions: CardActions) => ReactNode;
+    /** Groups rows into labelled sections: a heading renders whenever the label changes from the previous row (rows must already arrive grouped). */
+    sectionLabel?: (row: T) => string | null;
     renderModal?: (props: RenderModalProps<T>) => ReactNode;
     createUrl?:
         string | ((payload: Partial<Record<string, unknown>>) => string);

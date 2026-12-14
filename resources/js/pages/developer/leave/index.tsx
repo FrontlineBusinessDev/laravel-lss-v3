@@ -233,6 +233,9 @@ export default function LeaveManagementPage() {
                 archivePermission={PERMISSION}
                 deletePermission={PERMISSION}
                 renderCard={renderRow}
+                sectionLabel={(row) =>
+                    row.status === 'pending' ? 'Pending review' : 'Reviewed'
+                }
                 onRefreshRef={(fn) => (refreshRef.current = fn)}
             />
 
