@@ -70,10 +70,10 @@ export default function LoginPage({ status }: { status?: string }) {
                     <div className="mb-6 flex justify-center">
                         {dark ? (
                             <img
-                                src="/images/frontline-logo.webp"
+                                src="/images/frontline-logo-white.webp"
                                 alt="Frontline business solutions"
                                 width={176}
-                                className="block h-auto w-44 [filter:invert(1)_hue-rotate(180deg)]"
+                                className="block h-auto w-44"
                             />
                         ) : (
                             <LogoLockup />

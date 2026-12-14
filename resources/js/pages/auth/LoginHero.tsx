@@ -77,10 +77,10 @@ export function LoginHero({ dark = false }: { dark?: boolean }) {
             </div>
 
             <img
-                src="/images/frontline-logo.webp"
+                src="/images/frontline-logo-white.webp"
                 alt="Frontline business solutions"
                 width={260}
-                className="lh-rise relative block h-auto w-65 [filter:invert(1)_hue-rotate(180deg)_drop-shadow(0_2px_8px_rgba(0,0,0,0.25))]"
+                className="lh-rise relative block h-auto w-65 drop-shadow-md"
             />
 
             <div className="relative flex max-w-120 flex-col gap-7">
