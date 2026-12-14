@@ -1,7 +1,6 @@
 import { announcementService } from '@/api-service-layer/admin/announcement';
 import { RowMenuAction } from '@/components/RowMenu';
 import {
-    AddRecordButton,
     SettingsListHeader,
     SettingsRow,
     TextCell,
@@ -17,6 +16,10 @@ import { columns as baseColumns } from '@/types/modules/announcements/announceme
 import { useQueryClient } from '@tanstack/react-query';
 import { Archive, ArchiveRestore, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import {
+    AddBatchButton,
+    BatchStatusPill,
+} from '@/pages/developer/batches/ui/BatchParts';
 import { AddAnnouncementModal } from './AddAnnouncementModal';
 
 const PERMISSION = 'manage announcements';
@@ -26,6 +29,7 @@ const listHeader = (
     <SettingsListHeader
         grid={GRID}
         labels={['Subject', 'Audience Type', 'Scheduled at', 'Status']}
+        soft
         data-cy="index-settings-list-header-1"
     />
 );
@@ -96,9 +100,10 @@ export default function AnnouncementsPage() {
             <div key={row.id}>
                 <SettingsRow
                     grid={GRID}
+                    soft
                     isArchived={nonActive}
                     badge={
-                        <StatusBadge
+                        <BatchStatusPill
                             status={
                                 row.status === 'active' ? 'active' : 'archived'
                             }
@@ -107,14 +112,24 @@ export default function AnnouncementsPage() {
                     menu={menu}
                     data-cy="index-settings-row-1"
                 >
-                    <TextCell muted={false} className="truncate">
-                        {row.subject}
+                    <TextCell muted={false} className="min-w-0">
+                        <span className="block truncate text-[15px] font-bold">
+                            {row.subject}
+                        </span>
+                        {row.description && (
+                            <span className="mt-0.5 block truncate text-[13px] font-normal text-neutral-500">
+                                {row.description}
+                            </span>
+                        )}
                     </TextCell>
-                    <TextCell muted={false} className="truncate">
-                        {row.audience_type}{' '}
-                        {row.audience_type == 'role' && `(${row.audience})`}
+                    <TextCell muted={false}>
+                        <span className="rounded-lg bg-brand-50 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-brand-700 capitalize">
+                            {row.audience_type}
+                            {row.audience_type == 'role' &&
+                                ` (${row.audience})`}
+                        </span>
                     </TextCell>
-                    <TextCell muted={false} className="truncate">
+                    <TextCell muted className="truncate">
                         {formatDateTime(row.scheduled_at)}
                     </TextCell>
                 </SettingsRow>
@@ -124,16 +139,16 @@ export default function AnnouncementsPage() {
 
     return (
         <div>
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-xl font-semibold text-ink">
+                    <h1 className="text-3xl font-extrabold tracking-tight text-ink">
                         Announcements
                     </h1>
-                    <p className="text-sm text-neutral-500">
+                    <p className="mt-1 text-sm text-neutral-500">
                         Post and manage announcements sent to trainees.
                     </p>
                 </div>
-                <AddRecordButton
+                <AddBatchButton
                     label="New announcement"
                     permission={PERMISSION}
                     onClick={() => {
@@ -144,6 +159,7 @@ export default function AnnouncementsPage() {
             </div>
 
             <DataTableCardField<Announcements>
+                variant="soft"
                 apiUrl="/announcements"
                 apiQueryKey="announcements"
                 columns={columns}

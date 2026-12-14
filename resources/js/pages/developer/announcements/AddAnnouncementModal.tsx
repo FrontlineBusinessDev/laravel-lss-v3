@@ -3,7 +3,6 @@ import { Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Button } from '@/components/Button';
 import {
     errorInputCls,
     Field,
@@ -14,6 +13,10 @@ import { Modal } from '@/components/Modal';
 import { AsyncMultiSelectField } from '@/hooks/use-async-multi-select-field';
 import { AsyncSelectField } from '@/hooks/use-async-select-field';
 import { cn } from '@/lib/utils';
+import {
+    PILL_PRIMARY,
+    PILL_SECONDARY,
+} from '@/pages/developer/batches/ui/BatchDetailParts';
 import type {
     AnnouncementInput,
     Announcements,
@@ -160,7 +163,8 @@ export function AddAnnouncementModal({
             onClose={onClose}
             title={mode === 'edit' ? 'Edit announcement' : 'New announcement'}
             description="Notifications are sent automatically to the selected audience once posted."
-            maxWidth={480}
+            maxWidth={520}
+            variant="soft"
         >
             <form onSubmit={handleFormSubmit(onValid)} className="space-y-0">
                 <Field label="Subject" required error={errors.subject?.message}>
@@ -283,26 +287,24 @@ export function AddAnnouncementModal({
                 )}
 
                 <div className="flex gap-2 pt-2">
-                    <Button
+                    <button
                         type="button"
-                        variant="secondary"
-                        className="flex-1"
+                        className={`${PILL_SECONDARY} flex-1 justify-center`}
                         onClick={onClose}
                         disabled={submitting}
                     >
                         Cancel
-                    </Button>
-                    <Button
+                    </button>
+                    <button
                         type="submit"
-                        variant="primary"
-                        className="flex-1"
+                        className={`${PILL_PRIMARY} flex-1 justify-center`}
                         disabled={submitting}
                     >
                         {submitting && (
                             <Loader2 className="mr-1.5 inline h-4 w-4 animate-spin" />
                         )}
                         {mode === 'edit' ? 'Save changes' : 'Post announcement'}
-                    </Button>
+                    </button>
                 </div>
             </form>
         </Modal>

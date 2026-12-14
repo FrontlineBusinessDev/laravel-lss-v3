@@ -32,9 +32,11 @@ export function BatchStatusPill({ status }: { status: StatusKind }) {
 export function AddBatchButton({
     permission,
     onClick,
+    label = 'Add batch',
 }: {
     permission: string;
     onClick: () => void;
+    label?: string;
 }) {
     const { can } = usePermission();
 
@@ -50,7 +52,7 @@ export function AddBatchButton({
             data-cy="add-record-button"
         >
             <Plus size={16} strokeWidth={2.4} />
-            Add batch
+            {label}
         </button>
     );
 }
