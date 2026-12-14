@@ -26,7 +26,7 @@ import { LeaveDetailsModal } from './LeaveDetailsModal';
 const PERMISSION = 'manage leave';
 
 const LEAVE_GRID =
-    'sm:grid-cols-[minmax(9rem,1.8fr)_minmax(5rem,0.8fr)_minmax(6rem,1.3fr)_minmax(7rem,1.5fr)_minmax(4rem,0.7fr)_minmax(6rem,0.9fr)_12.5rem]!';
+    'sm:grid-cols-[minmax(7.5rem,1.8fr)_minmax(4.5rem,0.8fr)_minmax(5rem,1.3fr)_minmax(6.5rem,1.5fr)_minmax(3.5rem,0.7fr)_minmax(5.5rem,0.9fr)_12rem]!';
 const listHeader = (
     <SettingsListHeader
         grid={LEAVE_GRID}
@@ -180,7 +180,7 @@ export default function LeaveManagementPage() {
                                 onClick={() => setDeclineTarget(row)}
                                 disabled={busy}
                                 aria-label={`Decline leave for ${name}`}
-                                className={`${PILL_DANGER} h-9 px-3.5 text-[13px]`}
+                                className={`${PILL_DANGER} h-9 px-3 text-[13px]`}
                             >
                                 Decline
                             </button>
@@ -189,7 +189,7 @@ export default function LeaveManagementPage() {
                                 onClick={() => void approve(row)}
                                 disabled={busy}
                                 aria-label={`Approve leave for ${name}`}
-                                className={`${PILL_PRIMARY} h-9 px-3.5 text-[13px]`}
+                                className={`${PILL_PRIMARY} h-9 px-3 text-[13px]`}
                             >
                                 Approve
                             </button>
