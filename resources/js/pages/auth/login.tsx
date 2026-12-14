@@ -4,14 +4,43 @@ import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { Button } from '@/components/Button';
 import { LogoLockup } from '@/components/Logo';
+import { useLocalStorage } from '@/hooks/use-local-storage';
 import { Link } from '@/lib/router-compat';
+import { cn } from '@/lib/utils';
 import { LoginHero } from './LoginHero';
+import { LoginThemeToggle } from './LoginThemeToggle';
 
-const INPUT_CLASS =
-    'h-12 w-full rounded-[14px] border border-neutral-200 bg-white px-4 text-[15px] text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none';
+const INPUT_BASE =
+    'h-12 w-full rounded-[14px] border px-4 text-[15px] transition-colors focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none';
+
+/** Light/dark class sets; the app has no global dark theme, so the login page owns its own. */
+const THEME = {
+    light: {
+        page: 'bg-neutral-50',
+        card: 'border-neutral-200 bg-white',
+        heading: 'text-ink',
+        muted: 'text-neutral-500',
+        label: 'text-ink',
+        input: 'border-neutral-200 bg-white text-ink placeholder:text-neutral-400 hover:border-neutral-300',
+        eye: 'text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600',
+        link: 'text-brand-600 hover:text-brand-700',
+    },
+    dark: {
+        page: 'bg-neutral-900',
+        card: 'border-neutral-700 bg-neutral-800',
+        heading: 'text-white',
+        muted: 'text-neutral-400',
+        label: 'text-neutral-100',
+        input: 'border-neutral-600 bg-neutral-700 text-white placeholder:text-neutral-400 hover:border-neutral-500',
+        eye: 'text-neutral-400 hover:bg-neutral-600 hover:text-neutral-100',
+        link: 'text-brand-300 hover:text-brand-200',
+    },
+};
 
 export default function LoginPage({ status }: { status?: string }) {
     const [showPassword, setShowPassword] = useState(false);
+    const [dark, setDark] = useLocalStorage('login:dark', false);
+    const t = dark ? THEME.dark : THEME.light;
     const { data, setData, post, processing, errors } = useForm({
         email: '',
         password: '',
@@ -23,23 +52,37 @@ export default function LoginPage({ status }: { status?: string }) {
 
     return (
         <div
-            className="flex min-h-screen bg-neutral-50"
+            className={cn(
+                'relative flex min-h-screen transition-colors duration-300',
+                t.page,
+            )}
             data-cy="login-auth-layout-1"
         >
-            <LoginHero />
+            <LoginThemeToggle dark={dark} onToggle={() => setDark((d) => !d)} />
+            <LoginHero dark={dark} />
             <main className="flex min-w-0 flex-1 items-center justify-center px-4 py-10 sm:px-8">
-                <div className="w-full max-w-100 animate-scaleIn rounded-[28px] border border-neutral-200 bg-white p-8 shadow-card sm:p-9">
+                <div
+                    className={cn(
+                        'w-full max-w-100 animate-scaleIn rounded-[28px] border p-8 shadow-card transition-colors duration-300 sm:p-9',
+                        t.card,
+                    )}
+                >
                     <div className="mb-6 flex justify-center">
-                        <LogoLockup />
+                        <div className="rounded-xl bg-white px-3 py-2">
+                            <LogoLockup />
+                        </div>
                     </div>
                     <h1
-                        className="text-2xl font-extrabold tracking-tight text-ink"
+                        className={cn(
+                            'text-2xl font-extrabold tracking-tight',
+                            t.heading,
+                        )}
                         data-cy="login-h1-log-in-to-your-account"
                     >
                         Log in to your account
                     </h1>
                     <p
-                        className="mt-1.5 mb-6 text-sm text-neutral-500"
+                        className={cn('mt-1.5 mb-6 text-sm', t.muted)}
                         data-cy="login-p-enter-your-credentials-to-continue"
                     >
                         Enter your credentials to continue.
@@ -62,7 +105,10 @@ export default function LoginPage({ status }: { status?: string }) {
                         <div data-cy="login-div-6">
                             <label
                                 htmlFor="email"
-                                className="mb-1.5 block text-[13px] font-bold text-ink"
+                                className={cn(
+                                    'mb-1.5 block text-[13px] font-bold',
+                                    t.label,
+                                )}
                                 data-cy="login-label-email"
                             >
                                 Email
@@ -78,12 +124,12 @@ export default function LoginPage({ status }: { status?: string }) {
                                 }
                                 placeholder="name@frontlinebusiness.com.ph"
                                 aria-invalid={!!errors.email}
-                                className={INPUT_CLASS}
+                                className={cn(INPUT_BASE, t.input)}
                                 data-cy="login-input-email"
                             />
                             {errors.email && (
                                 <p
-                                    className="mt-1.5 text-xs font-medium text-danger-600"
+                                    className="mt-1.5 text-xs font-medium text-danger-400"
                                     data-cy="login-p-9"
                                 >
                                     {errors.email}
@@ -94,7 +140,10 @@ export default function LoginPage({ status }: { status?: string }) {
                         <div data-cy="login-div-10">
                             <label
                                 htmlFor="password"
-                                className="mb-1.5 block text-[13px] font-bold text-ink"
+                                className={cn(
+                                    'mb-1.5 block text-[13px] font-bold',
+                                    t.label,
+                                )}
                                 data-cy="login-label-password"
                             >
                                 Password
@@ -110,7 +159,7 @@ export default function LoginPage({ status }: { status?: string }) {
                                     }
                                     placeholder="Enter your password"
                                     aria-invalid={!!errors.password}
-                                    className={`${INPUT_CLASS} pr-12`}
+                                    className={cn(INPUT_BASE, t.input, 'pr-12')}
                                     data-cy="login-input-enter-your-password"
                                 />
                                 <button
@@ -121,7 +170,10 @@ export default function LoginPage({ status }: { status?: string }) {
                                             ? 'Hide password'
                                             : 'Show password'
                                     }
-                                    className="absolute top-1/2 right-1.5 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600"
+                                    className={cn(
+                                        'absolute top-1/2 right-1.5 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl transition-colors',
+                                        t.eye,
+                                    )}
                                     data-cy="login-button-button"
                                 >
                                     {showPassword ? (
@@ -136,7 +188,7 @@ export default function LoginPage({ status }: { status?: string }) {
                             </div>
                             {errors.password && (
                                 <p
-                                    className="mt-1.5 text-xs font-medium text-danger-600"
+                                    className="mt-1.5 text-xs font-medium text-danger-400"
                                     data-cy="login-p-17"
                                 >
                                     {errors.password}
@@ -148,7 +200,10 @@ export default function LoginPage({ status }: { status?: string }) {
                             >
                                 <Link
                                     to="/forgot-password"
-                                    className="inline-flex min-h-8 items-center text-[13px] font-bold text-brand-600 transition-colors hover:text-brand-700"
+                                    className={cn(
+                                        'inline-flex min-h-8 items-center text-[13px] font-bold transition-colors',
+                                        t.link,
+                                    )}
                                     data-cy="login-link-forgot-password"
                                 >
                                     Forgot password?

@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { BookOpen, Briefcase, GraduationCap, School } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const PROGRAMS: { icon: LucideIcon; title: string; text: string }[] = [
     {
@@ -45,11 +46,16 @@ const MOTION_CSS = `
 }`;
 
 /** Brand panel shown beside the login form on large screens. */
-export function LoginHero() {
+export function LoginHero({ dark = false }: { dark?: boolean }) {
     return (
         <section
             aria-label="Frontline Learning Solutions"
-            className="relative hidden min-h-screen flex-1 flex-col justify-between gap-10 overflow-hidden bg-linear-to-br from-brand-700 via-brand-500 to-brand-300 p-14 text-white lg:flex"
+            className={cn(
+                'relative hidden min-h-screen flex-1 flex-col justify-between gap-10 overflow-hidden bg-linear-to-br p-14 text-white transition-colors duration-500 lg:flex',
+                dark
+                    ? 'from-brand-900 via-brand-800 to-brand-600'
+                    : 'from-brand-700 via-brand-500 to-brand-300',
+            )}
         >
             <style>{MOTION_CSS}</style>
 
@@ -70,11 +76,13 @@ export function LoginHero() {
                 ))}
             </div>
 
-            <div className="lh-rise relative flex flex-col leading-tight">
-                <span className="text-base font-extrabold tracking-wide">
-                    FRONTLINE
-                </span>
-                <span className="text-xs opacity-85">business solutions</span>
+            <div className="lh-rise relative w-fit rounded-2xl bg-white px-5 py-3 shadow-card">
+                <img
+                    src="/images/frontline-logo.webp"
+                    alt="Frontline business solutions"
+                    width={240}
+                    className="block h-auto w-60"
+                />
             </div>
 
             <div className="relative flex max-w-120 flex-col gap-7">
