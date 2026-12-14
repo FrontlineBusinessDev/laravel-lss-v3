@@ -3,7 +3,6 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { traineePaymentsService } from '@/api-service-layer/admin/trainee';
 import { ApiError } from '@/api-service-layer/client';
-import { Button } from '@/components/Button';
 import { AttachmentViewerModal } from '@/components/modal/AttachmentViewerModal';
 import { StatCard } from '@/components/StatCard';
 import { useToast } from '@/components/Toast';
@@ -15,6 +14,7 @@ import type {
     AppTraineePayment,
     TraineeDetail,
 } from '@/types/modules/trainees/trainee-detail';
+import { PILL_PRIMARY } from '../../batches/ui/BatchDetailParts';
 
 const currency = (value: string | number) =>
     `₱${Number(value).toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
@@ -56,11 +56,11 @@ export default function PaymentDetailsTab({
                 data-cy="payment-details-tab-div-1"
             >
                 <div
-                    className="rounded-lg border border-neutral-200 bg-white p-5"
+                    className="rounded-[20px] border border-neutral-200 bg-white p-6 shadow-card"
                     data-cy="payment-details-tab-div-stats-wrapper"
                 >
                     <div
-                        className="mb-4 grid grid-cols-2 gap-2.5 lg:grid-cols-5"
+                        className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-5"
                         data-cy="payment-details-tab-div-2"
                     >
                         <StatCard
@@ -93,19 +93,18 @@ export default function PaymentDetailsTab({
                     </div>
 
                     <div
-                        className="mb-3 flex items-center justify-between"
+                        className="mb-4 flex flex-wrap items-center justify-between gap-3"
                         data-cy="payment-details-tab-div-8"
                     >
                         <h3
-                            className="text-sm font-semibold text-ink"
+                            className="text-base font-bold text-ink"
                             data-cy="payment-details-tab-h3-payment-history"
                         >
                             Payment history
                         </h3>
-                        <Button
-                            variant="primary"
-                            size="sm"
-                            icon={Plus}
+                        <button
+                            type="button"
+                            className={PILL_PRIMARY}
                             onClick={() =>
                                 setTransactionModal({
                                     mode: 'add',
@@ -114,12 +113,13 @@ export default function PaymentDetailsTab({
                             }
                             data-cy="payment-details-tab-button-set-modal-open"
                         >
+                            <Plus size={16} />
                             Record payment
-                        </Button>
+                        </button>
                     </div>
 
                     <div
-                        className="overflow-hidden rounded-md border border-neutral-200"
+                        className="overflow-hidden rounded-2xl border border-neutral-200"
                         data-cy="payment-details-tab-div-11"
                     >
                         <div
@@ -132,47 +132,47 @@ export default function PaymentDetailsTab({
                             >
                                 <thead data-cy="payment-details-tab-thead-14">
                                     <tr
-                                        className="bg-neutral-50 text-left text-xs font-medium text-neutral-500"
+                                        className="bg-neutral-50 text-left text-xs font-bold text-neutral-500"
                                         data-cy="payment-details-tab-tr-15"
                                     >
                                         <th
-                                            className="px-3.5 py-2.5 font-medium"
+                                            className="px-4 py-3 font-bold"
                                             data-cy="payment-details-tab-th-date"
                                         >
                                             Date
                                         </th>
                                         <th
-                                            className="px-3.5 py-2.5 font-medium"
+                                            className="px-4 py-3 font-bold"
                                             data-cy="payment-details-tab-th-amount"
                                         >
                                             Amount
                                         </th>
                                         <th
-                                            className="px-3.5 py-2.5 font-medium"
+                                            className="px-4 py-3 font-bold"
                                             data-cy="payment-details-tab-th-reference"
                                         >
                                             Reference
                                         </th>
                                         <th
-                                            className="px-3.5 py-2.5 font-medium"
+                                            className="px-4 py-3 font-bold"
                                             data-cy="payment-details-tab-th-reference-link"
                                         >
                                             Reference link
                                         </th>
                                         <th
-                                            className="px-3.5 py-2.5 font-medium"
+                                            className="px-4 py-3 font-bold"
                                             data-cy="payment-details-tab-th-notes"
                                         >
                                             Notes
                                         </th>
                                         <th
-                                            className="px-3.5 py-2.5 font-medium"
+                                            className="px-4 py-3 font-bold"
                                             data-cy="payment-details-tab-th-receipt"
                                         >
                                             Receipt
                                         </th>
                                         <th
-                                            className="px-3.5 py-2.5 font-medium"
+                                            className="px-4 py-3 font-bold"
                                             data-cy="payment-details-tab-th-actions"
                                         />
                                     </tr>
@@ -181,29 +181,29 @@ export default function PaymentDetailsTab({
                                     {trainee.payments.map((p) => (
                                         <tr
                                             key={p.id}
-                                            className="border-t border-neutral-100"
+                                            className="border-t border-neutral-200 transition-colors hover:bg-brand-50"
                                             data-cy="payment-details-tab-tr-22"
                                         >
                                             <td
-                                                className="px-3.5 py-2.5 text-neutral-600"
+                                                className="px-4 py-3.5 text-neutral-500"
                                                 data-cy="payment-details-tab-td-23"
                                             >
                                                 {formatDateTime(p.payment_date)}
                                             </td>
                                             <td
-                                                className="px-3.5 py-2.5 text-right font-medium text-ink"
+                                                className="px-4 py-3.5 text-right text-[15px] font-bold text-ink"
                                                 data-cy="payment-details-tab-td-24"
                                             >
                                                 {currency(p.amount_paid)}
                                             </td>
                                             <td
-                                                className="px-3.5 py-2.5 font-mono text-xs text-neutral-600"
+                                                className="px-4 py-3.5 font-mono text-xs text-neutral-500"
                                                 data-cy="payment-details-tab-td-26"
                                             >
                                                 {p.reference_no ?? '—'}
                                             </td>
                                             <td
-                                                className="px-3.5 py-2.5 text-xs"
+                                                className="px-4 py-3.5 text-xs"
                                                 data-cy="payment-details-tab-td-reference-link"
                                             >
                                                 {p.receipt_link ? (
@@ -211,25 +211,25 @@ export default function PaymentDetailsTab({
                                                         href={p.receipt_link}
                                                         target="_blank"
                                                         rel="noreferrer"
-                                                        className="font-medium text-brand-600 hover:underline"
+                                                        className="font-bold text-brand-600 hover:underline"
                                                     >
                                                         Open link
                                                     </a>
                                                 ) : (
-                                                    <span className="text-neutral-400">
+                                                    <span className="text-neutral-500">
                                                         —
                                                     </span>
                                                 )}
                                             </td>
                                             <td
-                                                className="max-w-[200px] truncate px-3.5 py-2.5 text-neutral-600"
+                                                className="max-w-[200px] truncate px-4 py-3.5 text-neutral-500"
                                                 title={p.notes ?? undefined}
                                                 data-cy="payment-details-tab-td-notes"
                                             >
                                                 {p.notes ?? '—'}
                                             </td>
                                             <td
-                                                className="px-3.5 py-2.5 text-neutral-600"
+                                                className="px-4 py-3.5 text-neutral-500"
                                                 data-cy="payment-details-tab-td-receipt"
                                             >
                                                 {p.receipt_view_url ? (
@@ -238,7 +238,7 @@ export default function PaymentDetailsTab({
                                                         onClick={() =>
                                                             setViewingReceipt(p)
                                                         }
-                                                        className="text-xs font-medium text-brand-600 hover:underline"
+                                                        className="text-xs font-bold text-brand-600 hover:underline"
                                                         data-cy="payment-details-tab-button-view-receipt"
                                                     >
                                                         {p.official_receipt_number ??
@@ -249,7 +249,7 @@ export default function PaymentDetailsTab({
                                                 )}
                                             </td>
                                             <td
-                                                className="px-3.5 py-2.5 text-right"
+                                                className="px-4 py-3.5 text-right"
                                                 data-cy="payment-details-tab-td-27"
                                             >
                                                 <div className="flex justify-end gap-3">
@@ -260,7 +260,7 @@ export default function PaymentDetailsTab({
                                                                 payment: p,
                                                             })
                                                         }
-                                                        className="text-xs font-medium text-brand-600 transition-colors hover:underline"
+                                                        className="text-xs font-bold text-brand-600 transition-colors hover:underline"
                                                         data-cy="payment-details-tab-button-edit-payment"
                                                     >
                                                         Edit
@@ -269,7 +269,7 @@ export default function PaymentDetailsTab({
                                                         onClick={() =>
                                                             deletePayment(p.id)
                                                         }
-                                                        className="hover:text-danger-700 text-xs font-medium text-danger-600 transition-colors"
+                                                        className="hover:text-danger-700 text-xs font-bold text-danger-600 transition-colors"
                                                         data-cy="payment-details-tab-button-delete-payment"
                                                     >
                                                         Remove
@@ -282,7 +282,7 @@ export default function PaymentDetailsTab({
                                         <tr data-cy="payment-details-tab-tr-30">
                                             <td
                                                 colSpan={7}
-                                                className="px-3.5 py-8 text-center text-sm text-neutral-500"
+                                                className="px-4 py-10 text-center text-sm text-neutral-500"
                                                 data-cy="payment-details-tab-td-no-payment-transactions-recorded-yet"
                                             >
                                                 No payment transactions recorded
