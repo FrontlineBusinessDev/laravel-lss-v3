@@ -9,8 +9,10 @@ interface DailyTaskSheetPrintProps {
     dateRangeLabel: string;
 }
 
-const TH = 'border border-neutral-400 px-2 py-1.5 text-left';
-const TD = 'border border-neutral-300 px-2 py-1.5 align-top';
+const TH =
+    'border-b-2 border-ink px-2 py-2 text-left text-[9px] font-bold tracking-wide text-neutral-600 uppercase';
+const TD = 'border-b border-neutral-300 px-2 py-2 align-top break-words';
+const COL_WIDTHS = ['4%', '11%', '17%', '25%', '8%', '8%', '13%', '14%'];
 const NUM = 'whitespace-nowrap text-right';
 
 function InfoItem({ label, value }: { label: string; value: string }) {
@@ -121,12 +123,15 @@ export function DailyTaskSheetPrint({
                             />
                         </div>
 
-                        <table className="w-full border-collapse text-[11px]">
+                        <table className="w-full table-fixed border-collapse text-[11px]">
+                            <colgroup>
+                                {COL_WIDTHS.map((w, i) => (
+                                    <col key={i} style={{ width: w }} />
+                                ))}
+                            </colgroup>
                             <thead>
-                                <tr className="bg-neutral-200">
-                                    <th className={`${TH} w-6 text-center`}>
-                                        #
-                                    </th>
+                                <tr>
+                                    <th className={`${TH} text-center`}>#</th>
                                     <th className={TH}>Date</th>
                                     <th className={TH}>Task</th>
                                     <th className={TH}>Description</th>
@@ -136,7 +141,7 @@ export function DailyTaskSheetPrint({
                                     <th className={`${TH} ${NUM}`}>
                                         Time Spent
                                     </th>
-                                    <th className={`${TH} w-24`}>Remarks</th>
+                                    <th className={TH}>Remarks</th>
                                     <th className={TH}>Trainer</th>
                                 </tr>
                             </thead>
@@ -179,25 +184,25 @@ export function DailyTaskSheetPrint({
                                 ))}
                             </tbody>
                             <tfoot>
-                                <tr className="bg-neutral-200 text-xs font-bold">
+                                <tr className="text-xs font-bold">
                                     <td
-                                        className={`${TD} border-neutral-400`}
+                                        className="border-t-2 border-ink px-2 py-2"
                                         colSpan={4}
                                     >
                                         Total
                                     </td>
                                     <td
-                                        className={`${TD} ${NUM} border-neutral-400`}
+                                        className={`${NUM} border-t-2 border-ink px-2 py-2`}
                                     >
                                         {formatToTwoDecimals(goal)}h
                                     </td>
                                     <td
-                                        className={`${TD} ${NUM} border-neutral-400`}
+                                        className={`${NUM} border-t-2 border-ink px-2 py-2`}
                                     >
                                         {formatToTwoDecimals(spent)}h
                                     </td>
                                     <td
-                                        className={`${TD} border-neutral-400`}
+                                        className="border-t-2 border-ink px-2 py-2"
                                         colSpan={2}
                                     />
                                 </tr>
