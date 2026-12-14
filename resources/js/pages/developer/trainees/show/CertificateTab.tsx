@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
 import { ExternalLink, Printer, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/Button';
 import TraineesDetailLayout from '@/layouts/trainees/TraineesDetailLayout';
 import {
     CertificateBatchPrint,
@@ -12,6 +11,10 @@ import { renderCitation } from '@/pages/developer/certificates/certificateUtils'
 import { IssueCertificateModal } from '@/pages/developer/certificates/IssueCertificateModal';
 import type { TraineeDetail } from '@/types/modules/trainees/trainee-detail';
 import { formatToTwoDecimals } from '@/lib/number';
+import {
+    PILL_PRIMARY,
+    PILL_SECONDARY,
+} from '../../batches/ui/BatchDetailParts';
 
 function buildDoc(trainee: TraineeDetail): CertificateDoc {
     const subtitle = [
@@ -71,23 +74,23 @@ export default function CertificateTab({
         <>
             <TraineesDetailLayout trainee={trainee}>
                 <div
-                    className="rounded-lg border border-neutral-200 bg-white p-5"
+                    className="rounded-[20px] border border-neutral-200 bg-white p-6 shadow-card"
                     data-cy="certificate-tab-div-1"
                 >
                     <div className="no-print" data-cy="certificate-tab-div-2">
                         <div
-                            className="mb-4 flex flex-wrap items-center justify-between gap-3"
+                            className="mb-5 flex flex-wrap items-center justify-between gap-3"
                             data-cy="certificate-tab-div-3"
                         >
                             <div data-cy="certificate-tab-div-4">
                                 <h3
-                                    className="text-sm font-semibold text-ink"
+                                    className="text-base font-bold text-ink"
                                     data-cy="certificate-tab-h3-certificate-of-completion"
                                 >
                                     Certificate of completion
                                 </h3>
                                 <p
-                                    className="text-xs text-neutral-500"
+                                    className="mt-0.5 text-sm text-neutral-500"
                                     data-cy="certificate-tab-p-6"
                                 >
                                     {issued
@@ -96,46 +99,52 @@ export default function CertificateTab({
                                 </p>
                             </div>
                             <div
-                                className="flex gap-2"
+                                className="flex flex-wrap gap-2"
                                 data-cy="certificate-tab-div-7"
                             >
-                                <Button
-                                    variant="secondary"
-                                    size="sm"
-                                    icon={Printer}
+                                <button
+                                    type="button"
                                     onClick={handlePrint}
                                     disabled={!issued || printing}
+                                    className={PILL_SECONDARY}
                                     data-cy="certificate-tab-button-print"
                                 >
+                                    <Printer size={16} />
                                     Print
-                                </Button>
+                                </button>
                                 {doc.verificationUrl && (
-                                    <Button
-                                        variant="secondary"
-                                        size="sm"
-                                        icon={ExternalLink}
-                                        onClick={() => window.open(doc.verificationUrl as string, '_blank', 'noopener')}
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            window.open(
+                                                doc.verificationUrl as string,
+                                                '_blank',
+                                                'noopener',
+                                            )
+                                        }
+                                        className={PILL_SECONDARY}
                                         data-cy="certificate-tab-button-view-public"
                                     >
+                                        <ExternalLink size={16} />
                                         View public certificate
-                                    </Button>
+                                    </button>
                                 )}
-                                <Button
-                                    variant="primary"
-                                    size="sm"
-                                    icon={RefreshCw}
+                                <button
+                                    type="button"
                                     onClick={() => setIssueOpen(true)}
                                     disabled={!canIssue}
+                                    className={PILL_PRIMARY}
                                     data-cy="certificate-tab-button-generate"
                                 >
+                                    <RefreshCw size={16} />
                                     {issued ? 'Reissue' : 'Issue'}
-                                </Button>
+                                </button>
                             </div>
                         </div>
 
                         {!canIssue && (
                             <div
-                                className="mb-4 rounded-md bg-warning-50 px-3.5 py-2.5 text-xs text-warning-800"
+                                className="mb-5 rounded-2xl bg-warning-50 px-4 py-3 text-sm font-medium text-warning-800"
                                 data-cy="certificate-tab-div-certificate-can-only-be-generated-once"
                             >
                                 Certificate can only be issued once the trainee
@@ -149,7 +158,7 @@ export default function CertificateTab({
                         )}
 
                         <div
-                            className="rounded-lg border border-dashed border-neutral-300 bg-neutral-50 p-6"
+                            className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 p-6"
                             data-cy="certificate-tab-div-16"
                         >
                             <CertificateSheet
