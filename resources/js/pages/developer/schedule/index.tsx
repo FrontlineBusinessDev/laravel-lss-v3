@@ -52,36 +52,36 @@ export default function SchedulePage() {
     });
   }, [allEntries, filters]);
   return <div data-cy="index-div-1">
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" data-cy="index-div-2">
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" data-cy="index-div-2">
         <div data-cy="index-div-3">
-          <h1 className="text-xl font-semibold text-ink" data-cy="index-h1-schedule">Schedule</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-ink" data-cy="index-h1-schedule">Schedule</h1>
           <p className="text-sm text-neutral-500" data-cy="index-p-of">
             {filteredEntries.length} of {allEntries.length} training schedules · batch timelines &amp; calendar
           </p>
         </div>
-        <div className="flex rounded-md border border-neutral-200 bg-white p-0.5" data-cy="index-div-6">
-          <button onClick={() => setView('timeline')} className={cn('flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-medium transition-colors', view === 'timeline' ? 'bg-brand-500 text-white' : 'text-neutral-500 hover:bg-neutral-100')} data-cy="index-button-set-view">
-            <GanttChartSquare size={13} data-cy="index-gantt-chart-square-8" /> Timeline
+        <div className="flex rounded-pill border border-neutral-200 bg-white p-1" data-cy="index-div-6">
+          <button onClick={() => setView('timeline')} className={cn('flex h-10 items-center gap-2 rounded-pill px-4 text-sm font-bold transition-colors', view === 'timeline' ? 'bg-brand-500 text-white' : 'text-neutral-500 hover:bg-brand-50')} data-cy="index-button-set-view">
+            <GanttChartSquare size={16} data-cy="index-gantt-chart-square-8" /> Timeline
           </button>
-          <button onClick={() => setView('calendar')} className={cn('flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-medium transition-colors', view === 'calendar' ? 'bg-brand-500 text-white' : 'text-neutral-500 hover:bg-neutral-100')} data-cy="index-button-set-view-2">
-            <CalendarDays size={13} data-cy="index-calendar-days-10" /> Calendar
+          <button onClick={() => setView('calendar')} className={cn('flex h-10 items-center gap-2 rounded-pill px-4 text-sm font-bold transition-colors', view === 'calendar' ? 'bg-brand-500 text-white' : 'text-neutral-500 hover:bg-brand-50')} data-cy="index-button-set-view-2">
+            <CalendarDays size={16} data-cy="index-calendar-days-10" /> Calendar
           </button>
         </div>
       </div>
 
       <ScheduleFilters filters={filters} onChange={setFilters} options={filterOptions} data-cy="index-schedule-filters-set-filters" />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_280px]" data-cy="index-div-12">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_320px]" data-cy="index-div-12">
         <div className="min-w-0" data-cy="schedule-year-view">
           {view === 'timeline' ? <YearlyTimeline entries={filteredEntries} year={year} onYearChange={setYear} onSelect={setSelected} data-cy="index-yearly-timeline-set-selected" /> : <YearlyCalendarView entries={filteredEntries} year={year} onYearChange={setYear} onSelect={setSelected} data-cy="index-yearly-calendar-view-set-selected" />}
 
           {/* School color legend */}
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-neutral-200 bg-white p-3" data-cy="index-div-16">
-            <span className="text-[11px] font-medium text-neutral-500" data-cy="index-span-school-color-key">School color key:</span>
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-neutral-200 bg-white p-4" data-cy="index-div-16">
+            <span className="text-xs font-bold text-neutral-500" data-cy="index-span-school-color-key">School color key:</span>
             {filterOptions.schools.map(school => {
             const color = getSchoolColor(school);
-            return <span key={school} className="flex items-center gap-1 text-[11px] text-neutral-600" data-cy="index-span-18">
-                  <span className="h-2 w-2 rounded-full" style={{
+            return <span key={school} className="flex items-center gap-1.5 text-xs font-semibold text-neutral-600" data-cy="index-span-18">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{
                 backgroundColor: color.solid
               }} data-cy="index-span-19" />
                   {school}

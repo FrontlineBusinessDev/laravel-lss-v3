@@ -37,7 +37,7 @@ export function ScheduleFilters({
   };
 }) {
   const hasActive = filters.schools.length + filters.programs.length + filters.batches.length + filters.industries.length + filters.statuses.length > 0;
-  return <div className="mb-3 flex flex-col gap-2 rounded-lg border border-neutral-200 bg-white p-3 sm:flex-row sm:flex-wrap sm:items-center" data-cy="schedule-filters-div-1">
+  return <div className="mb-4 flex flex-col gap-2 rounded-2xl border border-neutral-200 bg-white p-3.5 sm:flex-row sm:flex-wrap sm:items-center" data-cy="schedule-filters-div-1">
       <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap" data-cy="schedule-filters-div-2">
         <MultiSelectDropdown options={options.schools} value={filters.schools} placeholder="School" onChange={v => onChange({
         ...filters,
@@ -63,7 +63,7 @@ export function ScheduleFilters({
         });
       }} className="sm:w-32" data-cy="schedule-filter-status" />
       </div>
-      {hasActive && <button onClick={() => onChange(EMPTY_FILTERS)} className="flex h-9 items-center gap-1 rounded-md px-2 text-xs font-medium text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-700" data-cy="schedule-filters-button-change">
+      {hasActive && <button onClick={() => onChange(EMPTY_FILTERS)} className="flex h-10 items-center gap-1 rounded-pill px-3 text-sm font-bold text-brand-600 transition-colors hover:bg-brand-50 hover:text-brand-700" data-cy="schedule-filters-button-change">
           <X size={13} data-cy="schedule-filters-x-9" />
           Clear filters
         </button>}
