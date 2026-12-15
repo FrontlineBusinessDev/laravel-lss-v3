@@ -132,6 +132,11 @@ export function BoardCalendar({
                                     {formatShortDate(e.start)} –{' '}
                                     {formatShortDate(e.end)}
                                 </span>
+                                <span className="block truncate text-xs font-semibold text-neutral-500">
+                                    {e.primarySchool}
+                                    {e.schoolCounts.length > 1 &&
+                                        ` +${e.schoolCounts.length - 1} more`}
+                                </span>
                             </span>
                             <span className="text-xs font-bold text-neutral-500">
                                 {e.trainees.length} trainees
