@@ -233,7 +233,7 @@ map.set(
                     className="flex flex-col gap-4 lg:sticky lg:top-4"
                     aria-label="Summary and details"
                 >
-                    <SummaryPanel entries={filteredEntries} />
+                    <SummaryPanel entries={filteredEntries} tab={colorBy} onTabChange={setColorBy} />
                     <BatchDetailPanel
                         entry={selected}
                         onClose={() => setSelected(null)}

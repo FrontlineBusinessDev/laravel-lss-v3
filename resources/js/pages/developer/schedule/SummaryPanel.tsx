@@ -5,11 +5,20 @@ import type { ScheduleEntry } from './scheduleUtils';
 import { getSchoolColor } from './scheduleUtils';
 type GroupTab = 'school' | 'program';
 export function SummaryPanel({
-  entries
+  entries,
+  tab: controlledTab,
+  onTabChange
 }: {
   entries: ScheduleEntry[];
+  tab?: GroupTab;
+  onTabChange?: (t: GroupTab) => void;
 }) {
-  const [tab, setTab] = useState<GroupTab>('school');
+  const [localTab, setLocalTab] = useState<GroupTab>('school');
+  const tab = controlledTab ?? localTab;
+  const setTab = (t: GroupTab) => {
+    setLocalTab(t);
+    onTabChange?.(t);
+  };
   const activeEntries = useMemo(() => entries.filter(e => e.status === 'active'), [entries]);
   const bySchool = useMemo(() => {
     const map = new Map<string, number>();
