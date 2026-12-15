@@ -1,7 +1,8 @@
+import { Link, usePage } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+import React from 'react';
 import { usePermission } from '@/hooks/use-permissions';
 import { cn } from '@/lib/utils';
-import { Link, usePage } from '@inertiajs/react';
-import React, { ReactNode } from 'react';
 
 interface LayoutProps {
     children: ReactNode;
@@ -16,8 +17,14 @@ const NAV_LINKS = [
         permission: 'manage evaluation',
     },
     {
+        id: 'Self Assessment',
+        label: 'Self Assessment',
+        href: '/evaluation/self-questionnaire',
+        permission: 'manage evaluation',
+    },
+    {
         id: 'Trainer Questionnaire',
-        label: 'Trainer Questionnaire',
+        label: 'Trainer / Program Assessment',
         href: '/evaluation/trainer-questionnaire',
         permission: 'manage evaluation',
     },
@@ -51,8 +58,8 @@ export default function EvaluationPrimaryLayout({
                             className="mt-1 mb-5 text-sm text-neutral-500"
                             data-cy="settings-primary-layout-p-manage-user-accounts-partner-schools-and"
                         >
-                            Trainee-to-trainer and participant-to-speaker
-                            feedback questionnaires
+                            Trainee self-assessment, trainee-to-trainer and
+                            participant-to-speaker feedback questionnaires
                         </p>
                     </div>
                     <div>{actionNode}</div>
@@ -63,9 +70,13 @@ export default function EvaluationPrimaryLayout({
                 >
                     {NAV_LINKS.map((link) => {
                         // 2. Filter tabs out dynamically based on user permissions
-                        if (!can(link.permission)) return null;
+                        if (!can(link.permission)) {
+return null;
+}
+
                         // 3. Determine if the link is currently active
                         const isActive = url.startsWith(link.href);
+
                         return (
                             <Link
                                 key={link.id}

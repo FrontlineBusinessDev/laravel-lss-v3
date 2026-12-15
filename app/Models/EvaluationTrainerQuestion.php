@@ -25,6 +25,12 @@ class EvaluationTrainerQuestion extends Model
         return $this->hasMany(TrainerEvaluationAnswer::class, 'question_id');
     }
 
+    /** Answers given on this question in trainee self-assessments (kind = 'self'). */
+    public function selfAnswers(): HasMany
+    {
+        return $this->hasMany(SelfAssessmentAnswer::class, 'question_id');
+    }
+
     public function batchSettings(): HasMany
     {
         return $this->hasMany(EvaluationTrainerQuestionBatch::class, 'question_id');

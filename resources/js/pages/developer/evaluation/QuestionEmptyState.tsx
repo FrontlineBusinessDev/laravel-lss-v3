@@ -4,6 +4,11 @@ const IDEAS = {
         'Gives hands-on exercises and examples',
         'Is available for questions and feedback',
     ],
+    self: [
+        'I can explain what I learned to others',
+        'I complete my tasks on time',
+        'I ask for help when I am stuck',
+    ],
     seminar: [
         'The speaker was knowledgeable and engaging',
         'The topic was relevant to my work',
@@ -14,11 +19,11 @@ const IDEAS = {
 /** Empty set: tap a suggestion to add it as a rated 1–5 question. */
 export function QuestionEmptyState({
     setName,
-    isTrainer,
+    kind,
     onPick,
 }: {
     setName: string;
-    isTrainer: boolean;
+    kind: 'Trainer' | 'Self' | 'Seminar';
     onPick: (text: string) => void;
 }) {
     return (
@@ -30,7 +35,7 @@ export function QuestionEmptyState({
                 Use Add question, or tap a suggestion to add it to "{setName}".
             </p>
             <div className="flex flex-wrap justify-center gap-2">
-                {IDEAS[isTrainer ? 'trainer' : 'seminar'].map((text) => (
+                {IDEAS[kind.toLowerCase() as keyof typeof IDEAS].map((text) => (
                     <button
                         key={text}
                         type="button"

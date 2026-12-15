@@ -101,3 +101,18 @@ export interface TrainerEvaluationSubmission {
         text_answer?: string | null;
     }>;
 }
+
+/** Response shape for GET /trainee/evaluations/self-assessment. */
+export interface SelfAssessmentState {
+    has_batch: boolean;
+    submitted: boolean;
+    submitted_at: string | null;
+    total_score: number | null;
+    questions: TrainerEvaluationQuestion[];
+}
+
+/** Payload shape for POST /trainee/evaluations/self-assessment. */
+export interface SelfAssessmentSubmission {
+    remarks: string | null;
+    answers: TrainerEvaluationSubmission['answers'];
+}

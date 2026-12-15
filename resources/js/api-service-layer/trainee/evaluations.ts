@@ -4,6 +4,8 @@
  */
 
 import type {
+    SelfAssessmentState,
+    SelfAssessmentSubmission,
     TrainerEvaluationGateway,
     TrainerEvaluationQuestion,
     TrainerEvaluationSubmission,
@@ -23,4 +25,15 @@ export const traineeEvaluationsService = {
         payload: TrainerEvaluationSubmission,
     ): Promise<void> =>
         unwrap<void>(await http.post('/trainee/evaluations', payload)),
+};
+
+export const traineeSelfAssessmentService = {
+    show: async (): Promise<SelfAssessmentState> =>
+        unwrap<SelfAssessmentState>(
+            await http.get('/trainee/evaluations/self-assessment'),
+        ),
+    submit: async (payload: SelfAssessmentSubmission): Promise<void> =>
+        unwrap<void>(
+            await http.post('/trainee/evaluations/self-assessment', payload),
+        ),
 };

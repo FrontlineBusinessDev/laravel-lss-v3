@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { evaluationBatchConfigService } from '@/api-service-layer/admin/evaluation';
+import type { EvaluationBankKind } from '@/api-service-layer/admin/evaluation';
 import { useToast } from '@/components/Toast';
 import { cn } from '@/lib/utils';
 import type { EvaluationBatchOption } from '@/types/modules/evaluation/evaluation';
@@ -12,6 +13,7 @@ const GHOST =
     'h-10 rounded-pill border border-neutral-200 bg-white px-4 text-[13px] font-bold text-ink hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-40';
 
 interface Props {
+    kind: EvaluationBankKind;
     batch: EvaluationBatchOption | null;
     onBatchChange: (batch: EvaluationBatchOption) => void;
     sets: Array<{ id: number; name: string }>;
@@ -25,6 +27,7 @@ interface Props {
 
 /** "Configure for batch": pick a batch, choose its program, enable/disable a whole set. */
 export function BatchConfigBar({
+    kind,
     batch,
     onBatchChange,
     sets,
@@ -40,8 +43,8 @@ export function BatchConfigBar({
     const [busy, setBusy] = useState(false);
 
     const { data: batches = [] } = useQuery({
-        queryKey: ['evaluation-config-batches', search],
-        queryFn: () => evaluationBatchConfigService.batches(search),
+        queryKey: ['evaluation-config-batches', kind, search],
+        queryFn: () => evaluationBatchConfigService.batches(search, kind),
     });
 
     useEffect(() => {
@@ -83,6 +86,7 @@ export function BatchConfigBar({
                 const updated = await evaluationBatchConfigService.setProgram(
                     batch.id,
                     setId,
+                    kind,
                 );
                 onBatchChange(updated);
                 await queryClient.invalidateQueries({
@@ -104,6 +108,7 @@ export function BatchConfigBar({
                     selectedSetId,
                     batch.id,
                     enabled,
+                    kind,
                 ),
             enabled ? 'All questions enabled.' : 'All questions disabled.',
         );

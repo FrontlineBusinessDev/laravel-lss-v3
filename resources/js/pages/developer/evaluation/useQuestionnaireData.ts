@@ -8,10 +8,13 @@ import type {
 } from '@/types/modules/evaluation/evaluation';
 import type { Question } from './QuestionRow';
 
+export type QuestionnaireCategory = 'Trainer' | 'Self' | 'Seminar';
+
 /** Sets, questions, filters and per-batch derived state for the questionnaire tabs. */
-export function useQuestionnaireData(category: 'Trainer' | 'Seminar') {
+export function useQuestionnaireData(category: QuestionnaireCategory) {
     const queryClient = useQueryClient();
-    const isTrainer = category === 'Trainer';
+    const isTrainer = category !== 'Seminar';
+    const kind = category === 'Self' ? 'self' : 'trainer';
     const [selected, setSelected] = useState<number | string | null>(null);
     const [search, setSearch] = useState('');
     const [status, setStatus] = useState('');
@@ -20,7 +23,7 @@ export function useQuestionnaireData(category: 'Trainer' | 'Seminar') {
         queryKey: ['evaluation-question-categories', category],
         queryFn: () =>
             isTrainer
-                ? evaluationQuestionCategoriesService.trainerCategories()
+                ? evaluationQuestionCategoriesService.trainerCategories(kind)
                 : evaluationQuestionCategoriesService.seminarCategories(),
     });
 
@@ -63,10 +66,13 @@ export function useQuestionnaireData(category: 'Trainer' | 'Seminar') {
         ],
         queryFn: async (): Promise<Question[]> =>
             isTrainer
-                ? await evaluationQuestionCategoriesService.trainerForCategory({
-                      academic_industry_id: Number(currentSelected),
-                      batch_id: batch?.id,
-                  })
+                ? await evaluationQuestionCategoriesService.trainerForCategory(
+                      {
+                          academic_industry_id: Number(currentSelected),
+                          batch_id: batch?.id,
+                      },
+                      kind,
+                  )
                 : await evaluationQuestionCategoriesService.seminarForCategory({
                       category: String(currentSelected),
                   }),

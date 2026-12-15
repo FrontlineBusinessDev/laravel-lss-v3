@@ -8,6 +8,7 @@ use App\Models\Batches;
 use App\Models\EvaluationTrainerQuestion;
 use App\Models\EvaluationTrainerQuestionBatch;
 use App\Support\Statuses;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,12 +20,17 @@ use Illuminate\Validation\Rule;
  * permission:manage evaluation, see routes/web.php). Trainees use these
  * questions to assess the trainer(s) who supervised their required hours.
  * Plain BaseController CRUD, mirroring BehavioralQuestionController.
+ * Subclassed by EvaluationSelfQuestionnaire, which serves the same bank for
+ * trainee self-assessment questions (`kind` = 'self').
  */
 class EvaluationTrainerQuestionnaire extends BaseController
 {
     protected string $model = EvaluationTrainerQuestion::class;
 
     protected string $view = 'developer/evaluation/trainer-questionnaire/index';
+
+    /** Which half of the shared question bank this controller serves ('trainer' | 'self'). */
+    protected string $kind = 'trainer';
 
     protected array $searchable = ['question'];
 
@@ -39,6 +45,11 @@ class EvaluationTrainerQuestionnaire extends BaseController
     protected array $activeColumns = ['id', 'question', 'section', 'type', 'order', 'is_critical', 'status'];
 
     protected array $inUseRelations = ['answers'];
+
+    protected function newQuery(): Builder
+    {
+        return parent::newQuery()->where('app_evaluation_trainer_questions.kind', $this->kind);
+    }
 
     protected function storeRules(): array
     {
@@ -63,6 +74,7 @@ class EvaluationTrainerQuestionnaire extends BaseController
     {
         if ($model === null) {
             $validated['created_by'] = auth()->id();
+            $validated['kind'] = $this->kind;
         }
 
         return $validated;
@@ -75,7 +87,7 @@ class EvaluationTrainerQuestionnaire extends BaseController
      */
     public function categories(): JsonResponse
     {
-        $inUse = EvaluationTrainerQuestion::query()
+        $inUse = $this->newQuery()
             ->whereNotNull('academic_industry_id')
             ->join('app_settings_academic_industry', 'app_settings_academic_industry.id', '=', 'app_evaluation_trainer_questions.academic_industry_id')
             ->distinct()
@@ -103,7 +115,7 @@ class EvaluationTrainerQuestionnaire extends BaseController
             'status' => ['nullable', Rule::in(Statuses::all())],
         ]);
 
-        $questions = EvaluationTrainerQuestion::query()
+        $questions = $this->newQuery()
             ->where('academic_industry_id', $validated['academic_industry_id'])
             ->when(
                 $validated['search'] ?? null,
@@ -174,7 +186,7 @@ class EvaluationTrainerQuestionnaire extends BaseController
             'enabled' => ['required', 'boolean'],
         ]);
 
-        $question = EvaluationTrainerQuestion::query()->findOrFail($id);
+        $question = $this->newQuery()->findOrFail($id);
 
         EvaluationTrainerQuestionBatch::query()->updateOrCreate(
             ['question_id' => $question->id, 'batch_id' => $validated['batch_id']],
@@ -193,7 +205,7 @@ class EvaluationTrainerQuestionnaire extends BaseController
             'enabled' => ['required', 'boolean'],
         ]);
 
-        $ids = EvaluationTrainerQuestion::query()
+        $ids = $this->newQuery()
             ->where('academic_industry_id', $validated['academic_industry_id'])
             ->where('status', Statuses::ACTIVE)
             ->pluck('id');

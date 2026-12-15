@@ -54,7 +54,7 @@ class EvaluationViewController extends Controller implements HasMiddleware
      */
     public function metrics(Request $request): mixed
     {
-        $activeTrainerQuestions = EvaluationTrainerQuestion::query()->where('status', Statuses::ACTIVE)->count();
+        $activeTrainerQuestions = EvaluationTrainerQuestion::query()->where('kind', 'trainer')->where('status', Statuses::ACTIVE)->count();
         $activeSeminarQuestions = EvaluationSeminarQuestion::query()->where('status', Statuses::ACTIVE)->count();
 
         $trainerEvaluations = TrainerEvaluation::query()->whereNotNull('submitted_at');

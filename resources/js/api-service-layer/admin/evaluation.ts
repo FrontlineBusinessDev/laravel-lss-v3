@@ -40,6 +40,13 @@ const trainerCrud = createCrudResource<
     baseUrl: '/evaluation/trainer-questionnaire',
 });
 
+const selfCrud = createCrudResource<
+    EvaluationTrainerQuestion,
+    EvaluationQuestionInput
+>({
+    baseUrl: '/evaluation/self-questionnaire',
+});
+
 const seminarCrud = createCrudResource<
     EvaluationSeminarQuestion,
     EvaluationQuestionInput
@@ -53,6 +60,22 @@ export const evaluationTrainerQuestionsService = {
     archive: trainerCrud.archive,
     restore: trainerCrud.restore,
     delete: trainerCrud.delete,
+};
+
+export const evaluationSelfQuestionsService = {
+    create: selfCrud.create,
+    update: selfCrud.update,
+    archive: selfCrud.archive,
+    restore: selfCrud.restore,
+    delete: selfCrud.delete,
+};
+
+/** Which half of the program-based question bank an endpoint targets. */
+export type EvaluationBankKind = 'trainer' | 'self';
+
+const BANK_BASE: Record<EvaluationBankKind, string> = {
+    trainer: '/evaluation/trainer-questionnaire',
+    self: '/evaluation/self-questionnaire',
 };
 
 export const evaluationSeminarQuestionsService = {
@@ -116,24 +139,27 @@ export const evaluationOverviewService = {
 };
 
 export const evaluationQuestionCategoriesService = {
-    trainerCategories: async (): Promise<EvaluationTrainerCategories> =>
+    trainerCategories: async (
+        kind: EvaluationBankKind = 'trainer',
+    ): Promise<EvaluationTrainerCategories> =>
         unwrap<EvaluationTrainerCategories>(
-            await http.get('/evaluation/trainer-questionnaire/categories'),
+            await http.get(`${BANK_BASE[kind]}/categories`),
         ),
     seminarCategories: async (): Promise<string[]> =>
         unwrap<string[]>(
             await http.get('/evaluation/seminar-questionnaire/categories'),
         ),
-    trainerForCategory: async (params: {
-        academic_industry_id: number;
-        batch_id?: number;
-        search?: string;
-        status?: string;
-    }): Promise<EvaluationTrainerQuestion[]> =>
+    trainerForCategory: async (
+        params: {
+            academic_industry_id: number;
+            batch_id?: number;
+            search?: string;
+            status?: string;
+        },
+        kind: EvaluationBankKind = 'trainer',
+    ): Promise<EvaluationTrainerQuestion[]> =>
         unwrap<EvaluationTrainerQuestion[]>(
-            await http.get('/evaluation/trainer-questionnaire/for-category', {
-                params,
-            }),
+            await http.get(`${BANK_BASE[kind]}/for-category`, { params }),
         ),
     seminarForCategory: async (params: {
         category: string;
@@ -162,21 +188,23 @@ export const evaluationAccessOverrideService = {
         ),
 };
 
-const TRAINER_BASE = '/evaluation/trainer-questionnaire';
-
 /** Per-batch question switches and the batch → program assignment. */
 export const evaluationBatchConfigService = {
-    batches: async (q = ''): Promise<EvaluationBatchOption[]> =>
+    batches: async (
+        q = '',
+        kind: EvaluationBankKind = 'trainer',
+    ): Promise<EvaluationBatchOption[]> =>
         unwrap<EvaluationBatchOption[]>(
-            await http.get(`${TRAINER_BASE}/batches`, { params: { q } }),
+            await http.get(`${BANK_BASE[kind]}/batches`, { params: { q } }),
         ),
     toggle: async (
         questionId: number,
         batchId: number,
         enabled: boolean,
+        kind: EvaluationBankKind = 'trainer',
     ): Promise<void> =>
         unwrap<void>(
-            await http.patch(`${TRAINER_BASE}/${questionId}/batch-toggle`, {
+            await http.patch(`${BANK_BASE[kind]}/${questionId}/batch-toggle`, {
                 batch_id: batchId,
                 enabled,
             }),
@@ -185,9 +213,10 @@ export const evaluationBatchConfigService = {
         academicIndustryId: number,
         batchId: number,
         enabled: boolean,
+        kind: EvaluationBankKind = 'trainer',
     ): Promise<void> =>
         unwrap<void>(
-            await http.post(`${TRAINER_BASE}/batch-toggle-all`, {
+            await http.post(`${BANK_BASE[kind]}/batch-toggle-all`, {
                 academic_industry_id: academicIndustryId,
                 batch_id: batchId,
                 enabled,
@@ -196,9 +225,10 @@ export const evaluationBatchConfigService = {
     setProgram: async (
         batchId: number,
         academicIndustryId: number,
+        kind: EvaluationBankKind = 'trainer',
     ): Promise<EvaluationBatchOption> =>
         unwrap<EvaluationBatchOption>(
-            await http.patch(`${TRAINER_BASE}/batch-program`, {
+            await http.patch(`${BANK_BASE[kind]}/batch-program`, {
                 batch_id: batchId,
                 academic_industry_id: academicIndustryId,
             }),

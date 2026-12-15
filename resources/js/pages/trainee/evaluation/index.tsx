@@ -1,25 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, ClipboardCheck } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { traineeEvaluationsService } from '@/api-service-layer/trainee/evaluations';
 import { Button } from '@/components/Button';
 import { Modal } from '@/components/Modal';
-import { RatingStars } from '@/components/RatingStars';
 import { useToast } from '@/components/Toast';
 import TraineeLayout from '@/layouts/trainee/TraineeLayout';
-import { traineeEvaluationsService } from '@/api-service-layer/trainee/evaluations';
 import type {
     EvaluationTrainerOption,
     TrainerEvaluationGateway,
     TrainerEvaluationQuestion,
 } from '@/types/modules/evaluation/trainer-evaluation';
-
-function groupBySection(questions: TrainerEvaluationQuestion[]) {
-    const map = new Map<string, TrainerEvaluationQuestion[]>();
-    questions.forEach((q) => {
-        if (!map.has(q.section)) map.set(q.section, []);
-        map.get(q.section)!.push(q);
-    });
-    return Array.from(map.entries());
-}
+import { EvaluationQuestionFields } from './EvaluationQuestionFields';
+import { SelfAssessmentCard } from './SelfAssessmentCard';
 
 export default function TraineeEvaluationPage() {
     const { showToast } = useToast();
@@ -27,7 +19,6 @@ export default function TraineeEvaluationPage() {
     const [loadError, setLoadError] = useState(false);
     const [gateway, setGateway] = useState<TrainerEvaluationGateway | null>(null);
     const [questions, setQuestions] = useState<TrainerEvaluationQuestion[]>([]);
-    const sections = useMemo(() => groupBySection(questions), [questions]);
 
     function reload() {
         setLoading(true);
@@ -63,18 +54,25 @@ export default function TraineeEvaluationPage() {
     }
 
     async function submit() {
-        if (!formFor) return;
+        if (!formFor) {
+return;
+}
+
         const unansweredRatings = questions.filter(
             (q) => q.type === 'rating' && !draftScores[q.id],
         );
         const unansweredText = questions.filter(
             (q) => q.type === 'text' && !draftTexts[q.id]?.trim(),
         );
+
         if (unansweredRatings.length > 0 || unansweredText.length > 0) {
             showToast('Answer every question before submitting.', 'error');
+
             return;
         }
+
         setSaving(true);
+
         try {
             await traineeEvaluationsService.submit({
                 trainer_id: formFor.id,
@@ -100,9 +98,13 @@ export default function TraineeEvaluationPage() {
 
     return (
         <TraineeLayout
-            title="Trainer Evaluation"
-            description="Evaluate the trainer(s) who supervised you during your program."
+            title="Evaluation"
+            description="Assess your own progress, then evaluate the trainer(s) who supervised you."
         >
+            <SelfAssessmentCard />
+            <h2 className="mt-6 mb-3 text-lg font-extrabold text-ink">
+                Trainer / program assessment
+            </h2>
             {loading && (
                 <div className="rounded-lg border border-dashed border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500">
                     Loading...
@@ -184,66 +186,17 @@ export default function TraineeEvaluationPage() {
                 {formFor && (
                     <>
                         <div className="mb-5 flex flex-col gap-5">
-                            {sections.map(([section, qs]) => (
-                                <div key={section}>
-                                    <div className="mb-2 text-xs font-semibold tracking-wide text-brand-600 uppercase">
-                                        {section}
-                                    </div>
-                                    <div className="flex flex-col gap-2.5">
-                                        {qs.map((q, i) => (
-                                            <div key={q.id}>
-                                                {q.type === 'rating' ? (
-                                                    <div className="flex items-center justify-between gap-3 rounded-md border border-neutral-200 p-3">
-                                                        <span className="text-sm text-ink">
-                                                            <span className="mr-1.5 text-neutral-400">
-                                                                {i + 1}.
-                                                            </span>
-                                                            {q.question}
-                                                        </span>
-                                                        <RatingStars
-                                                            value={draftScores[q.id] ?? 0}
-                                                            onChange={(v) =>
-                                                                setDraftScores((prev) => ({
-                                                                    ...prev,
-                                                                    [q.id]: v,
-                                                                }))
-                                                            }
-                                                            size={18}
-                                                        />
-                                                    </div>
-                                                ) : (
-                                                    <div className="rounded-md border border-neutral-200 p-3">
-                                                        <label className="mb-1.5 block text-sm text-ink">
-                                                            <span className="mr-1.5 text-neutral-400">
-                                                                {i + 1}.
-                                                            </span>
-                                                            {q.question}
-                                                        </label>
-                                                        <textarea
-                                                            rows={2}
-                                                            value={draftTexts[q.id] ?? ''}
-                                                            onChange={(e) =>
-                                                                setDraftTexts((prev) => ({
-                                                                    ...prev,
-                                                                    [q.id]: e.target.value,
-                                                                }))
-                                                            }
-                                                            placeholder="Write your response..."
-                                                            className="w-full resize-none rounded-md border border-neutral-200 bg-white px-2.5 py-2 text-sm text-ink transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
-                                                        />
-                                                    </div>
-                                                )}
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            ))}
-                            {questions.length === 0 && (
-                                <div className="rounded-md border border-dashed border-neutral-200 p-6 text-center text-sm text-neutral-500">
-                                    No active questions yet. Please check
-                                    back later.
-                                </div>
-                            )}
+                            <EvaluationQuestionFields
+                                questions={questions}
+                                scores={draftScores}
+                                texts={draftTexts}
+                                onScore={(id, v) =>
+                                    setDraftScores((prev) => ({ ...prev, [id]: v }))
+                                }
+                                onText={(id, v) =>
+                                    setDraftTexts((prev) => ({ ...prev, [id]: v }))
+                                }
+                            />
 
                             <div>
                                 <label className="mb-1.5 block text-xs font-semibold tracking-wide text-neutral-500 uppercase">

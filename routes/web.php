@@ -16,6 +16,7 @@ use App\Http\Controllers\v1\Developer\Dashboard\DashboardController;
 use App\Http\Controllers\v1\Developer\Developer\SystemLogController;
 use App\Http\Controllers\v1\Developer\Documents\DocumentsController;
 use App\Http\Controllers\v1\Developer\Evaluation\EvaluationSeminarQuestionnaire;
+use App\Http\Controllers\v1\Developer\Evaluation\EvaluationSelfQuestionnaire;
 use App\Http\Controllers\v1\Developer\Evaluation\EvaluationTrainerQuestionnaire;
 use App\Http\Controllers\v1\Developer\Evaluation\EvaluationViewController;
 use App\Http\Controllers\v1\Developer\JobRunController;
@@ -74,6 +75,7 @@ use App\Http\Controllers\v1\Trainee\Announcements\AnnouncementsController as Tra
 use App\Http\Controllers\v1\Trainee\Biometrics\BiometricsController as TraineeBiometricsController;
 use App\Http\Controllers\v1\Trainee\Dashboard\DashboardController as TraineeDashboardController;
 use App\Http\Controllers\v1\Trainee\Evaluations\EvaluationsController as TraineeEvaluationsController;
+use App\Http\Controllers\v1\Trainee\Evaluations\SelfAssessmentController as TraineeSelfAssessmentController;
 use App\Http\Controllers\v1\Trainee\Leave\LeaveController as TraineeLeaveController;
 use App\Http\Controllers\v1\Trainee\MyInfo\MyInfoController as TraineeMyInfoController;
 use App\Http\Controllers\v1\Trainee\Payments\PaymentsController as TraineeSelfPaymentsController;
@@ -343,6 +345,13 @@ Route::middleware('auth')->group(function () {
         Route::patch('/evaluation/trainer-questionnaire/batch-program', [EvaluationTrainerQuestionnaire::class, 'setBatchProgram'])->name('evaluation.trainer-questionnaire.batch-program');
         Route::patch('/evaluation/trainer-questionnaire/{id}/batch-toggle', [EvaluationTrainerQuestionnaire::class, 'toggleBatch'])->whereNumber('id')->name('evaluation.trainer-questionnaire.batch-toggle');
         Route::crudModule('/evaluation/trainer-questionnaire', EvaluationTrainerQuestionnaire::class, 'evaluation.trainer-questionnaire');
+        Route::get('/evaluation/self-questionnaire/categories', [EvaluationSelfQuestionnaire::class, 'categories'])->name('evaluation.self-questionnaire.categories');
+        Route::get('/evaluation/self-questionnaire/for-category', [EvaluationSelfQuestionnaire::class, 'forCategory'])->name('evaluation.self-questionnaire.for-category');
+        Route::get('/evaluation/self-questionnaire/batches', [EvaluationSelfQuestionnaire::class, 'batches'])->name('evaluation.self-questionnaire.batches');
+        Route::post('/evaluation/self-questionnaire/batch-toggle-all', [EvaluationSelfQuestionnaire::class, 'toggleAllBatch'])->name('evaluation.self-questionnaire.batch-toggle-all');
+        Route::patch('/evaluation/self-questionnaire/batch-program', [EvaluationSelfQuestionnaire::class, 'setBatchProgram'])->name('evaluation.self-questionnaire.batch-program');
+        Route::patch('/evaluation/self-questionnaire/{id}/batch-toggle', [EvaluationSelfQuestionnaire::class, 'toggleBatch'])->whereNumber('id')->name('evaluation.self-questionnaire.batch-toggle');
+        Route::crudModule('/evaluation/self-questionnaire', EvaluationSelfQuestionnaire::class, 'evaluation.self-questionnaire');
         Route::get('/evaluation/seminar-questionnaire/categories', [EvaluationSeminarQuestionnaire::class, 'categories'])->name('evaluation.seminar-questionnaire.categories');
         Route::get('/evaluation/seminar-questionnaire/for-category', [EvaluationSeminarQuestionnaire::class, 'forCategory'])->name('evaluation.seminar-questionnaire.for-category');
         Route::crudModule('/evaluation/seminar-questionnaire', EvaluationSeminarQuestionnaire::class, 'evaluation.seminar-questionnaire');
@@ -604,6 +613,8 @@ Route::middleware('auth')->group(function () {
                 Route::get('/gateway', [TraineeEvaluationsController::class, 'gateway'])->name('gateway');
                 Route::get('/questions', [TraineeEvaluationsController::class, 'activeQuestions'])->name('questions');
                 Route::post('/', [TraineeEvaluationsController::class, 'store'])->name('store');
+                Route::get('/self-assessment', [TraineeSelfAssessmentController::class, 'show'])->name('self-assessment.show');
+                Route::post('/self-assessment', [TraineeSelfAssessmentController::class, 'store'])->name('self-assessment.store');
             });
         Route::prefix('payments')->name('payments.')->group(function () {
             Route::get('/', [TraineeSelfPaymentsController::class, 'index'])->name('index');

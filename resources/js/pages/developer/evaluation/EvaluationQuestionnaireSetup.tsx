@@ -1,13 +1,12 @@
-import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import {
     evaluationBatchConfigService,
+    evaluationSelfQuestionsService,
     evaluationSeminarQuestionsService,
     evaluationTrainerQuestionsService,
 } from '@/api-service-layer/admin/evaluation';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useToast } from '@/components/Toast';
-import { PILL_PRIMARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import type {
     EvaluationSeminarQuestion,
     EvaluationTrainerQuestion,
@@ -16,15 +15,18 @@ import { BatchConfigBar } from './BatchConfigBar';
 import EvaluationQuestionModal from './EvaluationQuestionModal';
 import { QuestionEmptyState } from './QuestionEmptyState';
 import { QuestionFilterBar } from './QuestionFilterBar';
+import { QuestionnaireHeader } from './QuestionnaireHeader';
 import { QuestionPreview } from './QuestionPreview';
 import { QuestionRow } from './QuestionRow';
 import type { Question } from './QuestionRow';
+import { QuestionSections } from './QuestionSections';
 import { QuestionSetPicker } from './QuestionSetPicker';
 import { SetupProgressSteps } from './SetupProgressSteps';
 import { useQuestionnaireData } from './useQuestionnaireData';
+import type { QuestionnaireCategory } from './useQuestionnaireData';
 
 interface Props {
-    category: 'Trainer' | 'Seminar';
+    category: QuestionnaireCategory;
 }
 
 /**
@@ -34,10 +36,14 @@ interface Props {
  */
 export function EvaluationQuestionnaireSetup({ category }: Props) {
     const { showToast } = useToast();
-    const isTrainer = category === 'Trainer';
-    const service = isTrainer
-        ? evaluationTrainerQuestionsService
-        : evaluationSeminarQuestionsService;
+    // "Program-based" banks (Trainer + Self) share sets, per-batch switches and preview.
+    const isTrainer = category !== 'Seminar';
+    const kind = category === 'Self' ? 'self' : 'trainer';
+    const service = {
+        Trainer: evaluationTrainerQuestionsService,
+        Self: evaluationSelfQuestionsService,
+        Seminar: evaluationSeminarQuestionsService,
+    }[category];
 
     const [editRow, setEditRow] = useState<Question | null>(null);
     const [modalOpen, setModalOpen] = useState(false);
@@ -123,6 +129,7 @@ export function EvaluationQuestionnaireSetup({ category }: Props) {
         <div className="flex min-w-0 flex-1 basis-[440px] flex-col gap-4">
             {isTrainer && currentSelected !== null && (
                 <BatchConfigBar
+                    kind={kind}
                     batch={batch}
                     onBatchChange={setBatch}
                     knownPrograms={[
@@ -157,90 +164,67 @@ export function EvaluationQuestionnaireSetup({ category }: Props) {
                 !questionsLoading && (
                     <QuestionEmptyState
                         setName={setName}
-                        isTrainer={isTrainer}
+                        kind={category}
                         onPick={(t) => void addIdea(t)}
                     />
                 )}
-            <div className="flex flex-col gap-2.5">
-                {sections.map(([section, qs]) => (
-                    <div key={section} className="flex flex-col gap-2.5">
-                        <div className="mt-1.5 text-xs font-extrabold tracking-widest text-neutral-500 uppercase">
-                            {section}
-                        </div>
-                        {qs.map((q) => (
-                            <QuestionRow
-                                key={q.id}
-                                question={q}
-                                busy={busyId === q.id}
-                                showSwitch={isTrainer}
-                                enabled={
-                                    !!(q as EvaluationTrainerQuestion)
-                                        .enabled_for_batch
-                                }
-                                locked={locked || !batch}
-                                onSwitch={(next) =>
-                                    void act(
-                                        q,
-                                        () =>
-                                            evaluationBatchConfigService.toggle(
-                                                q.id,
-                                                batch!.id,
-                                                next,
-                                            ),
-                                        next
-                                            ? 'Question enabled for this batch.'
-                                            : 'Question disabled for this batch.',
-                                    )
-                                }
-                                onEdit={() => openModal(q)}
-                                onToggleArchive={() =>
-                                    void act(
-                                        q,
-                                        () =>
-                                            q.status === 'active'
-                                                ? service.archive(q.id)
-                                                : service.restore(q.id),
-                                        q.status === 'active'
-                                            ? 'Question archived.'
-                                            : 'Question restored.',
-                                    )
-                                }
-                                onDelete={() => setDeleteTarget(q)}
-                            />
-                        ))}
-                    </div>
-                ))}
-            </div>
+            <QuestionSections
+                sections={sections}
+                renderRow={(q) => (
+                    <QuestionRow
+                        key={q.id}
+                        question={q}
+                        busy={busyId === q.id}
+                        showSwitch={isTrainer}
+                        enabled={
+                            !!(q as EvaluationTrainerQuestion).enabled_for_batch
+                        }
+                        locked={locked || !batch}
+                        onSwitch={(next) =>
+                            void act(
+                                q,
+                                () =>
+                                    evaluationBatchConfigService.toggle(
+                                        q.id,
+                                        batch!.id,
+                                        next,
+                                        kind,
+                                    ),
+                                next
+                                    ? 'Question enabled for this batch.'
+                                    : 'Question disabled for this batch.',
+                            )
+                        }
+                        onEdit={() => openModal(q)}
+                        onToggleArchive={() =>
+                            void act(
+                                q,
+                                () =>
+                                    q.status === 'active'
+                                        ? service.archive(q.id)
+                                        : service.restore(q.id),
+                                q.status === 'active'
+                                    ? 'Question archived.'
+                                    : 'Question restored.',
+                            )
+                        }
+                        onDelete={() => setDeleteTarget(q)}
+                    />
+                )}
+            />
         </div>
     );
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h2 className="text-lg font-extrabold text-ink">
-                        {isTrainer
-                            ? 'Trainer evaluation questions'
-                            : 'Seminar evaluation questions'}
-                    </h2>
-                    <p className="mt-1 text-[13px] leading-normal text-neutral-500">
-                        {activeCount} active of {all.length} total
-                        {setName ? ` in "${setName}"` : ''} &middot; used by{' '}
-                        {isTrainer
-                            ? 'trainees to assess trainers'
-                            : 'participants to assess resource speakers'}
-                    </p>
-                </div>
-                <button
-                    type="button"
-                    className={`${PILL_PRIMARY} disabled:opacity-50`}
-                    disabled={currentSelected === null}
-                    onClick={() => openModal(null)}
-                >
-                    <Plus size={16} />
-                    Add question
-                </button>
-            </div>
+            <QuestionnaireHeader
+                category={category}
+                activeCount={activeCount}
+                total={all.length}
+                setName={setName}
+                canAdd={currentSelected !== null}
+                onAdd={() => openModal(null)}
+            />
             {isTrainer && <SetupProgressSteps done={stepsDone} />}
             <QuestionSetPicker
                 isTrainer={isTrainer}

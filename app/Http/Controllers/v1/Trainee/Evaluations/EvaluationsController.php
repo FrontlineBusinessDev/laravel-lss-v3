@@ -78,7 +78,8 @@ class EvaluationsController extends ApiController
         $trainee = $this->currentTrainee();
         $batch = $this->currentBatch($trainee);
 
-        $questions = EvaluationTrainerQuestion::where('status', Statuses::ACTIVE)
+        $questions = EvaluationTrainerQuestion::where('kind', 'trainer')
+            ->where('status', Statuses::ACTIVE)
             ->where('academic_industry_id', $batch?->academic_industry_id)
             ->enabledForBatch($batch?->id)
             ->orderBy('order')

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import {
+    evaluationSelfQuestionsService,
     evaluationSeminarQuestionsService,
     evaluationTrainerQuestionsService,
 } from '@/api-service-layer/admin/evaluation';
@@ -35,7 +36,7 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 interface Props {
-    category: 'Trainer' | 'Seminar';
+    category: 'Trainer' | 'Self' | 'Seminar';
     /** The currently-selected set's value — every new question is created under it. */
     categoryValue: number | string | null;
     /** Name of that set, shown in the subtitle. */
@@ -66,10 +67,11 @@ export default function EvaluationQuestionModal({
     const { showToast } = useToast();
     const [saving, setSaving] = useState(false);
     const isEdit = row !== null;
-    const service =
-        category === 'Trainer'
-            ? evaluationTrainerQuestionsService
-            : evaluationSeminarQuestionsService;
+    const service = {
+        Trainer: evaluationTrainerQuestionsService,
+        Self: evaluationSelfQuestionsService,
+        Seminar: evaluationSeminarQuestionsService,
+    }[category];
 
     const {
         register,
@@ -96,7 +98,7 @@ export default function EvaluationQuestionModal({
             ...(isEdit && values.order !== ''
                 ? { order: Number(values.order) }
                 : {}),
-            ...(category === 'Trainer'
+            ...(category !== 'Seminar'
                 ? { academic_industry_id: Number(categoryValue) }
                 : { category: String(categoryValue) }),
         };
@@ -151,9 +153,12 @@ export default function EvaluationQuestionModal({
                     <input
                         {...register('question')}
                         placeholder={
-                            category === 'Trainer'
-                                ? 'e.g. The trainer explains topics clearly'
-                                : 'e.g. The resource speaker was knowledgeable and engaging'
+                            {
+                                Trainer: 'e.g. The trainer explains topics clearly',
+                                Self: 'e.g. I complete my tasks on time',
+                                Seminar:
+                                    'e.g. The resource speaker was knowledgeable and engaging',
+                            }[category]
                         }
                         className={cls('question')}
                     />
