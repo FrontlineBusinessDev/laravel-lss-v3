@@ -256,7 +256,6 @@ export function PaymentTransactionModal({
                         <span className="font-medium text-neutral-700">
                             ₱{Math.max(0, outstandingBalance).toLocaleString('en-PH', { minimumFractionDigits: 2 })}
                         </span>
-                        .
                     </InfoNote>
                 )}
 
