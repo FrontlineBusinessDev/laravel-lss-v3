@@ -2,12 +2,9 @@ import { useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { CalendarMonthGrid } from './CalendarMonthGrid';
 import { CalendarYearGrid } from './CalendarYearGrid';
+import { DayEntryCard } from './DayEntryCard';
 import type { ColorBy, ScheduleEntry } from './scheduleUtils';
-import {
-    buildDayCoverageIndex,
-    formatShortDate,
-    getEntryColor,
-} from './scheduleUtils';
+import { buildDayCoverageIndex, formatShortDate } from './scheduleUtils';
 
 type Mode = 'year' | 'month';
 
@@ -110,38 +107,12 @@ export function BoardCalendar({
                 )}
                 <div className="flex flex-col gap-2">
                     {dayEntries.map((e) => (
-                        <button
+                        <DayEntryCard
                             key={e.batch.id}
-                            onClick={() => onSelect(e)}
-                            className="flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white px-3.5 py-2.5 text-left transition-colors hover:bg-brand-50"
-                            data-cy="schedule-entry-card"
-                        >
-                            <span
-                                className="h-9 w-2.5 rounded-md"
-                                style={{
-                                    backgroundColor: getEntryColor(e, colorBy)
-                                        .solid,
-                                }}
-                            />
-                            <span className="min-w-0 flex-1">
-                                <span className="block text-sm font-extrabold text-ink">
-                                    {e.batch.batch_code}
-                                </span>
-                                <span className="block truncate text-xs text-neutral-500">
-                                    {e.batch.program_type} ·{' '}
-                                    {formatShortDate(e.start)} –{' '}
-                                    {formatShortDate(e.end)}
-                                </span>
-                                <span className="block truncate text-xs font-semibold text-neutral-500">
-                                    {e.primarySchool}
-                                    {e.schoolCounts.length > 1 &&
-                                        ` +${e.schoolCounts.length - 1} more`}
-                                </span>
-                            </span>
-                            <span className="text-xs font-bold text-neutral-500">
-                                {e.trainees.length} trainees
-                            </span>
-                        </button>
+                            entry={e}
+                            colorBy={colorBy}
+                            onSelect={onSelect}
+                        />
                     ))}
                 </div>
             </div>
