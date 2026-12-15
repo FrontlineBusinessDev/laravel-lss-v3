@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { seminarService } from '@/api-service-layer/developer/seminar';
 import { RecordModal } from '@/components/table/components/RecordModal';
@@ -151,14 +152,16 @@ export default function SeminarsPage({ seminars, participants }: Props) {
             actionNode={
                 <button
                     onClick={() => setCreateOpen(true)}
-                    className="rounded-md bg-brand-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-500/90"
+                    className="inline-flex h-11 items-center gap-2 rounded-pill bg-brand-500 px-5 text-sm font-bold text-white shadow-popover transition-colors hover:bg-brand-600"
                 >
+                    <Plus size={16} />
                     Add seminar
                 </button>
             }
         >
             <SeminarListTab
                 seminars={seminars}
+                participants={participants}
                 onView={setViewing}
                 onEdit={(s) => setEditing(s)}
                 onChangeStatus={handleChangeStatus}

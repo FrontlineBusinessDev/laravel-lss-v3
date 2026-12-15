@@ -5,18 +5,21 @@ import { Dropdown } from '@/components/Dropdown';
 import { RowMenu } from '@/components/RowMenu';
 import { useToast } from '@/components/Toast';
 import { cn } from '@/lib/utils';
-import type { Seminar } from '@/types';
+import type { Seminar, SeminarParticipant } from '@/types';
+import { SeminarKpiTiles } from './SeminarKpiTiles';
 import { SEMINAR_STATUS_STYLE, SEMINAR_STATUS_LABEL, formatDate } from './seminarUtils';
 const PAGE_SIZE = 8;
 type StatusTransition = 'completed' | 'closed' | 'dissolved';
 interface Props {
   seminars: Seminar[];
+  participants: SeminarParticipant[];
   onView: (s: Seminar) => void;
   onEdit: (s: Seminar) => void;
   onChangeStatus: (id: string, status: Seminar['status']) => void;
 }
 export function SeminarListTab({
   seminars,
+  participants,
   onView,
   onEdit,
   onChangeStatus
@@ -132,57 +135,65 @@ return;
   }
 
   return <>
-      <div className="mb-3 flex flex-col gap-2 rounded-lg border border-neutral-200 bg-white p-3 sm:flex-row sm:flex-wrap sm:items-center" data-cy="seminar-list-tab-div-1">
+      <SeminarKpiTiles seminars={seminars} participants={participants} />
+      <div className="mb-4 flex flex-col gap-2.5 rounded-2xl border border-neutral-200 bg-white p-3 sm:flex-row sm:flex-wrap sm:items-center" data-cy="seminar-list-tab-div-1">
         <div className="relative w-full flex-1 sm:min-w-[160px]" data-cy="seminar-list-tab-div-2">
-          <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400" data-cy="seminar-list-tab-search-3" />
+          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" data-cy="seminar-list-tab-search-3" />
           <input type="text" value={query} onChange={e => {
           setQuery(e.target.value);
           setPage(1);
-        }} placeholder="Search seminar topic..." className="h-9 w-full rounded-md border border-neutral-200 pl-8 pr-2.5 text-sm transition-colors hover:border-neutral-300 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100" data-cy="seminar-list-tab-input-search-seminar-topic" />
+        }} placeholder="Search seminar topic..." className="h-11 w-full rounded-xl border border-neutral-200 bg-neutral-50 pl-9 pr-3 text-sm transition-colors hover:border-neutral-300 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100" data-cy="seminar-list-tab-input-search-seminar-topic" />
         </div>
         <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap" data-cy="seminar-list-tab-div-5">
           <Dropdown options={['Status', ...Object.values(SEMINAR_STATUS_LABEL)]} value={statusFilter} placeholder="Status" onChange={updateFilter(setStatusFilter, 'Status')} className="sm:w-32" data-cy="seminar-list-tab-dropdown-status" />
           <Dropdown options={['Track', ...types]} value={typeFilter} placeholder="Track" onChange={updateFilter(setTypeFilter, 'Track')} className="sm:w-56" data-cy="seminar-list-tab-dropdown-track" />
         </div>
-        {hasActiveFilters && <button onClick={resetFilters} className="flex h-9 items-center gap-1 rounded-md px-2 text-xs font-medium text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-700" data-cy="seminar-list-tab-button-reset-filters">
+        {hasActiveFilters && <button onClick={resetFilters} className="flex h-11 items-center gap-1 rounded-xl px-3 text-sm font-bold text-brand-600 transition-colors hover:bg-brand-50" data-cy="seminar-list-tab-button-reset-filters">
             <X size={13} data-cy="seminar-list-tab-x-9" />
             Clear
           </button>}
       </div>
 
       {/* Desktop table */}
-      <div className="hidden overflow-hidden rounded-lg border border-neutral-200 bg-white sm:block" data-cy="seminar-list-tab-div-10">
+      <div className="hidden overflow-hidden rounded-2xl border border-neutral-200 bg-white sm:block" data-cy="seminar-list-tab-div-10">
         <div className="overflow-x-auto lss-scrollbar" data-cy="seminar-list-tab-div-11">
           <table className="w-full min-w-[820px] border-collapse text-sm" data-cy="seminar-list-tab-table-12">
             <thead data-cy="seminar-list-tab-thead-13">
-              <tr className="bg-neutral-50 text-left text-xs font-medium text-neutral-500" data-cy="seminar-list-tab-tr-14">
-                <th className="px-4 py-2.5 font-medium" data-cy="seminar-list-tab-th-status">Status</th>
-                <th className="px-4 py-2.5 font-medium" data-cy="seminar-list-tab-th-topic">Topic</th>
-                <th className="px-4 py-2.5 font-medium" data-cy="seminar-list-tab-th-date">Date</th>
-                <th className="px-4 py-2.5 font-medium" data-cy="seminar-list-tab-th-participants">Participants</th>
-                <th className="px-4 py-2.5 font-medium" data-cy="seminar-list-tab-th-registration-link">Registration link</th>
+              <tr className="border-b border-neutral-200 text-left text-xs font-bold text-neutral-500" data-cy="seminar-list-tab-tr-14">
+                <th className="px-4 py-3.5 font-bold" data-cy="seminar-list-tab-th-status">Status</th>
+                <th className="px-4 py-3.5 font-bold" data-cy="seminar-list-tab-th-topic">Topic</th>
+                <th className="px-4 py-3.5 font-bold" data-cy="seminar-list-tab-th-date">Date</th>
+                <th className="px-4 py-3.5 font-bold" data-cy="seminar-list-tab-th-participants">Participants</th>
+                <th className="px-4 py-3.5 font-bold" data-cy="seminar-list-tab-th-registration-link">Registration link</th>
                 <th className="px-4 py-2.5" data-cy="seminar-list-tab-th-20" />
               </tr>
             </thead>
             <tbody data-cy="seminar-list-tab-tbody-21">
-              {paged.map(s => <tr key={s.id} className="border-t border-neutral-100 transition-colors hover:bg-neutral-50" data-cy="seminar-list-tab-tr-22">
-                  <td className="px-4 py-2.5" data-cy="seminar-list-tab-td-23">
-                    <span className={cn('inline-flex items-center rounded-pill px-2.5 py-0.5 text-xs font-medium capitalize', SEMINAR_STATUS_STYLE[s.status])} data-cy="seminar-list-tab-span-24">
+              {paged.map(s => <tr key={s.id} className="border-t border-neutral-100 transition-colors hover:bg-brand-50/50" data-cy="seminar-list-tab-tr-22">
+                  <td className="px-4 py-3.5" data-cy="seminar-list-tab-td-23">
+                    <span className={cn('inline-flex h-[26px] items-center rounded-pill px-2.5 text-xs font-bold capitalize', SEMINAR_STATUS_STYLE[s.status])} data-cy="seminar-list-tab-span-24">
                       {SEMINAR_STATUS_LABEL[s.status]}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5" data-cy="seminar-list-tab-td-25">
-                    <button onClick={() => onView(s)} className="text-left font-medium text-ink hover:text-brand-600" data-cy="seminar-list-tab-button-view">
+                  <td className="px-4 py-3.5" data-cy="seminar-list-tab-td-25">
+                    <button onClick={() => onView(s)} className="text-left font-bold text-ink hover:text-brand-600" data-cy="seminar-list-tab-button-view">
                       {s.topic}
                     </button>
-                    <div className="text-xs text-neutral-500" data-cy="seminar-list-tab-div-27">{s.venue}</div>
+                    <div className="text-xs text-neutral-500" data-cy="seminar-list-tab-div-27">{s.type} · {s.venue}</div>
                   </td>
-                  <td className="px-4 py-2.5 whitespace-nowrap text-xs text-neutral-600" data-cy="seminar-list-tab-td-28">{formatDate(s.date)}</td>
-                  <td className="px-4 py-2.5 text-neutral-600" data-cy="seminar-list-tab-td-29">
-                    {s.registeredCount}
-                    {s.maxParticipants ? ` / ${s.maxParticipants}` : ''}
+                  <td className="px-4 py-3.5 whitespace-nowrap text-sm text-ink" data-cy="seminar-list-tab-td-28">{formatDate(s.date)}</td>
+                  <td className="px-4 py-3.5" data-cy="seminar-list-tab-td-29">
+                    <span className="text-[13px] font-bold text-ink">
+                      {s.registeredCount}
+                      {s.maxParticipants ? ` / ${s.maxParticipants}` : ''}
+                    </span>
+                    {s.maxParticipants ? <span className="mt-1.5 block h-1.5 w-28 overflow-hidden rounded-pill bg-neutral-100">
+                        <span className="block h-full rounded-pill bg-brand-500" style={{
+                      width: `${Math.min(100, Math.round(s.registeredCount / s.maxParticipants * 100))}%`
+                    }} />
+                      </span> : null}
                   </td>
-                  <td className="px-4 py-2.5" data-cy="seminar-list-tab-td-30">
+                  <td className="px-4 py-3.5" data-cy="seminar-list-tab-td-30">
                     <button onClick={() => copyLink(s)} className="flex items-center gap-1.5 text-xs font-medium text-brand-500 hover:text-brand-600" data-cy="seminar-list-tab-button-copy-link">
                       <Copy size={12} data-cy="seminar-list-tab-copy-32" /> Copy link
                     </button>
@@ -203,7 +214,7 @@ return;
 
       {/* Mobile cards */}
       <div className="flex flex-col gap-2 sm:hidden" data-cy="seminar-list-tab-div-37">
-        {paged.map(s => <div key={s.id} className="rounded-lg border border-neutral-200 bg-white p-3.5" data-cy="seminar-list-tab-div-38">
+        {paged.map(s => <div key={s.id} className="rounded-2xl border border-neutral-200 bg-white p-3.5" data-cy="seminar-list-tab-div-38">
             <div className="flex items-start justify-between gap-2" data-cy="seminar-list-tab-div-39">
               <button onClick={() => onView(s)} className="min-w-0 flex-1 text-left" data-cy="seminar-list-tab-button-view-2">
                 <div className="mb-1 flex items-center gap-2" data-cy="seminar-list-tab-div-41">
@@ -222,7 +233,7 @@ return;
               <RowMenu actions={rowActions(s)} data-cy="seminar-list-tab-row-menu-47" />
             </div>
           </div>)}
-        {paged.length === 0 && <div className="rounded-lg border border-neutral-200 bg-white p-8 text-center text-sm text-neutral-500" data-cy="seminar-list-tab-div-no-seminars-match-your-search-or">
+        {paged.length === 0 && <div className="rounded-2xl border border-neutral-200 bg-white p-8 text-center text-sm text-neutral-500" data-cy="seminar-list-tab-div-no-seminars-match-your-search-or">
             No seminars match your search or filters.
           </div>}
       </div>
@@ -233,10 +244,10 @@ return;
           {filtered.length} seminars
         </span>
         <div className="flex gap-1.5" data-cy="seminar-list-tab-div-51">
-          <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={currentPage <= 1} className="flex h-7 w-7 items-center justify-center rounded-md border border-neutral-200 text-neutral-500 transition-colors hover:bg-neutral-50 active:scale-95 disabled:pointer-events-none disabled:opacity-40" data-cy="seminar-list-tab-button-set-page">
+          <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={currentPage <= 1} className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-200 text-neutral-500 transition-colors hover:bg-neutral-50 active:scale-95 disabled:pointer-events-none disabled:opacity-40" data-cy="seminar-list-tab-button-set-page">
             <ChevronLeft size={14} data-cy="seminar-list-tab-chevron-left-53" />
           </button>
-          <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={currentPage >= totalPages} className="flex h-7 w-7 items-center justify-center rounded-md border border-neutral-200 text-neutral-500 transition-colors hover:bg-neutral-50 active:scale-95 disabled:pointer-events-none disabled:opacity-40" data-cy="seminar-list-tab-button-set-page-2">
+          <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={currentPage >= totalPages} className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-200 text-neutral-500 transition-colors hover:bg-neutral-50 active:scale-95 disabled:pointer-events-none disabled:opacity-40" data-cy="seminar-list-tab-button-set-page-2">
             <ChevronRight size={14} data-cy="seminar-list-tab-chevron-right-55" />
           </button>
         </div>
