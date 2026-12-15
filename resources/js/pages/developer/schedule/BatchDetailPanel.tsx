@@ -4,6 +4,7 @@ import {
     PILL_PRIMARY,
     PILL_SECONDARY,
 } from '@/pages/developer/batches/ui/BatchDetailParts';
+import { SchoolsDropdown } from './SchoolsDropdown';
 import type { ScheduleEntry } from './scheduleUtils';
 import { daysBetween, formatShortDate } from './scheduleUtils';
 
@@ -75,13 +76,7 @@ export function BatchDetailPanel({
                 <span className="text-neutral-500">Industry:</span>{' '}
                 <strong>{batch.industry ?? '—'}</strong>
             </div>
-            <div className="text-[13px]">
-                <span className="text-neutral-500">Schools:</span>{' '}
-                <strong>
-                    {entry.schoolCounts.map((s) => s.school).join(', ') ||
-                        'No trainees assigned yet'}
-                </strong>
-            </div>
+            <SchoolsDropdown key={batch.id} schoolCounts={entry.schoolCounts} />
             <div className="flex gap-2">
                 <Link
                     href={`/batches/${batch.id}`}
