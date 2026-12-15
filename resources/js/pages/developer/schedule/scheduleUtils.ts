@@ -142,3 +142,52 @@ export function buildDayCoverageIndex(entries: ScheduleEntry[], year: number): M
   }
   return map
 }
+
+// ---------------------------------------------------------------------------
+// Program color coding + board helpers (used by the redesigned Schedule board)
+// ---------------------------------------------------------------------------
+
+export type ColorBy = 'program' | 'school'
+
+export const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
+
+const PROGRAM_COLORS: { test: RegExp; color: SchoolColor }[] = [
+  { test: /senior high|work immersion/i, color: { solid: '#F59E0B', bg: '#FEF3C7', border: '#F6D98B', text: '#92400E' } },
+  { test: /college|on-the-job|ojt/i, color: { solid: '#2176E3', bg: '#E6F1FB', border: '#85B7EB', text: '#0C447C' } },
+  { test: /continuing/i, color: { solid: '#8B5CF6', bg: '#EDE9FE', border: '#C4B5FD', text: '#5B21B6' } },
+]
+
+export function getProgramColor(program: string | null | undefined): SchoolColor {
+  const name = program ?? ''
+  const hit = PROGRAM_COLORS.find((p) => p.test.test(name))
+  return hit ? hit.color : getSchoolColor(name)
+}
+
+export function getEntryColor(entry: ScheduleEntry, colorBy: ColorBy): SchoolColor {
+  return colorBy === 'school' ? getSchoolColor(entry.primarySchool) : getProgramColor(entry.batch.program_type)
+}
+
+export function getEntryColorLabel(entry: ScheduleEntry, colorBy: ColorBy): string {
+  return colorBy === 'school' ? entry.primarySchool : (entry.batch.program_type ?? 'Unspecified')
+}
+
+export function daysBetween(start: Date, end: Date): number {
+  return Math.round((end.getTime() - start.getTime()) / 86400000) + 1
+}
+
+export function overlapsMonth(entry: ScheduleEntry, year: number, month: number): boolean {
+  return entry.start <= new Date(year, month + 1, 0) && entry.end >= new Date(year, month, 1)
+}

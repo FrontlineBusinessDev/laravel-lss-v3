@@ -18,26 +18,26 @@ export function YearlyTimeline({
   const yearEnd = new Date(year, 11, 31);
   const totalDays = daysInYear(year);
   const visible = entries.filter(e => e.end >= yearStart && e.start <= yearEnd);
-  return <div className="rounded-2xl border border-neutral-200 bg-white" data-cy="yearly-timeline-div-1">
-      <div className="flex items-center justify-between border-b border-neutral-200 p-5" data-cy="yearly-timeline-div-2">
-        <h2 className="text-base font-extrabold text-ink" data-cy="yearly-timeline-h2-yearly-batch-timeline">Yearly batch timeline</h2>
+  return <div className="rounded-lg border border-neutral-200 bg-white" data-cy="yearly-timeline-div-1">
+      <div className="flex items-center justify-between border-b border-neutral-200 p-3.5" data-cy="yearly-timeline-div-2">
+        <h2 className="text-sm font-semibold text-ink" data-cy="yearly-timeline-h2-yearly-batch-timeline">Yearly batch timeline</h2>
         <div className="flex items-center gap-1" data-cy="yearly-timeline-div-4">
-          <button onClick={() => onYearChange(year - 1)} aria-label="Previous year" className="flex h-10 w-10 items-center justify-center rounded-xl text-neutral-500 transition-colors hover:bg-brand-50 hover:text-brand-600" data-cy="yearly-timeline-button-previous-year">
-            <ChevronLeft size={18} data-cy="yearly-timeline-chevron-left-6" />
+          <button onClick={() => onYearChange(year - 1)} aria-label="Previous year" className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600" data-cy="yearly-timeline-button-previous-year">
+            <ChevronLeft size={14} data-cy="yearly-timeline-chevron-left-6" />
           </button>
-          <span className="w-14 text-center text-base font-extrabold text-ink" data-cy="yearly-timeline-span-7">{year}</span>
-          <button onClick={() => onYearChange(year + 1)} aria-label="Next year" className="flex h-10 w-10 items-center justify-center rounded-xl text-neutral-500 transition-colors hover:bg-brand-50 hover:text-brand-600" data-cy="yearly-timeline-button-next-year">
-            <ChevronRight size={18} data-cy="yearly-timeline-chevron-right-9" />
+          <span className="w-12 text-center text-sm font-semibold text-ink" data-cy="yearly-timeline-span-7">{year}</span>
+          <button onClick={() => onYearChange(year + 1)} aria-label="Next year" className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600" data-cy="yearly-timeline-button-next-year">
+            <ChevronRight size={14} data-cy="yearly-timeline-chevron-right-9" />
           </button>
         </div>
       </div>
 
       {/* Desktop / tablet Gantt */}
       <div className="hidden overflow-x-auto sm:block lss-scrollbar" data-cy="yearly-timeline-div-10">
-        <div className="min-w-[860px] p-5" data-cy="yearly-timeline-div-11">
+        <div className="min-w-[860px] p-3.5" data-cy="yearly-timeline-div-11">
           {/* Month header */}
           <div className="mb-2 grid grid-cols-12 border-b border-neutral-100 pb-2 pl-44" data-cy="yearly-timeline-div-12">
-            {MONTH_LABELS.map(m => <div key={m} className="text-center text-xs font-bold text-neutral-500" data-cy="yearly-timeline-div-13">
+            {MONTH_LABELS.map(m => <div key={m} className="text-center text-[11px] font-medium text-neutral-400" data-cy="yearly-timeline-div-13">
                 {m}
               </div>)}
           </div>
@@ -51,11 +51,11 @@ export function YearlyTimeline({
             const widthPct = Math.max(1.5, (dayOfYear(rangeEnd) - dayOfYear(rangeStart)) / totalDays * 100);
             return <div key={entry.batch.id} className="flex items-center gap-2" data-cy="yearly-timeline-div-15">
                   <div className="w-44 shrink-0 pr-2" data-cy="yearly-timeline-div-16">
-                    <div className="truncate font-mono text-[13px] font-extrabold text-ink" data-cy="yearly-timeline-div-17">{entry.batch.batch_code}</div>
+                    <div className="truncate font-mono text-xs font-medium text-ink" data-cy="yearly-timeline-div-17">{entry.batch.batch_code}</div>
                     <div className="truncate text-[11px] text-neutral-400" data-cy="yearly-timeline-div-18">{entry.batch.program_type}</div>
                   </div>
-                  <div className="relative h-10 flex-1 rounded-xl bg-neutral-50" data-cy="yearly-timeline-div-19">
-                    <button onClick={() => onSelect(entry)} title={`${entry.batch.batch_code} · ${formatShortDate(entry.start)} – ${formatShortDate(entry.end)}`} className="group absolute top-1/2 flex h-7 -translate-y-1/2 items-center gap-1.5 rounded-pill px-2.5 text-xs font-extrabold shadow-card transition-all hover:h-8 hover:shadow-popover" style={{
+                  <div className="relative h-8 flex-1 rounded-sm bg-neutral-50" data-cy="yearly-timeline-div-19">
+                    <button onClick={() => onSelect(entry)} title={`${entry.batch.batch_code} · ${formatShortDate(entry.start)} – ${formatShortDate(entry.end)}`} className="group absolute top-1/2 flex h-5 -translate-y-1/2 items-center gap-1.5 rounded-pill px-2 text-[11px] font-medium shadow-card transition-all hover:h-6 hover:shadow-popover" style={{
                   left: `${leftPct}%`,
                   width: `${widthPct}%`,
                   minWidth: '28px',
@@ -80,7 +80,7 @@ export function YearlyTimeline({
       <div className="flex flex-col gap-2 p-3 sm:hidden" data-cy="yearly-timeline-div-24">
         {visible.map(entry => {
         const color = getSchoolColor(entry.primarySchool);
-        return <button key={entry.batch.id} onClick={() => onSelect(entry)} className="rounded-2xl border border-neutral-200 p-4 text-left transition-colors active:bg-brand-50" style={{
+        return <button key={entry.batch.id} onClick={() => onSelect(entry)} className="rounded-lg border border-neutral-200 p-3 text-left transition-colors active:bg-neutral-50" style={{
           borderLeft: `3px solid ${color.solid}`
         }} data-cy="schedule-entry-card">
               <div className="mb-1 flex items-center justify-between gap-2" data-cy="yearly-timeline-div-26">
