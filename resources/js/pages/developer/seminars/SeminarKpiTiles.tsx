@@ -1,7 +1,6 @@
 import { CalendarDays, Clock, CreditCard, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Seminar, SeminarParticipant } from '@/types';
-import { seminarEarningsTotal } from './seminarUtils';
 
 function Tile({
     icon,
@@ -46,7 +45,11 @@ export function SeminarKpiTiles({
     const pending = participants.filter(
         (p) => p.status === 'Pending Payment',
     ).length;
-    const collected = seminarEarningsTotal(participants);
+    // Mirrors SeminarEarnings::total(): fee x participants past 'Pending Payment'.
+    const feeByTopic = new Map(seminars.map((s) => [s.topic, s.fee]));
+    const collected = participants
+        .filter((p) => p.status !== 'Pending Payment')
+        .reduce((n, p) => n + (feeByTopic.get(p.seminarTopic) ?? 0), 0);
 
     return (
         <div

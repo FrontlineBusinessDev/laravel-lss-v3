@@ -67,7 +67,7 @@ export default function SeminarPrimaryLayout({
                     <div>{actionNode}</div>
                 </div>
                 <div
-                    className="lss-scrollbar mb-5 flex flex-wrap gap-1.5 overflow-x-auto border-b border-neutral-200"
+                    className="mb-5 flex flex-wrap gap-1.5 border-b border-neutral-200"
                     data-cy="settings-primary-layout-div-4"
                 >
                     {NAV_LINKS.map((link) => {
