@@ -8,7 +8,7 @@ import {
 } from '@/api-service-layer/admin/trainee';
 import type {TraineePaymentInput} from '@/api-service-layer/admin/trainee';
 import { ApiError } from '@/api-service-layer/client';
-import { errorInputCls, Field, inputCls, textareaCls } from '@/components/form/Field';
+import { errorInputCls, Field, inputCls, softInputCls, softTextareaCls, textareaCls } from '@/components/form/Field';
 import { InfoNote } from '@/components/FormField';
 import { Modal } from '@/components/Modal';
 import { useToast } from '@/components/Toast';
@@ -17,6 +17,7 @@ import {
     FileUploadField,
 } from '@/hooks/use-file-upload-field';
 import { cn } from '@/lib/utils';
+import { PILL_PRIMARY, PILL_SECONDARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import type { AppTraineePayment } from '@/types/modules/trainees/trainee-detail';
 import type { FileFieldValue } from '@/types/reusable/fields';
 
@@ -77,6 +78,8 @@ interface PaymentTransactionModalProps {
     payment?: AppTraineePayment | null;
     onClose: () => void;
     onSaved: () => void;
+    /** Redesigned look (soft modal, 44px inputs, pill buttons). */
+    soft?: boolean;
 }
 
 /**
@@ -95,7 +98,10 @@ export function PaymentTransactionModal({
     payment,
     onClose,
     onSaved,
+    soft = false,
 }: PaymentTransactionModalProps) {
+    const input = soft ? softInputCls : inputCls;
+    const textarea = soft ? softTextareaCls : textareaCls;
     const { showToast } = useToast();
     const {
         register,
@@ -173,57 +179,58 @@ export function PaymentTransactionModal({
                     ? `${mode === 'add' ? 'Logging a new payment' : 'Editing transaction'} for ${traineeName}`
                     : undefined
             }
-            maxWidth={480}
+            maxWidth={soft ? 520 : 480}
+            variant={soft ? 'soft' : 'default'}
         >
             <form onSubmit={handleFormSubmit(onValid)} className="space-y-0">
                 <div className="grid grid-cols-2 gap-x-4 gap-y-0">
-                    <Field label="Payment date" error={errors.payment_date?.message}>
+                    <Field soft={soft} label="Payment date" error={errors.payment_date?.message}>
                         <input
                             type="date"
-                            className={cn(inputCls, errors.payment_date && errorInputCls)}
+                            className={cn(input, errors.payment_date && errorInputCls)}
                             {...register('payment_date')}
                         />
                     </Field>
-                    <Field label="Amount paid" error={errors.amount_paid?.message}>
+                    <Field soft={soft} label="Amount paid" error={errors.amount_paid?.message}>
                         <input
                             type="number"
                             min={0}
                             step="0.01"
                             placeholder="0.00"
-                            className={cn(inputCls, errors.amount_paid && errorInputCls)}
+                            className={cn(input, errors.amount_paid && errorInputCls)}
                             {...register('amount_paid')}
                         />
                     </Field>
                 </div>
 
                 <div className="grid grid-cols-2 gap-x-4 gap-y-0">
-                    <Field label="Reference no." required={false} error={errors.reference_no?.message}>
+                    <Field soft={soft} label="Reference no." required={false} error={errors.reference_no?.message}>
                         <input
                             placeholder="e.g. REF-12345"
-                            className={cn(inputCls, errors.reference_no && errorInputCls)}
+                            className={cn(input, errors.reference_no && errorInputCls)}
                             {...register('reference_no')}
                         />
                     </Field>
-                    <Field label="Official receipt no." required={false} error={errors.official_receipt_number?.message}>
+                    <Field soft={soft} label="Official receipt no." required={false} error={errors.official_receipt_number?.message}>
                         <input
                             placeholder="e.g. OR-00123"
-                            className={cn(inputCls, errors.official_receipt_number && errorInputCls)}
+                            className={cn(input, errors.official_receipt_number && errorInputCls)}
                             {...register('official_receipt_number')}
                         />
                     </Field>
                 </div>
 
-                <Field label="Reference link" required={false} error={errors.receipt_link?.message}>
+                <Field soft={soft} label="Reference link" required={false} error={errors.receipt_link?.message}>
                     <input
                         type="url"
                         placeholder="e.g. a Google Drive/receipt link"
-                        className={cn(inputCls, errors.receipt_link && errorInputCls)}
+                        className={cn(input, errors.receipt_link && errorInputCls)}
                         {...register('receipt_link')}
                     />
                 </Field>
 
                 <div className="mb-3">
-                    <label className="mb-1.5 block text-xs font-medium text-neutral-600">
+                    <label className={soft ? 'mb-1.5 block text-[13px] font-bold text-ink' : 'mb-1.5 block text-xs font-medium text-neutral-600'}>
                         Official receipt document (optional)
                     </label>
                     <FileUploadField
@@ -234,11 +241,11 @@ export function PaymentTransactionModal({
                     />
                 </div>
 
-                <Field label="Notes" required={false} error={errors.notes?.message}>
+                <Field soft={soft} label="Notes" required={false} error={errors.notes?.message}>
                     <textarea
                         placeholder="Optional note for this transaction..."
                         rows={3}
-                        className={cn(textareaCls, errors.notes && errorInputCls)}
+                        className={cn(textarea, errors.notes && errorInputCls)}
                         {...register('notes')}
                     />
                 </Field>
@@ -264,14 +271,14 @@ export function PaymentTransactionModal({
                         type="button"
                         onClick={onClose}
                         disabled={submitting}
-                        className="flex-1 rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60"
+                        className={soft ? `${PILL_SECONDARY} flex-1 justify-center` : 'flex-1 rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60'}
                     >
                         Cancel
                     </button>
                     <button
                         type="submit"
                         disabled={submitting}
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-500/90 disabled:opacity-60"
+                        className={soft ? `${PILL_PRIMARY} flex-1 justify-center` : 'inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-500/90 disabled:opacity-60'}
                     >
                         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                         {mode === 'add' ? 'Save payment' : 'Save changes'}

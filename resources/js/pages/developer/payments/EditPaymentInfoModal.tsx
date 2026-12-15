@@ -3,12 +3,13 @@ import { Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { errorInputCls, Field, inputCls } from '@/components/form/Field';
+import { errorInputCls, Field, softInputCls } from '@/components/form/Field';
 import { InfoNote } from '@/components/FormField';
 import { Modal } from '@/components/Modal';
 import { useToast } from '@/components/Toast';
 import { apiFetchJson } from '@/lib/apiFetch';
 import { cn } from '@/lib/utils';
+import { PILL_PRIMARY, PILL_SECONDARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import type { AppPaymentDetail } from './types';
 import { traineeFullName } from './types';
 
@@ -126,7 +127,8 @@ export function EditPaymentInfoModal({ open, traineeId, onClose, onSaved }: Edit
       onClose={onClose}
       title="Edit payment information"
       description={`Override ${traineeFullName(trainee)}'s billing rate or discount percentages. Leave a field blank to fall back to the batch/school default.`}
-      maxWidth={440}
+      maxWidth={460}
+      variant="soft"
       data-cy="edit-payment-info-modal-modal-edit-payment-information"
     >
       <form onSubmit={handleFormSubmit(onValid)} className="space-y-0" data-cy="edit-payment-info-modal-form-submit">
@@ -135,17 +137,18 @@ export function EditPaymentInfoModal({ open, traineeId, onClose, onSaved }: Edit
           discount. Setting an override here recalculates the net amount due.
         </InfoNote>
 
-        <Field label="Override rate per hour" required={false} error={errors.override_rate_per_hour?.message} data-cy="edit-payment-info-modal-field-override-rate">
+        <Field soft label="Override rate per hour" required={false} error={errors.override_rate_per_hour?.message} data-cy="edit-payment-info-modal-field-override-rate">
           <input
             type="number"
             min={0}
             step="0.01"
-            className={cn(inputCls, errors.override_rate_per_hour && errorInputCls)}
+            className={cn(softInputCls, errors.override_rate_per_hour && errorInputCls)}
             {...register('override_rate_per_hour')}
             data-cy="edit-payment-info-modal-text-field-override-rate"
           />
         </Field>
         <Field
+          soft
           label="Override hours discount %"
           required={false}
           error={errors.override_hours_discount_percent?.message}
@@ -156,12 +159,13 @@ export function EditPaymentInfoModal({ open, traineeId, onClose, onSaved }: Edit
             min={0}
             max={100}
             step="0.01"
-            className={cn(inputCls, errors.override_hours_discount_percent && errorInputCls)}
+            className={cn(softInputCls, errors.override_hours_discount_percent && errorInputCls)}
             {...register('override_hours_discount_percent')}
             data-cy="edit-payment-info-modal-text-field-override-hours-discount"
           />
         </Field>
         <Field
+          soft
           label="Override group discount %"
           required={false}
           error={errors.override_group_discount_percent?.message}
@@ -172,7 +176,7 @@ export function EditPaymentInfoModal({ open, traineeId, onClose, onSaved }: Edit
             min={0}
             max={100}
             step="0.01"
-            className={cn(inputCls, errors.override_group_discount_percent && errorInputCls)}
+            className={cn(softInputCls, errors.override_group_discount_percent && errorInputCls)}
             {...register('override_group_discount_percent')}
             data-cy="edit-payment-info-modal-text-field-override-group-discount"
           />
@@ -189,7 +193,7 @@ export function EditPaymentInfoModal({ open, traineeId, onClose, onSaved }: Edit
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="flex-1 rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60"
+            className={`${PILL_SECONDARY} flex-1 justify-center`}
             data-cy="edit-payment-info-modal-button-close"
           >
             Cancel
@@ -197,7 +201,7 @@ export function EditPaymentInfoModal({ open, traineeId, onClose, onSaved }: Edit
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-500/90 disabled:opacity-60"
+            className={`${PILL_PRIMARY} flex-1 justify-center`}
             data-cy="edit-payment-info-modal-button-save"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" data-cy="edit-payment-info-modal-loader" />}

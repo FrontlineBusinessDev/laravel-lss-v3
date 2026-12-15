@@ -1,24 +1,27 @@
 import { Eye, Pencil, Plus, Printer, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Button } from '@/components/Button';
 import { RowMenu } from '@/components/RowMenu';
+import { SettingsListHeader } from '@/components/settings';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
 import { TooltipIconButton } from '@/components/TooltipIconButton';
 import { PaymentTransactionModal } from '@/components/trainees/PaymentTransactionModal';
 import { apiFetchJson } from '@/lib/apiFetch';
 import { formatDateTime } from '@/lib/date';
 import { cn } from '@/lib/utils';
+import { PILL_PRIMARY, PILL_SECONDARY } from '@/pages/developer/batches/ui/BatchDetailParts';
+import { GRID } from '@/types/reusable/data-table';
 import type { ColumnDef } from '@/types/reusable/data-table';
 import { loadLookupOptions } from '@/types/reusable/fields';
 import { EditPaymentInfoModal } from './EditPaymentInfoModal';
 import { PaymentDetailModal } from './PaymentDetailModal';
 import { PaymentReportPrint } from './PaymentReportPrint';
-import { formatCurrency, PAYMENT_STATUS_LABEL, PAYMENT_STATUS_STYLE } from './paymentsUtils';
+import { PaymentStatusPill } from './PaymentStatusPill';
+import { formatCurrency } from './paymentsUtils';
 import { traineeFullName    } from './types';
 import type {AppPaymentDetail, AppPaymentRow, AppPaymentTransaction} from './types';
 
-const GRID = 'sm:grid sm:grid-cols-[1.6fr_1.3fr_1fr_1fr_1fr_1fr_1fr_2.5rem] sm:items-center sm:gap-3';
+const PAY_GRID = 'sm:grid-cols-[minmax(7rem,1.6fr)_minmax(6rem,1.4fr)_minmax(4rem,0.7fr)_minmax(5.5rem,1fr)_minmax(5.5rem,1fr)_minmax(5.5rem,1fr)_minmax(6.5rem,1fr)_6rem]!';
 
 const STATUS_FILTER_OPTIONS = [
   { value: 'all', label: 'All' },
@@ -55,16 +58,11 @@ const columns: ColumnDef<AppPaymentRow>[] = [
 ];
 
 const listHeader = (
-  <div className={cn('hidden bg-neutral-50 px-4 py-2.5 text-left text-xs font-medium text-neutral-500', GRID)} data-cy="payments-index-list-header">
-    <span>Trainee</span>
-    <span>School</span>
-    <span>Batch</span>
-    <span>Net amount due</span>
-    <span>Amount paid</span>
-    <span>Outstanding</span>
-    <span>Status</span>
-    <span className="text-right">Actions</span>
-  </div>
+  <SettingsListHeader
+    grid={PAY_GRID}
+    labels={['Trainee', 'School', 'Batch', 'Net amount due', 'Amount paid', 'Outstanding', 'Status']}
+    soft
+  />
 );
 
 export default function PaymentsPage() {
@@ -91,19 +89,17 @@ export default function PaymentsPage() {
     const outstanding = Math.max(0, Number(row.outstanding_balance));
 
     return (
-      <div className={cn('px-4 py-3 text-sm', GRID)} data-cy="payments-index-row">
-        <button onClick={() => setDetailId(row.id)} className="min-w-0 text-left font-medium text-ink hover:underline" data-cy="payments-index-button-view-trainee">
+      <div className={cn('flex min-h-16 flex-col gap-1 px-4 py-2 text-sm hover:bg-brand-50', GRID, PAY_GRID)} data-cy="payments-index-row">
+        <button onClick={() => setDetailId(row.id)} className="min-w-0 truncate text-left text-[15px] font-bold text-ink hover:underline" data-cy="payments-index-button-view-trainee">
           {name}
         </button>
-        <span className="text-neutral-600">{row.school?.school_name ?? '—'}</span>
-        <span className="font-mono text-xs text-neutral-600">{row.batch?.batch_code ?? '—'}</span>
+        <span className="truncate text-neutral-500" title={row.school?.school_name}>{row.school?.school_name ?? '—'}</span>
+        <span className="font-mono text-xs text-neutral-500">{row.batch?.batch_code ?? '—'}</span>
         <span className="text-neutral-600">{formatCurrency(Number(row.net_amount_required))}</span>
         <span className="text-neutral-600">{formatCurrency(Number(row.total_paid))}</span>
-        <span className="text-neutral-600">{formatCurrency(outstanding)}</span>
+        <span className="font-semibold text-ink">{formatCurrency(outstanding)}</span>
         <span>
-          <span className={cn('inline-flex items-center rounded-pill px-2.5 py-0.5 text-xs font-medium', PAYMENT_STATUS_STYLE[row.payment_status])}>
-            {PAYMENT_STATUS_LABEL[row.payment_status]}
-          </span>
+          <PaymentStatusPill status={row.payment_status} />
         </span>
         <div className="flex justify-end gap-0.5">
           <TooltipIconButton icon={Eye} label="View payment details" onClick={() => setDetailId(row.id)} />
@@ -133,12 +129,14 @@ export default function PaymentsPage() {
 
   return (
     <div data-cy="payments-index-div-1">
-      <div className="mb-4 no-print" data-cy="payments-index-div-2">
-        <h1 className="text-xl font-semibold text-ink" data-cy="payments-index-h1-payments">Payments</h1>
-        <p className="text-sm text-neutral-500" data-cy="payments-index-p-subtitle">Search, filter, and manage trainee payment records</p>
+      <div className="mb-5 no-print" data-cy="payments-index-div-2">
+        <h1 className="text-3xl font-extrabold tracking-tight text-ink" data-cy="payments-index-h1-payments">Payments</h1>
+        <p className="mt-1 text-sm text-neutral-500" data-cy="payments-index-p-subtitle">Search, filter, and manage trainee payment records</p>
       </div>
 
       <DataTableCardField<AppPaymentRow>
+        variant="soft"
+        viewType="table"
         apiUrl="/payments"
         apiQueryKey="payments"
         columns={columns}
@@ -168,6 +166,7 @@ export default function PaymentsPage() {
 
       {transactionModal && (
         <PaymentTransactionModal
+          soft
           open
           mode={transactionModal.mode}
           traineeId={transactionModal.traineeId}
@@ -216,21 +215,21 @@ return null;
         onMouseDown={(e) => e.target === e.currentTarget && onClose()}
         data-cy="payments-index-print-overlay"
       >
-        <div className="max-h-[90vh] w-full max-w-[640px] overflow-y-auto rounded-lg bg-white p-6 shadow-modal animate-scaleIn lss-scrollbar">
+        <div className="max-h-[90vh] w-full max-w-[640px] overflow-y-auto rounded-3xl bg-white p-6 shadow-modal animate-scaleIn lss-scrollbar">
           <div className="mb-4 flex items-start justify-between gap-4">
-            <h2 className="text-lg font-semibold text-ink">Print preview</h2>
-            <button onClick={onClose} aria-label="Close dialog" className="rounded-sm p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600">
+            <h2 className="text-xl font-extrabold tracking-tight text-ink">Print preview</h2>
+            <button onClick={onClose} aria-label="Close dialog" className="-mr-2 -mt-2 flex h-11 w-11 items-center justify-center rounded-xl text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600">
               <X size={18} />
             </button>
           </div>
           <PaymentReportPrint variant="preview" detail={detail} generatedAt={generatedAt} />
           <div className="mt-4 flex justify-end gap-2">
-            <Button variant="secondary" icon={X} onClick={onClose}>
-              Close
-            </Button>
-            <Button variant="primary" icon={Printer} onClick={() => window.print()}>
-              Print
-            </Button>
+            <button type="button" onClick={onClose} className={PILL_SECONDARY}>
+              <X size={16} /> Close
+            </button>
+            <button type="button" onClick={() => window.print()} className={PILL_PRIMARY}>
+              <Printer size={16} /> Print
+            </button>
           </div>
         </div>
       </div>
