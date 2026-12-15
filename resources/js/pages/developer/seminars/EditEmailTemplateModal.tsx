@@ -3,12 +3,12 @@ import { Send, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Button } from '@/components/Button';
-import { errorInputCls, Field, inputCls, textareaCls } from '@/components/form/Field';
+import { errorInputCls, Field, softInputCls, softTextareaCls } from '@/components/form/Field';
 import { InfoNote } from '@/components/FormField';
 import { Modal } from '@/components/Modal';
 import { useToast } from '@/components/Toast';
 import { cn } from '@/lib/utils';
+import { PILL_PRIMARY, PILL_SECONDARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import type { SeminarEmailTemplate } from '@/types';
 interface Props {
   open: boolean;
@@ -106,26 +106,26 @@ return null;
     }
   }
 
-  return <Modal open={open} onClose={onClose} title={template.name} maxWidth={520} data-cy="edit-email-template-modal-modal-template-name">
+  return <Modal open={open} onClose={onClose} title={template.name} maxWidth={600} variant="soft" data-cy="edit-email-template-modal-modal-template-name">
       <InfoNote data-cy="edit-email-template-modal-info-note-2">{template.trigger}</InfoNote>
 
       <form onSubmit={handleFormSubmit(onValid)} className="space-y-0" data-cy="edit-email-template-modal-form-submit">
-        <Field label="Subject" error={errors.subject?.message} data-cy="edit-email-template-modal-field-subject">
-          <input className={cn(inputCls, errors.subject && errorInputCls)} {...register('subject')} data-cy="edit-email-template-modal-text-field-subject" />
+        <Field soft label="Subject" error={errors.subject?.message} data-cy="edit-email-template-modal-field-subject">
+          <input className={cn(softInputCls, errors.subject && errorInputCls)} {...register('subject')} data-cy="edit-email-template-modal-text-field-subject" />
         </Field>
 
         <div className="mb-1 flex items-center justify-between" data-cy="edit-email-template-modal-div-4">
-          <label className="mb-1.5 block text-xs font-medium text-neutral-600" data-cy="edit-email-template-modal-label-body">Body</label>
-          <button type="button" onClick={() => setPreview(v => !v)} className="mb-1.5 flex items-center gap-1 text-[11px] font-medium text-brand-500 hover:text-brand-600" data-cy="edit-email-template-modal-button-set-preview">
+          <label className="mb-1.5 block text-[13px] font-bold text-ink" data-cy="edit-email-template-modal-label-body">Body</label>
+          <button type="button" onClick={() => setPreview(v => !v)} className="mb-1.5 flex items-center gap-1 text-xs font-bold text-brand-600 hover:underline" data-cy="edit-email-template-modal-button-set-preview">
             {preview ? <EyeOff size={12} data-cy="edit-email-template-modal-eye-off-7" /> : <Eye size={12} data-cy="edit-email-template-modal-eye-8" />}
             {preview ? 'Edit' : 'Preview'}
           </button>
         </div>
 
-        {preview ? <div className="mb-3.5 rounded-md border border-neutral-200 bg-neutral-50 p-3 text-sm leading-relaxed text-neutral-700 whitespace-pre-wrap" data-cy="edit-email-template-modal-div-9">
+        {preview ? <div className="mb-3.5 rounded-xl border border-dashed border-neutral-200 bg-neutral-50 p-3.5 text-sm leading-relaxed text-neutral-700 whitespace-pre-wrap" data-cy="edit-email-template-modal-div-9">
             {render(body)}
-          </div> : <Field label="" error={errors.body?.message} data-cy="edit-email-template-modal-field-body">
-            <textarea className={cn(textareaCls, errors.body && errorInputCls, '!mb-0')} rows={7} {...register('body')} data-cy="edit-email-template-modal-text-area-field-set-body" />
+          </div> : <Field soft label="" error={errors.body?.message} data-cy="edit-email-template-modal-field-body">
+            <textarea className={cn(softTextareaCls, errors.body && errorInputCls, '!mb-0')} rows={7} {...register('body')} data-cy="edit-email-template-modal-text-area-field-set-body" />
           </Field>}
 
         <p className="mb-4 mt-2 text-[11px] text-neutral-400" data-cy="edit-email-template-modal-p-placeholders">
@@ -139,16 +139,16 @@ return null;
         )}
 
         <div className="flex flex-wrap justify-end gap-2" data-cy="edit-email-template-modal-div-12">
-          <Button type="button" variant="secondary" icon={Send} onClick={sendTest} data-cy="edit-email-template-modal-button-send-test">
-            Send test email
-          </Button>
-          <Button type="button" variant="secondary" onClick={onClose} disabled={submitting} data-cy="edit-email-template-modal-button-close">
+          <button type="button" onClick={sendTest} className={PILL_SECONDARY} data-cy="edit-email-template-modal-button-send-test">
+            <Send size={14} /> Send test email
+          </button>
+          <button type="button" onClick={onClose} disabled={submitting} className={PILL_SECONDARY} data-cy="edit-email-template-modal-button-close">
             Cancel
-          </Button>
-          <Button type="submit" variant="primary" disabled={submitting} data-cy="edit-email-template-modal-button-save">
+          </button>
+          <button type="submit" disabled={submitting} className={PILL_PRIMARY} data-cy="edit-email-template-modal-button-save">
             {submitting && <Loader2 size={14} className="animate-spin" data-cy="edit-email-template-modal-loader" />}
             Save template
-          </Button>
+          </button>
         </div>
       </form>
     </Modal>;

@@ -26,6 +26,8 @@ interface RecordModalProps<T> {
     /** Called with the validated+transformed values. Should throw on API error. */
     onSubmit: (values: Record<string, unknown>) => Promise<void>;
     onError?: (error: Error) => void;
+    /** Redesigned (opt-in) look: soft modal, soft fields, pill buttons. */
+    soft?: boolean;
 }
 export function RecordModal<T extends object>({
     mode,
@@ -36,6 +38,7 @@ export function RecordModal<T extends object>({
     onClose,
     onSubmit,
     onError,
+    soft,
 }: RecordModalProps<T>) {
     // Only show fields relevant to the current mode (create vs edit)
     const visibleFields = useMemo(
@@ -113,7 +116,8 @@ export function RecordModal<T extends object>({
             open
             onClose={onClose}
             title={title}
-            maxWidth={520}
+            maxWidth={soft ? 560 : 520}
+            variant={soft ? 'soft' : 'default'}
             data-cy="record-modal-modal-title"
         >
             {' '}
@@ -137,6 +141,7 @@ export function RecordModal<T extends object>({
                                 field={f}
                                 value={values[f.key]}
                                 error={fieldErrors[f.key]}
+                                soft={soft}
                                 disabled={
                                     submitting ||
                                     isFieldDisabled(f, mode, row)
@@ -177,7 +182,11 @@ export function RecordModal<T extends object>({
                         type="button"
                         onClick={onClose}
                         disabled={submitting}
-                        className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60"
+                        className={
+                            soft
+                                ? 'h-11 rounded-pill border border-neutral-200 bg-white px-5 text-sm font-bold text-ink transition-colors hover:bg-brand-50 disabled:opacity-60'
+                                : 'rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60'
+                        }
                         data-cy="record-modal-button-button"
                     >
                         Cancel
@@ -185,7 +194,11 @@ export function RecordModal<T extends object>({
                     <button
                         type="submit"
                         disabled={submitting}
-                        className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-500/90 disabled:opacity-60"
+                        className={
+                            soft
+                                ? 'inline-flex h-11 items-center gap-2 rounded-pill bg-brand-500 px-6 text-sm font-bold text-white transition-colors hover:bg-brand-600 disabled:opacity-60'
+                                : 'inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-500/90 disabled:opacity-60'
+                        }
                         data-cy="record-modal-button-submit"
                     >
                         {submitting && (

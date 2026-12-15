@@ -170,6 +170,7 @@ export default function SeminarsPage({ seminars, participants }: Props) {
 
             {(createOpen || editing) && (
                 <RecordModal<Seminar>
+                    soft
                     mode={editing ? 'edit' : 'create'}
                     row={editing ?? undefined}
                     fields={seminarFields}

@@ -9,7 +9,13 @@
  *                  textarea, select, multi-select, checkbox, async-select, file.
  */
 
-import { Field, inputCls, textareaCls } from '@/components/form/Field';
+import {
+    Field,
+    inputCls,
+    softInputCls,
+    softTextareaCls,
+    textareaCls,
+} from '@/components/form/Field';
 import { AsyncSelectField } from '@/hooks/use-async-select-field';
 import { FileUploadField } from '@/hooks/use-file-upload-field';
 import type { FileFieldValue } from '@/types/reusable/fields';
@@ -22,6 +28,8 @@ interface DynamicFieldProps<T> {
     /** Preset label for async-select edit mode (resolved from the row). */
     initialLabel?: string;
     onChange: (value: unknown) => void;
+    /** Redesigned (opt-in) look: soft labels and 44px rounded-xl controls. */
+    soft?: boolean;
 }
 export function DynamicField<T>({
     field,
@@ -30,12 +38,14 @@ export function DynamicField<T>({
     disabled,
     initialLabel,
     onChange,
+    soft,
 }: DynamicFieldProps<T>) {
     const fieldDataCy = field.dataCy ?? `input-${field.key.replace(/_/g, '-')}`;
 
     if (field.type === 'file') {
         return (
             <Field
+                soft={soft}
                 label={field.label}
                 required={field.required}
                 helpText={field.helpText}
@@ -67,6 +77,7 @@ export function DynamicField<T>({
     if (field.type === 'async-select') {
         return (
             <Field
+                soft={soft}
                 label={field.label}
                 required={field.required}
                 error={error}
@@ -101,6 +112,7 @@ export function DynamicField<T>({
 
         return (
             <Field
+                soft={soft}
                 label={field.label}
                 required={field.required}
                 helpText={field.helpText}
@@ -167,6 +179,7 @@ export function DynamicField<T>({
 
     return (
         <Field
+            soft={soft}
             label={field.label}
             required={field.required}
             helpText={field.helpText}
@@ -179,6 +192,7 @@ export function DynamicField<T>({
                 disabled={disabled}
                 onChange={onChange}
                 dataCy={fieldDataCy}
+                soft={soft}
             />
         </Field>
     );
@@ -191,13 +205,17 @@ function FieldControl<T>({
     disabled,
     onChange,
     dataCy,
+    soft,
 }: {
     field: FieldDef<T>;
     value: unknown;
     disabled?: boolean;
     onChange: (value: unknown) => void;
     dataCy: string;
+    soft?: boolean;
 }) {
+    const inputClass = soft ? softInputCls : inputCls;
+
     if (field.type === 'textarea') {
         return (
             <textarea
@@ -206,7 +224,7 @@ function FieldControl<T>({
                 disabled={disabled}
                 placeholder={field.placeholder}
                 onChange={(e) => onChange(e.target.value)}
-                className={textareaCls}
+                className={soft ? softTextareaCls : textareaCls}
                 data-cy={dataCy}
             />
         );
@@ -218,7 +236,7 @@ function FieldControl<T>({
                 value={(value as string | number) ?? ''}
                 disabled={disabled}
                 onChange={(e) => onChange(e.target.value)}
-                className={inputCls}
+                className={inputClass}
                 data-cy={dataCy}
             >
                 <option
@@ -255,7 +273,7 @@ function FieldControl<T>({
                         : e.target.value,
                 )
             }
-            className={inputCls}
+            className={inputClass}
             data-cy={dataCy}
         />
     );
