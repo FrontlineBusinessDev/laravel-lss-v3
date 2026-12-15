@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import type { ColorBy } from './scheduleUtils';
 
@@ -7,6 +7,8 @@ export interface LegendItem {
     label: string;
     color: string;
 }
+
+const LEGEND_LIMIT = 6;
 
 const COLOR_TABS: { id: ColorBy; label: string }[] = [
     { id: 'program', label: 'Program' },
@@ -31,6 +33,10 @@ export function ScheduleBoard({
     legend: LegendItem[];
     children: ReactNode;
 }) {
+    const [expanded, setExpanded] = useState(false);
+    const hidden = Math.max(0, legend.length - LEGEND_LIMIT);
+    const shown = expanded ? legend : legend.slice(0, LEGEND_LIMIT);
+
     return (
         <section
             className="rounded-2xl border border-neutral-200 bg-white p-5"
@@ -63,7 +69,7 @@ export function ScheduleBoard({
 
             <div className="mb-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-2.5">
                 <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-2">
-                    {legend.map((l) => (
+                    {shown.map((l) => (
                         <span
                             key={l.label}
                             className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-500"
@@ -75,6 +81,15 @@ export function ScheduleBoard({
                             {l.label}
                         </span>
                     ))}
+                    {hidden > 0 && (
+                        <button
+                            onClick={() => setExpanded((v) => !v)}
+                            className="text-xs font-bold text-brand-600 hover:underline"
+                            data-cy="schedule-legend-toggle"
+                        >
+                            {expanded ? 'Show less' : `+${hidden} more`}
+                        </button>
+                    )}
                 </div>
                 <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-neutral-500">
