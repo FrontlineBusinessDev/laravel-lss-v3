@@ -1,6 +1,5 @@
 import { createInertiaApp } from '@inertiajs/react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
-import './bones/registry';
 import { AppProviders, makeQueryClient } from './AppProviders';
 import { ResolvedLayout } from './layouts/ResolvedLayout';
 

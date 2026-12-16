@@ -1,4 +1,4 @@
-import { Skeleton } from 'boneyard-js/react';
+import { Skeleton } from '@/components/Skeleton';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 interface StatCardProps {
@@ -16,7 +16,7 @@ const TONE_TEXT: Record<NonNullable<StatCardProps['tone']>, string> = {
   success: 'text-success-800',
   accent: 'text-brand-600'
 };
-/** Static stand-in snapshotted by the boneyard CLI in place of the real (async) value/hint. */
+/** Static stand-in shown while loading. */
 function StatFixture() {
   return (
     <>
@@ -39,7 +39,7 @@ export function StatCard({
         <span className="min-w-0 truncate text-xs text-neutral-500" data-cy="stat-card-span-3">{label}</span>
         {Icon && <Icon size={15} strokeWidth={2} className="shrink-0 text-neutral-400 transition-colors group-hover:text-brand-500" data-cy="stat-card-icon-4" />}
       </div>
-      <Skeleton name="stat-card" loading={loading} fixture={<StatFixture />}>
+      <Skeleton loading={loading} fixture={<StatFixture />}>
         <div className={cn('mt-1.5 truncate text-lg font-semibold sm:text-xl', TONE_TEXT[tone])} title={String(value)} data-cy="stat-card-div-5">{value}</div>
         {hint && <div className="mt-1 text-xs text-neutral-500" data-cy="stat-card-div-6">{hint}</div>}
       </Skeleton>

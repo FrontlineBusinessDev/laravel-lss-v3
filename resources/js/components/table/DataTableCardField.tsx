@@ -12,7 +12,7 @@
  *   - card view : all table chrome/headers hidden, only children render
  */
 
-import { Skeleton } from 'boneyard-js/react';
+import { Skeleton } from '@/components/Skeleton';
 import React, { useState } from 'react';
 import { ConfirmInUseModal } from '@/components/modal/ConfirmInUseModal';
 import type { CardActions } from '@/types/reusable/card';
@@ -402,9 +402,7 @@ export function DataTableCardField<T extends Record<string, unknown>>(
                     )
                 ) : (
                     listShell(
-                        <Skeleton
-                            name={isTable ? 'table-rows' : 'table-cards'}
-                            loading={c.isLoading && c.displayRows.length === 0}
+                        <Skeleton loading={c.isLoading && c.displayRows.length === 0}
                             fixture={
                                 isTable ? (
                                     <TableRowsFixture />

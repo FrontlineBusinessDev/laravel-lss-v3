@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Skeleton } from 'boneyard-js/react';
+import { Skeleton } from '@/components/Skeleton';
 import { formatDate, formatDateTime } from '@/lib/date';
 import {
     Upload,
@@ -361,9 +361,7 @@ export default function BiometricsPage() {
             </div>
 
             {tab === 'Daily records' && (
-                <Skeleton
-                    name="biometrics-table"
-                    loading={loading}
+                <Skeleton loading={loading}
                     fixture={<TableRowsFixture />}
                 >
                 <>
@@ -720,9 +718,7 @@ export default function BiometricsPage() {
             )}
 
             {tab === 'Trainee summary' && (
-                <Skeleton
-                    name="biometrics-table"
-                    loading={loading}
+                <Skeleton loading={loading}
                     fixture={<TableRowsFixture />}
                 >
                 <>

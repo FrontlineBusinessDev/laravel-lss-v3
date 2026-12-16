@@ -1,4 +1,4 @@
-/** Static stand-in for the card-view loading state, snapshotted by the boneyard CLI. */
+/** Static stand-in for the card-view loading state, shown while loading. */
 export function TableCardsFixture() {
     return (
         <>

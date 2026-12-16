@@ -1,7 +1,6 @@
 /**
- * Static stand-in for the table-view loading state, snapshotted by the
- * boneyard CLI (`npx boneyard-js build`) in place of real (async) row data —
- * matches the common DefaultRecordCard/custom-row shape (leading label,
+ * Static stand-in for the table-view loading state, shown in place of real
+ * (async) row data — matches the common DefaultRecordCard/custom-row shape (leading label,
  * secondary line, a status pill, trailing icon actions) closely enough for a
  * representative layout.
  */

@@ -1,4 +1,4 @@
-import { Skeleton } from 'boneyard-js/react';
+import { Skeleton } from '@/components/Skeleton';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
@@ -14,7 +14,7 @@ interface DashboardWidgetCardProps {
     className?: string;
 }
 
-/** Static stand-in snapshotted by the boneyard CLI in place of real (data-dependent) widget content. */
+/** Static stand-in shown while loading. */
 function WidgetFixture() {
     return (
         <div className="flex flex-col gap-2">
@@ -60,9 +60,7 @@ export function DashboardWidgetCard({
             ) : isEmpty && !isLoading ? (
                 <p className="text-xs text-neutral-500">{emptyMessage}</p>
             ) : (
-                <Skeleton
-                    name="dashboard-widget"
-                    loading={isLoading}
+                <Skeleton loading={isLoading}
                     fixture={<WidgetFixture />}
                 >
                     {children}
