@@ -23,6 +23,7 @@ const THEME = {
         input: 'border-neutral-200 bg-white text-ink placeholder:text-neutral-400 hover:border-neutral-300',
         eye: 'text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600',
         link: 'text-brand-600 hover:text-brand-700',
+        alert: 'border-danger-100 bg-danger-50 text-danger-600',
     },
     dark: {
         page: 'bg-neutral-900',
@@ -33,6 +34,7 @@ const THEME = {
         input: 'border-neutral-600 bg-neutral-700 text-white placeholder:text-neutral-400 hover:border-neutral-500',
         eye: 'text-neutral-400 hover:bg-neutral-600 hover:text-neutral-100',
         link: 'text-brand-300 hover:text-brand-200',
+        alert: 'border-danger-600/40 bg-danger-50 text-danger-600',
     },
 };
 
@@ -86,7 +88,7 @@ export default function LoginPage({ status }: { status?: string }) {
                     </div>
                     <h1
                         className={cn(
-                            'text-2xl font-extrabold tracking-tight',
+                            'text-[26px] font-extrabold tracking-tight',
                             t.heading,
                         )}
                         data-cy="login-h1-log-in-to-your-account"
@@ -139,14 +141,6 @@ export default function LoginPage({ status }: { status?: string }) {
                                 className={cn(INPUT_BASE, t.input)}
                                 data-cy="login-input-email"
                             />
-                            {errors.email && (
-                                <p
-                                    className="mt-1.5 text-xs font-medium text-danger-400"
-                                    data-cy="login-p-9"
-                                >
-                                    {errors.email}
-                                </p>
-                            )}
                         </div>
 
                         <div data-cy="login-div-10">
@@ -198,14 +192,6 @@ export default function LoginPage({ status }: { status?: string }) {
                                     )}
                                 </button>
                             </div>
-                            {errors.password && (
-                                <p
-                                    className="mt-1.5 text-xs font-medium text-danger-400"
-                                    data-cy="login-p-17"
-                                >
-                                    {errors.password}
-                                </p>
-                            )}
                             <div
                                 className="mt-1.5 text-right"
                                 data-cy="login-div-18"
@@ -222,6 +208,19 @@ export default function LoginPage({ status }: { status?: string }) {
                                 </Link>
                             </div>
                         </div>
+
+                        {(errors.email || errors.password) && (
+                            <p
+                                role="alert"
+                                className={cn(
+                                    'rounded-xl border px-3.5 py-2.5 text-[13px] font-semibold',
+                                    t.alert,
+                                )}
+                                data-cy="login-p-error"
+                            >
+                                {errors.email ?? errors.password}
+                            </p>
+                        )}
 
                         <Button
                             type="submit"
