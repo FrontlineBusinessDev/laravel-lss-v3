@@ -8,10 +8,10 @@ import DataTableCardField from '@/components/table/DataTableCardField';
 import { useToast } from '@/components/Toast';
 import ReportsPrimaryLayout from '@/layouts/reports/ReportsPrimaryLayout';
 import { formatDateTime } from '@/lib/date';
+import { BatchBreakdownRow } from '../ui/BatchBreakdownRow';
 import { BatchOverview } from '../ui/BatchOverview';
 import { ReportScopeBar } from '../ui/ReportScopeBar';
 import { ALL_TIME, useReportScope } from '../ui/useReportScope';
-import { BatchReportCard } from './BatchReportCard';
 import { BatchReportPrint } from './BatchReportPrint';
 
 export default function BatchReportPage() {
@@ -96,7 +96,7 @@ export default function BatchReportPage() {
                     onRefreshRef={(fn) => (refreshRef.current = fn)}
                     onFiltersChange={(_filters, term) => setSearch(term)}
                     renderCard={(batch) => (
-                        <BatchReportCard key={batch.id} batch={batch} isOpen={expanded.has(batch.batchNo)} onToggle={() => toggleExpand(batch.batchNo)} />
+                        <BatchBreakdownRow variant="batch" key={batch.id} batch={batch} isOpen={expanded.has(batch.batchNo)} onToggle={() => toggleExpand(batch.batchNo)} />
                     )}
                     data-cy="batch-report-view-data-table-field"
                 />

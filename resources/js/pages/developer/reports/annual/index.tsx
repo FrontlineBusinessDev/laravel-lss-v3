@@ -9,9 +9,9 @@ import { useToast } from '@/components/Toast';
 import ReportsPrimaryLayout from '@/layouts/reports/ReportsPrimaryLayout';
 import { formatDateTime } from '@/lib/date';
 import { AnnualOverview } from '../ui/AnnualOverview';
+import { BatchBreakdownRow } from '../ui/BatchBreakdownRow';
 import { ReportScopeBar } from '../ui/ReportScopeBar';
 import { ALL_TIME, useReportScope } from '../ui/useReportScope';
-import { AnnualBatchCard } from './AnnualBatchCard';
 import { AnnualReportPrint } from './AnnualReportPrint';
 
 export default function AnnualReportPage() {
@@ -100,7 +100,7 @@ export default function AnnualReportPage() {
                     onRefreshRef={(fn) => (refreshRef.current = fn)}
                     onFiltersChange={(_filters, term) => setSearch(term)}
                     renderCard={(batch) => (
-                        <AnnualBatchCard key={batch.id} batch={batch} isOpen={expanded.has(batch.batchNo)} onToggle={() => toggleExpand(batch.batchNo)} />
+                        <BatchBreakdownRow variant="annual" key={batch.id} batch={batch} isOpen={expanded.has(batch.batchNo)} onToggle={() => toggleExpand(batch.batchNo)} />
                     )}
                     data-cy="annual-report-view-data-table-field"
                 />
