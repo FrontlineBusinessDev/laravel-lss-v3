@@ -27,13 +27,13 @@ export default function TraineeTasksPrimaryLayout({
             <div className="flex items-center justify-between gap-2">
                 <div>
                     <h1
-                        className="text-xl font-semibold text-ink"
+                        className="text-3xl font-extrabold tracking-tight text-ink"
                         data-cy="tasks-primary-layout-h1-tasks"
                     >
                         Tasks
                     </h1>
                     <p
-                        className="mb-4 text-sm text-neutral-500"
+                        className="mt-1 mb-4 text-sm text-neutral-500"
                         data-cy="tasks-primary-layout-p-daily-trainee-task-assignment-and-reporting"
                     >
                         Daily trainee task assignment and reporting

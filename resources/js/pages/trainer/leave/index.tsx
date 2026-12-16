@@ -143,11 +143,7 @@ export default function TrainerLeavePage() {
     };
 
     return (
-        <TrainerLayout title="Leave">
-            <p className="mb-4 text-sm text-neutral-500">
-                Review, approve, or decline leave requests from your assigned
-                batches.
-            </p>
+        <TrainerLayout title="Leave" description="Review, approve, or decline leave requests from your assigned batches.">
 
             <DataTableCardField<LeaveRequests>
                 apiUrl="/leave"

@@ -57,10 +57,7 @@ export default function TrainerBatchesPage() {
     };
 
     return (
-        <TrainerLayout title="Batches">
-            <p className="mb-4 text-sm text-neutral-500">
-                Batches you're assigned to.
-            </p>
+        <TrainerLayout title="Batches" description="Batches you're assigned to.">
             <DataTableCardField<AppBatches>
                 apiUrl="/trainer/batches"
                 apiQueryKey="trainer-batches"

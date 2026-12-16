@@ -22,10 +22,7 @@ export default function TrainerRatingsPage() {
     ];
 
     return (
-        <TrainerLayout title="Ratings">
-            <p className="mb-4 text-sm text-neutral-500">
-                Evaluate trainees on completed tasks and overall behavior
-            </p>
+        <TrainerLayout title="Ratings" description="Evaluate trainees on completed tasks and overall behavior">
             <div className="lss-scrollbar no-print mb-4 flex gap-5 overflow-x-auto border-b border-neutral-200 pl-0.5">
                 {tabs.map((t) => (
                     <button

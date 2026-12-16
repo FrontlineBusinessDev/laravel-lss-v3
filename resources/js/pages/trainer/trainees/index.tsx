@@ -66,10 +66,7 @@ export default function TrainerTraineesPage() {
     };
 
     return (
-        <TrainerLayout title="Trainees">
-            <p className="mb-4 text-sm text-neutral-500">
-                Trainees across your assigned batches.
-            </p>
+        <TrainerLayout title="Trainees" description="Trainees across your assigned batches.">
             <DataTableCardField<AppTrainees>
                 apiUrl="/trainer/trainees"
                 apiQueryKey="trainer-trainees"

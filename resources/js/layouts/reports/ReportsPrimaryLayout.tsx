@@ -25,13 +25,13 @@ export default function ReportsPrimaryLayout({
             >
                 <div>
                     <h1
-                        className="text-xl font-semibold text-ink"
+                        className="text-3xl font-extrabold tracking-tight text-ink"
                         data-cy="reports-primary-layout-h1-reports"
                     >
                         Reports
                     </h1>
                     <p
-                        className="text-sm text-neutral-500"
+                        className="mt-1 text-sm text-neutral-500"
                         data-cy="reports-primary-layout-p-annual-and-per-batch"
                     >
                         Annual and per-batch training summaries, activities, and
