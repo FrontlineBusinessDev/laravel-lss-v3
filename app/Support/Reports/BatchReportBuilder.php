@@ -53,7 +53,7 @@ class BatchReportBuilder
                 'id' => $t->id,
                 'name' => trim("{$t->first_name} {$t->last_name}"),
                 'school' => $t->school?->school_name ?? '—',
-                'completedHrs' => (float) ($t->completed_hours ?? 0),
+                'completedHrs' => round((float) ($t->completed_hours ?? 0), 2),
                 'requiredHrs' => (float) $t->required_hours,
                 'attendance' => $attendance['rates'][$t->id] ?? null,
                 'status' => $t->status,

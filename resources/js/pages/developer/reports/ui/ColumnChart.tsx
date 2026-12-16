@@ -12,7 +12,7 @@ const H = 200;
 
 /** Rounds the axis maximum up to a "nice" step so gridlines land on round numbers. */
 export function niceMax(max: number): number {
-    if (max <= 0) {
+    if (max <= 4) {
         return 4;
     }
 
