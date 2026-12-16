@@ -47,6 +47,13 @@ class SeminarCertificateController extends Controller
             $query->whereIn('seminar_id', $seminarIds);
         }
 
+        // Counts honour search + seminar filter but not the status scope.
+        $statusCounts = [
+            'all' => (clone $query)->count(),
+            'issued' => (clone $query)->whereHas('certificate', fn(Builder $q) => $q->whereNotNull('issued_at'))->count(),
+            'not_issued' => (clone $query)->whereDoesntHave('certificate', fn(Builder $q) => $q->whereNotNull('issued_at'))->count(),
+        ];
+
         $status = is_string($filters['status'] ?? null) ? $filters['status'] : 'all';
         match ($status) {
             'issued' => $query->whereHas('certificate', fn(Builder $q) => $q->whereNotNull('issued_at')),
@@ -73,6 +80,7 @@ class SeminarCertificateController extends Controller
                     'from' => $paginator->firstItem(),
                     'to' => $paginator->lastItem(),
                 ],
+                'status_counts' => $statusCounts,
             ],
         ]);
     }

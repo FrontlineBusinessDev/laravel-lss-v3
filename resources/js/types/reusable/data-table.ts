@@ -140,6 +140,10 @@ export interface DataTableProps<T> {
     enableSuspend?: boolean;
     enableStatusFilter?: boolean;
     statusFilterOptions?: StatusFilterTab[];
+    /** Card view only: class for the grid wrapping the cards (default: stacked). */
+    cardsClassName?: string;
+    /** Soft variant: show `statusFilterOptions` as pill segments with counts in the toolbar. */
+    statusSegments?: boolean;
     extraFilters?: Record<string, unknown>;
     filterControls?: ReactNode;
     listHeader?: ReactNode;

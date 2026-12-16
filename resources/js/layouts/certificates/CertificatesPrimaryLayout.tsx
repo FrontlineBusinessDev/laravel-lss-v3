@@ -5,6 +5,9 @@ import { ReactNode } from 'react';
 interface LayoutProps {
     children: ReactNode;
     actionNode?: ReactNode;
+    /** Green status bar shown under the tabs (e.g. after issuing certificates). */
+    notice?: string | null;
+    onDismissNotice?: () => void;
 }
 
 const NAV_LINKS = [
@@ -17,6 +20,8 @@ const NAV_LINKS = [
 export default function CertificatesPrimaryLayout({
     children,
     actionNode,
+    notice,
+    onDismissNotice,
 }: LayoutProps) {
     const { url } = usePage();
 
@@ -63,6 +68,23 @@ export default function CertificatesPrimaryLayout({
                     );
                 })}
             </div>
+            {notice && (
+                <div
+                    role="status"
+                    className="mb-5 flex items-center justify-between gap-3 rounded-[14px] border border-success-100 bg-success-50 px-4 py-3 text-sm font-semibold text-success-800"
+                    data-cy="certificates-primary-layout-div-notice"
+                >
+                    <span>{notice}</span>
+                    <button
+                        type="button"
+                        onClick={onDismissNotice}
+                        aria-label="Dismiss"
+                        className="-my-2 -mr-2.5 h-11 w-11 text-xl"
+                    >
+                        ×
+                    </button>
+                </div>
+            )}
             {children}
         </div>
     );

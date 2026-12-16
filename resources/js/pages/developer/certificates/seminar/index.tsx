@@ -10,6 +10,7 @@ import CertificatesPrimaryLayout from '@/layouts/certificates/CertificatesPrimar
 import type { CertificateDoc } from '../CertificatePrint';
 import { CertificatePreviewModal } from '../CertificatePreviewModal';
 import { renderCitation, tokensForSeminarParticipant } from '../certificateUtils';
+import { BulkIssueButton } from '../BulkIssueCertificates';
 import { IssueCertificateModal } from '../IssueCertificateModal';
 import { seminarCertStatus, type SeminarCertificateRow } from '../types';
 
@@ -18,7 +19,7 @@ const GRID = 'sm:grid sm:grid-cols-[1.6fr_1.4fr_1fr_1fr_1fr_2.5rem_2.5rem] sm:it
 const STATUS_FILTER_OPTIONS = [
   { value: 'all', label: 'All' },
   { value: 'issued', label: 'Issued' },
-  { value: 'not_issued', label: 'Not issued' },
+  { value: 'not_issued', label: 'Eligible' },
 ];
 
 const STATUS_STYLE: Record<string, string> = {
@@ -28,7 +29,7 @@ const STATUS_STYLE: Record<string, string> = {
 
 const STATUS_LABEL: Record<string, string> = {
   issued: 'Issued',
-  not_issued: 'Not issued',
+  not_issued: 'Eligible',
 };
 
 const columns: ColumnDef<SeminarCertificateRow>[] = [
@@ -76,6 +77,14 @@ export default function SeminarCertificatesPage() {
   const [previewRow, setPreviewRow] = useState<SeminarCertificateRow | null>(null);
   const [issueRow, setIssueRow] = useState<SeminarCertificateRow | null>(null);
   const [refreshTable, setRefreshTable] = useState<() => void>(() => () => {});
+  const [notice, setNotice] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  function afterIssue(message: string) {
+    setNotice(message);
+    setRefreshKey((k) => k + 1);
+    refreshTable();
+  }
 
   function renderRow(row: SeminarCertificateRow) {
     const status = seminarCertStatus(row);
@@ -106,14 +115,26 @@ export default function SeminarCertificatesPage() {
   const previewDoc = previewRow ? buildDoc(previewRow) : null;
 
   return (
-    <CertificatesPrimaryLayout data-cy="seminar-certificates-index-layout">
+    <CertificatesPrimaryLayout
+      notice={notice}
+      onDismissNotice={() => setNotice(null)}
+      actionNode={
+        <BulkIssueButton
+          appliesTo="seminar"
+          listUrl="/certificates/seminar"
+          refreshKey={refreshKey}
+          onDone={(n) => n > 0 && afterIssue(`${n} seminar certificate${n === 1 ? '' : 's'} issued.`)}
+        />
+      }
+      data-cy="seminar-certificates-index-layout"
+    >
       <DataTableCardField<SeminarCertificateRow>
         variant="soft"
         apiUrl="/certificates/seminar"
         apiQueryKey="certificates-seminar"
         columns={columns}
         defaultSortBy="name"
-        enableStatusFilter
+        statusSegments
         statusFilterOptions={STATUS_FILTER_OPTIONS}
         listHeader={listHeader}
         renderCard={(row) => renderRow(row)}
@@ -130,7 +151,7 @@ export default function SeminarCertificatesPage() {
           issueUrl={`/certificates/seminar/${issueRow.id}/issue`}
           courseTitle={issueRow.seminar?.topic}
           onClose={() => setIssueRow(null)}
-          onIssued={() => refreshTable()}
+          onIssued={() => afterIssue(`Certificate issued for ${issueRow.name}.`)}
         />
       )}
     </CertificatesPrimaryLayout>

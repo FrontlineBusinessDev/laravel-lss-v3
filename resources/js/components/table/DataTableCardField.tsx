@@ -25,6 +25,7 @@ import { PaginationBar } from './components/Pagination';
 import { TableCardsFixture } from './components/TableCardSkeleton';
 import { TableRowsFixture } from './components/TableRowSkeleton';
 import { Toolbar } from './components/Toolbar';
+import { StatusSegments } from './components/StatusSegments';
 import { ViewToggle } from './components/ViewToggle';
 import { useCardTableController } from './hooks/use-card-table-controller';
 import { formatCell, getRowId } from './utils';
@@ -37,6 +38,8 @@ export function DataTableCardField<T extends Record<string, unknown>>(
         renderCard,
         enableStatusFilter = false,
         statusFilterOptions,
+        statusSegments = false,
+        cardsClassName,
         listHeader,
         enableViewToggle = false,
         children,
@@ -167,7 +170,7 @@ export function DataTableCardField<T extends Record<string, unknown>>(
                 <div className="divide-y divide-gray-100">{content}</div>
             </div>
         ) : (
-            <div className="space-y-3">{content}</div>
+            <div className={cardsClassName ?? 'space-y-3'}>{content}</div>
         );
 
     const body = children ?? rowNodes;
@@ -193,6 +196,16 @@ export function DataTableCardField<T extends Record<string, unknown>>(
 
             <Toolbar
                 soft={soft}
+                segments={
+                    statusSegments && statusFilterOptions?.length ? (
+                        <StatusSegments
+                            tabs={statusFilterOptions}
+                            value={c.statusScope}
+                            onChange={c.handleStatusChange}
+                            counts={c.statusCounts}
+                        />
+                    ) : undefined
+                }
                 columns={columns}
                 searchInput={c.searchInput}
                 onSearchChange={c.setSearchInput}

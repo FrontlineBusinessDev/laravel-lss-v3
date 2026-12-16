@@ -1,19 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Archive, ArchiveRestore, BadgeCheck, Lock, Pencil } from 'lucide-react';
-import { RowMenu, type RowMenuAction } from '@/components/RowMenu';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
 import type { ColumnDef } from '@/types/reusable/data-table';
 import { apiFetchJson } from '@/lib/apiFetch';
 import { useToast } from '@/components/Toast';
-import { cn } from '@/lib/utils';
 import type { CertificateTemplate, CertificateType } from '../types';
+import { TemplateCard } from '../templates/TemplateCard';
 import { CertificateTemplateBuilder } from './CertificateTemplateBuilder';
 import { NewTemplateTypeModal } from './NewTemplateTypeModal';
-
-const TYPE_LABEL: Record<CertificateType, string> = {
-    trainee: 'Trainee',
-    seminar: 'Seminar',
-};
 
 const columns: ColumnDef<CertificateTemplate>[] = [
     { key: 'name', label: 'Name', searchable: true },
@@ -70,73 +63,19 @@ export function CertificateTemplateList({
         }
     }
 
-    function renderRow(
+    function renderCard(
         row: CertificateTemplate,
         actions: { onArchive: () => void; onRestore: () => void },
     ) {
-        const menu: RowMenuAction[] = [
-            row.status === 'inactive'
-                ? {
-                      label: 'Restore',
-                      icon: ArchiveRestore,
-                      onClick: actions.onRestore,
-                  }
-                : row.is_default
-                  ? {
-                        label: 'Default template (protected)',
-                        icon: Lock,
-                        disabled: true,
-                        onClick: () => {},
-                    }
-                  : {
-                        label: 'Archive',
-                        icon: Archive,
-                        onClick: actions.onArchive,
-                    },
-        ];
-
-        if (row.status === 'active' && !row.is_default) {
-            menu.unshift({
-                label: settingDefaultId === row.id ? 'Setting default…' : 'Set as default',
-                icon: BadgeCheck,
-                disabled: settingDefaultId === row.id,
-                onClick: () => void handleSetDefault(row),
-            });
-        }
-
         return (
-            <div
-                className="flex items-center gap-3 px-5 py-3.5 text-sm transition-colors hover:bg-neutral-50"
-                data-cy="certificate-template-list-row"
-            >
-                <div className="min-w-0 flex-1 font-bold text-ink">
-                    {row.name}
-                </div>
-                <span className="w-20 shrink-0 rounded-pill bg-brand-50 px-2 py-1 text-center text-xs font-bold text-brand-700">
-                    {TYPE_LABEL[row.certificate_type]}
-                </span>
-                <span className="w-24 shrink-0 text-xs text-neutral-500 capitalize">
-                    {row.orientation}
-                </span>
-                <span
-                    className={cn(
-                        'w-20 shrink-0 rounded-pill px-2 py-1 text-center text-xs font-bold',
-                        row.status === 'active'
-                            ? 'bg-success-50 text-success-800'
-                            : 'bg-neutral-100 text-neutral-500',
-                    )}
-                >
-                    {row.status === 'active' ? 'Active' : 'Archived'}
-                </span>
-                <button
-                    onClick={() => setEditing(row)}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl text-brand-600 transition-colors hover:bg-brand-50"
-                    aria-label="Edit template"
-                >
-                    <Pencil size={16} />
-                </button>
-                <RowMenu actions={menu} />
-            </div>
+            <TemplateCard
+                row={row}
+                settingDefault={settingDefaultId === row.id}
+                onEdit={() => setEditing(row)}
+                onSetDefault={() => void handleSetDefault(row)}
+                onArchive={actions.onArchive}
+                onRestore={actions.onRestore}
+            />
         );
     }
 
@@ -157,7 +96,9 @@ export function CertificateTemplateList({
                 restoreUrl={(row) =>
                     `/certificates/templates/${row.id}/restore`
                 }
-                renderCard={(row, actions) => renderRow(row, actions)}
+                viewType="card"
+                cardsClassName="grid gap-[18px] [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]"
+                renderCard={(row, actions) => renderCard(row, actions)}
                 onRefreshRef={(fn) => setRefreshTable(() => fn)}
             />
 

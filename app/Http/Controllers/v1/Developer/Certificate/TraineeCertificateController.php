@@ -75,6 +75,23 @@ class TraineeCertificateController extends Controller
         // Certificate issuance is blocked while this is > 0 (Trainer Evaluation requirement).
         $pendingTrainerEvalExpr = Trainees::pendingTrainerEvalSql();
 
+        $issuedScope = fn(Builder $q) => $q->whereHas('certificate', fn(Builder $c) => $c->whereNotNull('issued_at'));
+        $eligibleScope = fn(Builder $q) => $q->whereRaw("{$completedHoursExpr} >= required_hours")
+            ->whereRaw("{$pendingTrainerEvalExpr} = 0")
+            ->whereDoesntHave('certificate', fn(Builder $c) => $c->whereNotNull('issued_at'));
+        $notEligibleScope = fn(Builder $q) => $q->where(function (Builder $w) use ($completedHoursExpr, $pendingTrainerEvalExpr) {
+            $w->whereRaw("{$completedHoursExpr} < required_hours")
+                ->orWhereRaw("{$pendingTrainerEvalExpr} > 0");
+        });
+
+        // Counts honour search + batch/school filters but not the status scope.
+        $statusCounts = [
+            'all' => (clone $query)->count(),
+            'issued' => $issuedScope(clone $query)->count(),
+            'not_issued' => $eligibleScope(clone $query)->count(),
+            'not_eligible' => $notEligibleScope(clone $query)->count(),
+        ];
+
         $status = is_string($filters['status'] ?? null) ? $filters['status'] : 'all';
         match ($status) {
             'issued' => $query->whereHas('certificate', fn(Builder $q) => $q->whereNotNull('issued_at')),
@@ -111,6 +128,7 @@ class TraineeCertificateController extends Controller
                     'from' => $paginator->firstItem(),
                     'to' => $paginator->lastItem(),
                 ],
+                'status_counts' => $statusCounts,
             ],
         ]);
     }

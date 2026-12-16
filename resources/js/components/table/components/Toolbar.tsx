@@ -33,6 +33,9 @@ interface ToolbarProps<T> {
 
     /** Redesigned look: 44px rounded controls on a white surface. */
     soft?: boolean;
+
+    /** Optional node rendered between the search box and the right-side controls. */
+    segments?: React.ReactNode;
 }
 
 /**
@@ -61,6 +64,7 @@ export function Toolbar<T>({
     showFiltersButton,
     filterPanel,
     soft,
+    segments,
 }: ToolbarProps<T>) {
     const sortableColumns = columns.filter((c) => c.sortable !== false);
     const ctl = soft
@@ -103,6 +107,8 @@ export function Toolbar<T>({
                         </button>
                     )}
                 </div>
+
+                {segments}
 
                 {/* Right-side controls */}
                 <div
