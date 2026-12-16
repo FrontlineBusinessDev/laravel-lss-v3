@@ -35,7 +35,7 @@ export function AddRecordButton({
             type="button"
             onClick={onClick}
             className={cn(
-                'ml-2! inline-flex shrink-0 gap-1.5 rounded-xl bg-brand-400 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-400/90',
+                'ml-2! inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill bg-brand-500 px-5 text-sm font-bold text-white shadow-popover transition-colors hover:bg-brand-600',
                 // '[@media(min-width:300px)]:float-right',
                 className,
             )}

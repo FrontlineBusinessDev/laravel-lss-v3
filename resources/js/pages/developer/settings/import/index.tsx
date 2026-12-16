@@ -10,7 +10,7 @@ export default function index() {
     return (
         <SettingsPrimaryLayout>
             <SettingsImportLayout>
-                <div className="mb-4 rounded-md border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-xs text-neutral-600">
+                <div role="note" className="mb-4 rounded-2xl border border-neutral-200 bg-brand-50 px-4 py-3 text-[13px] text-neutral-600">
                     Import legacy trainee data step by step, in order — each
                     step depends on the ones before it (academic reference data
                     and partner schools first, then batches, then trainees, then
