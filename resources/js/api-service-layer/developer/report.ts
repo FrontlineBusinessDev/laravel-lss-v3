@@ -8,8 +8,8 @@
  * (for the Print views, which must include every matching batch).
  */
 
-import type { StatusKind } from '@/types/reusable/status-kind';
 import type { PaginatedResponse } from '@/types/reusable/pagination';
+import type { StatusKind } from '@/types/reusable/status-kind';
 import { http, unwrap } from '../client';
 import { buildQueryString } from '../form-data';
 
@@ -111,11 +111,26 @@ function query(params?: object): string {
     if (!params) {
         return '';
     }
+
     const qs = buildQueryString(params as Record<string, unknown>);
+
     return qs ? `?${qs}` : '';
 }
 
+export interface BatchReportData {
+    batch: { id: number; code: string; program: string; track: string; status: StatusKind; started: string; end: string };
+    tiles: { trainees: number; activities: number; hours: number; received: number; balance: number };
+    traineeStatus: { label: string; value: number }[];
+    attendance: { onTime: number; late: number; absent: number };
+    payments: { received: number; balance: number };
+    perWeek: { label: string; value: number }[];
+    hours: { label: string; value: number }[];
+    byPriority: { label: string; value: number }[];
+    trainees: { id: number; name: string; school: string; completedHrs: number; requiredHrs: number; attendance: number | null; status: StatusKind; received: number; balance: number }[];
+}
+
 export const reportService = {
+    batchReport: async (id: number): Promise<BatchReportData> => unwrap<BatchReportData>(await http.get(`/reports/batch/${id}/data`)),
     overview: async (
         filters: Record<string, unknown>,
         search: string,

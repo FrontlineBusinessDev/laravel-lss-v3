@@ -116,6 +116,7 @@ export function BatchBreakdownRow({ batch, isOpen, onToggle, variant }: Props) {
                 <div className="border-t border-neutral-100">
                     {variant === 'annual' ? <TraineeTable batch={batch} /> : <ActivityList batch={batch} />}
                     <div className="no-print border-t border-neutral-100 px-4 py-2 text-right">
+                        <Link href={`/reports/batch/${batch.id}`} className="mr-4 text-xs font-medium text-brand-700 hover:underline">Batch report</Link>
                         <Link href={`/batches/${batch.id}`} className="text-xs font-medium text-brand-700 hover:underline">Open batch →</Link>
                     </div>
                 </div>
