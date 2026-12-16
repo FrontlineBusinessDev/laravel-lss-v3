@@ -35,21 +35,21 @@ function borderShapes(style: string, paper: string, t: TemplateTheme, ls: boolea
   const m = t.main;
   const a = t.accent;
   const byStyle: Record<string, () => TemplateElement[]> = {
-    classic: () => [rect(id, 2.2, 3, m, ls), rect('f-bx1', 3.4, 1, a, ls), ...corners('f-bc', 2.2, 2.4, a, 'rectangle', ls)],
-    double: () => [rect(id, 2.2, 2, m, ls), rect('f-bx1', 3.6, 1, m, ls)],
+    classic: () => [rect(id, 2.2, 3, m, ls), rect('f-bx1', 4.2, 1, a, ls), ...corners('f-bc', 2.2, 2.4, a, 'rectangle', ls)],
+    double: () => [rect(id, 2.2, 2, m, ls), rect('f-bx1', 4.4, 1, m, ls)],
     single: () => [rect(id, 2.5, 3, m, ls)],
     bold: () => [rect(id, 1.6, 14, m, ls)],
     minimal: () => [rect(id, 4, 1, m, ls)],
     ornate: () => [rect(id, 2.5, 2, m, ls), ...corners('f-bc', 1.4, 3, a, 'circle', ls)],
-    gold: () => [rect(id, 2.2, 6, a, ls), rect('f-bx1', 3.8, 1, m, ls)],
-    inset: () => [rect(id, 2.2, 2, m, ls), rect('f-bx1', 5, 1, m, ls)],
-    frame: () => [rect(id, 2.2, 1, a, ls), rect('f-bx1', 3.4, 3, m, ls)],
+    gold: () => [rect(id, 2.2, 6, a, ls), rect('f-bx1', 4.8, 1, m, ls)],
+    inset: () => [rect(id, 2.2, 2, m, ls), rect('f-bx1', 6, 1, m, ls)],
+    frame: () => [rect(id, 2.2, 1, a, ls), rect('f-bx1', 4.2, 3, m, ls)],
   };
 
   return (byStyle[style] ?? byStyle.classic)();
 }
 
-const LOGO_W: Record<string, number> = { s: 10, m: 16, l: 24 };
+const LOGO_W: Record<string, [number, number]> = { s: [14, 12], m: [22, 17], l: [30, 24] };
 const LOGO_RATIO = 2000 / 565;
 
 export function buildDecor(d: DesignKeys, t: TemplateTheme, ls: boolean): TemplateElement[] {
@@ -62,11 +62,11 @@ export function buildDecor(d: DesignKeys, t: TemplateTheme, ls: boolean): Templa
 
   els.push(...borderShapes(d.border, d.paper, t, ls));
 
-  const w = LOGO_W[d.logo] ?? 16;
+  const w = (LOGO_W[d.logo] ?? LOGO_W.m)[ls ? 1 : 0];
   const dark = t.id === 'midnight' && d.paper === 'theme';
   els.push({
     id: `f-logo-${d.logo}`, type: 'image', src: dark ? '/images/frontline-logo-white.webp' : '/images/frontline-logo.webp',
-    x: 50 - w / 2, y: ls ? 3.5 : 4.2, width: w, height: ls ? (w / LOGO_RATIO) * R : w / LOGO_RATIO / R,
+    x: 50 - w / 2, y: ls ? 5.8 : 5, width: w, height: ls ? (w / LOGO_RATIO) * R : w / LOGO_RATIO / R,
   });
 
   if (d.seal === 'rosette') {
@@ -81,3 +81,6 @@ export function buildDecor(d: DesignKeys, t: TemplateTheme, ls: boolean): Templa
 }
 
 export const isDecorId = (id: string) => /^f-(pat|bdr|bx|bc|logo|seal)/.test(id);
+
+/** Form-built templates draw their own border shapes, so the page's default outer border is skipped. */
+export const hasOwnBorder = (layout: { id: string }[]) => layout.some((e) => e.id.startsWith('f-bdr-'));

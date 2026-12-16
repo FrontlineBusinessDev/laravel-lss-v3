@@ -48,7 +48,7 @@ async function buildOffscreenStage(
     options: ExportOptions = {},
 ): Promise<{ stage: Konva.Stage; container: HTMLDivElement }> {
     const { width, height } = stageSize(orientation);
-    const { achievedOutcomes = [], backgroundColor = '#ffffff', borderColor = '#0b3d66', verificationUrl } = options;
+    const { achievedOutcomes = [], backgroundColor = '#ffffff', borderColor, verificationUrl } = options;
 
     const container = document.createElement('div');
     container.style.position = 'fixed';
@@ -62,7 +62,10 @@ async function buildOffscreenStage(
 
     const borderWidth = 6;
     layer.add(new Konva.Rect({ x: 0, y: 0, width, height, fill: backgroundColor }));
-    layer.add(new Konva.Rect({ x: borderWidth / 2, y: borderWidth / 2, width: width - borderWidth, height: height - borderWidth, stroke: borderColor, strokeWidth: borderWidth }));
+
+    if (borderColor) {
+        layer.add(new Konva.Rect({ x: borderWidth / 2, y: borderWidth / 2, width: width - borderWidth, height: height - borderWidth, stroke: borderColor, strokeWidth: borderWidth }));
+    }
 
     const images = new Map<string, HTMLImageElement>();
     await Promise.all([

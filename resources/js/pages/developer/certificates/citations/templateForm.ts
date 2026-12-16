@@ -72,8 +72,8 @@ export function buildLayout(f: TemplateFormState, type: CertificateType): Templa
   const scriptName = SCRIPT_FONTS.some((s) => f.design.nameFont.includes(s));
   const els: TemplateElement[] = [
     ...buildDecor(f.design, t, ls),
-    text('f-title', [13, 13.5], { text: f.head.toUpperCase(), fontSize: 36, fontWeight: 'bold', color: t.main, fontFamily: f.design.headFont }),
-    text('f-sub', [20, 23], { text: f.sub, fontSize: 15, color: t.accent, fontFamily: f.design.headFont }),
+    text('f-title', [13.5, 14], { text: f.head.toUpperCase(), fontSize: 36, fontWeight: 'bold', color: t.main, fontFamily: f.design.headFont }),
+    text('f-sub', [20.5, 23.5], { text: f.sub, fontSize: 15, color: t.accent, fontFamily: f.design.headFont }),
     text('f-lead', [26, 31], { text: f.lead.trim() || DEFAULT_LEAD, fontSize: 11, color: t.muted }),
     text('f-name', [30.5, 36], { token: 'recipientName', fontSize: scriptName ? 36 : 28, fontWeight: scriptName ? 'normal' : 'bold', color: t.ink, fontFamily: f.design.nameFont }),
     text('f-org', [39.5, 47], { token: 'subtitle', fontSize: 11, color: t.muted }),

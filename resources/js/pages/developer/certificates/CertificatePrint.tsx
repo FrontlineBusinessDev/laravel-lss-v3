@@ -5,6 +5,7 @@ import { LogoMark } from '@/components/Logo';
 import { usePermission } from '@/hooks/use-permissions';
 import { exportTemplateAsPdf, exportTemplateAsPng } from './certificateExport';
 import { renderCitation } from './certificateUtils';
+import { hasOwnBorder } from './citations/templateDecor';
 import { PatternSvg } from './PatternSvg';
 import type { CertificateTemplate, TemplateElement } from './types';
 
@@ -115,7 +116,7 @@ function TemplateRenderedSheet({
   return (
     <div
       className={`force-light relative w-full ${maxWidthClass} shadow-card`}
-      style={{ aspectRatio: aspect, backgroundColor: template.background_color || '#ffffff', border: `3px solid ${template.border_color || '#0b3d66'}` }}
+      style={{ aspectRatio: aspect, backgroundColor: template.background_color || '#ffffff', border: hasOwnBorder(template.layout) ? undefined : `3px solid ${template.border_color || '#0b3d66'}` }}
       data-cy="certificate-print-template-div-1"
     >
       {template.layout.map((el) => (
@@ -204,7 +205,7 @@ export function CertificateSheet({ doc, variant = 'preview', breakAfter, maxWidt
         const options = {
           achievedOutcomes: doc.achievedOutcomes ?? [],
           backgroundColor: template.background_color || undefined,
-          borderColor: template.border_color || undefined,
+          borderColor: hasOwnBorder(template.layout) ? undefined : template.border_color || '#0b3d66',
           verificationUrl: doc.verificationUrl || undefined,
         };
 
