@@ -85,17 +85,17 @@ export default function CitationsPage() {
         const menu: RowMenuAction[] = [
             row.status === 'inactive'
                 ? {
-                      label: 'Restore',
+                      label: 'Restore citation',
                       icon: ArchiveRestore,
                       onClick: actions.onRestore,
                   }
                 : {
-                      label: 'Archive',
+                      label: 'Archive citation',
                       icon: Archive,
                       onClick: actions.onArchive,
                   },
             {
-                label: row.critical ? 'Delete (protected)' : 'Delete',
+                label: row.critical ? 'Delete (archive only)' : 'Delete permanently',
                 icon: row.critical ? Lock : Trash2,
                 danger: !row.critical,
                 disabled: !!row.critical,
@@ -112,10 +112,9 @@ export default function CitationsPage() {
                     <div className="flex items-center gap-1.5 truncate font-bold text-ink">
                         {row.title}
                         {row.critical && (
-                            <Lock
-                                size={11}
-                                className="shrink-0 text-warning-600"
-                            />
+                            <span className="shrink-0 rounded-pill border border-warning-100 bg-warning-50 px-2 py-0.5 text-[11px] font-bold text-warning-800">
+                                Critical
+                            </span>
                         )}
                     </div>
                     <p className="mt-0.5 line-clamp-1 text-xs text-neutral-500">

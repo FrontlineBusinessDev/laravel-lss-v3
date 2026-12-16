@@ -65,6 +65,11 @@ class TraineeCertificateController extends Controller
             $query->whereIn('school_id', $schoolIds);
         }
 
+        $programIds = array_values(array_filter((array) ($filters['academic_program_id'] ?? []), fn($v) => $v !== '' && $v !== null));
+        if (! empty($programIds)) {
+            $query->whereIn('academic_program_id', $programIds);
+        }
+
         // withSum's aggregate can't be filtered via HAVING here: Laravel wraps
         // paginate()'s count query in a subquery with no GROUP BY, which
         // SQLite (and strict-mode MySQL) reject for a bare HAVING. A

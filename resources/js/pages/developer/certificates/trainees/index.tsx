@@ -50,6 +50,14 @@ const columns: ColumnDef<TraineeCertificateRow>[] = [
     loadOptions: (q) => loadLookupOptions('/batches', q, 'batch_code'),
   },
   {
+    key: 'academic_program_id',
+    label: 'Program',
+    filterable: true,
+    sortable: false,
+    type: 'async-multi-select',
+    loadOptions: (q) => loadLookupOptions('/settings/academic/program', q),
+  },
+  {
     key: 'school_id',
     label: 'School',
     filterable: true,
