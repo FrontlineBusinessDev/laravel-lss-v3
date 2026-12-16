@@ -83,6 +83,30 @@ export interface BatchExportResponse {
     batches: ReportBatch[];
 }
 
+export interface ReportPeriod {
+    label: string;
+    received: number;
+    balance: number;
+    trainees: number;
+    batches: number;
+    activities: number;
+}
+
+export interface ReportOverview {
+    totals: {
+        batches: number;
+        active: number;
+        trainees: number;
+        received: number;
+        balance: number;
+        activities: number;
+    };
+    periods: ReportPeriod[];
+    byProgram: { label: string; trainees: number; activities: number }[];
+    byTrack: { label: string; trainees: number; activities: number }[];
+    topBalances: { id: number; label: string; sub: string; balance: number }[];
+}
+
 function query(params?: object): string {
     if (!params) {
         return '';
@@ -92,6 +116,13 @@ function query(params?: object): string {
 }
 
 export const reportService = {
+    overview: async (
+        filters: Record<string, unknown>,
+        search: string,
+    ): Promise<ReportOverview> =>
+        unwrap<ReportOverview>(
+            await http.get(`/reports/overview${query({ filters, search: search || undefined })}`),
+        ),
     annualSummary: async (
         params: ReportQueryParams,
     ): Promise<PaginatedResponse<ReportBatch>> =>

@@ -152,6 +152,7 @@ class ReportController extends Controller
             'date_from' => $filters['date_started_from'] ?? null,
             'date_to' => $filters['date_started_to'] ?? null,
             'academic_industry_id' => $industry !== null && $industry !== '' ? (int) $industry : null,
+            'status' => (($filters['status'] ?? '') !== '') ? (string) $filters['status'] : null,
             'academic_program_type_id' => $this->intListFilter($filters['academic_program_type_id'] ?? null),
         ];
     }
@@ -207,6 +208,7 @@ class ReportController extends Controller
             ])
             ->when($filters['date_from'] ?? null, fn($q, $v) => $q->whereDate('date_started', '>=', $v))
             ->when($filters['date_to'] ?? null, fn($q, $v) => $q->whereDate('date_started', '<=', $v))
+            ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
             ->when($filters['search'] ?? null, function ($q, $term) {
                 $q->where(function ($qq) use ($term) {
                     $qq->whereLike('batch_code', "%{$term}%")

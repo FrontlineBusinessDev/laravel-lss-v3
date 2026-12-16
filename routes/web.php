@@ -27,6 +27,7 @@ use App\Http\Controllers\v1\Developer\Ratings\BehavioralEvaluationController;
 use App\Http\Controllers\v1\Developer\Ratings\BehavioralQuestionController;
 use App\Http\Controllers\v1\Developer\Ratings\TaskRatingController;
 use App\Http\Controllers\v1\Developer\Report\ReportController;
+use App\Http\Controllers\v1\Developer\Report\ReportOverviewController;
 use App\Http\Controllers\v1\Developer\Schedule\ScheduleController;
 use App\Http\Controllers\v1\Developer\Seminar\SeminarController;
 use App\Http\Controllers\v1\Developer\Seminar\SeminarEmailNotificationController;
@@ -386,6 +387,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports/annual/pagination-search', [ReportController::class, 'annualSummary'])->name('reports.annual.summary');
     Route::get('/reports/annual/totals', [ReportController::class, 'annualTotals'])->name('reports.annual.totals');
     Route::get('/reports/annual/export', [ReportController::class, 'annualExport'])->name('reports.annual.export');
+    Route::get('/reports/overview', [ReportOverviewController::class, 'overview'])->name('reports.overview');
     Route::get('/reports/batch', [ReportController::class, 'batch'])->name('reports.batch.index');
     Route::get('/reports/batch/pagination-search', [ReportController::class, 'batchSummary'])->name('reports.batch.summary');
     Route::get('/reports/batch/totals', [ReportController::class, 'batchTotals'])->name('reports.batch.totals');
