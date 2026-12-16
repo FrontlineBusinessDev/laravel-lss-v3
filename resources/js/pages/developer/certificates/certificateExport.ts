@@ -1,6 +1,7 @@
-import Konva from 'konva';
 import { jsPDF } from 'jspdf';
+import Konva from 'konva';
 import { splitIntoColumns, stageSize } from './citations/templateStage';
+import { patternPrimitives } from './templatePattern';
 import type { TemplateElement } from './types';
 
 const PIXEL_RATIO = 2;
@@ -93,12 +94,21 @@ async function buildOffscreenStage(
         const h = ((el.height ?? 8) / 100) * height;
         const rotation = el.rotation ?? 0;
 
-        if (el.type === 'line') {
+        if (el.type === 'pattern') {
+            const color = el.color || '#e5e7eb';
+
+            for (const p of patternPrimitives(el.text ?? '', width, height)) {
+                layer.add(p.t === 'c'
+                    ? new Konva.Circle({ x: p.x, y: p.y, radius: p.r, ...(el.text === 'dots' ? { fill: color } : { stroke: color, strokeWidth: 1.5 }) })
+                    : new Konva.Line({ points: p.p, stroke: color, strokeWidth: 1.5 }));
+            }
+        } else if (el.type === 'line') {
             layer.add(new Konva.Line({ x, y, rotation, points: [0, 0, w, 0], stroke: el.color || '#1f2937', strokeWidth: el.strokeWidth ?? 2 }));
         } else if (el.type === 'shape') {
             const strokeWidth = el.strokeWidth ?? 2;
             const fill = el.fill || 'transparent';
             const stroke = el.color || '#0b3d66';
+
             if (el.shape === 'circle') {
                 layer.add(new Konva.Ellipse({
                     x: x + w / 2,
@@ -115,7 +125,10 @@ async function buildOffscreenStage(
             }
         } else if (el.type === 'image' || el.type === 'signature') {
             const image = images.get(el.id);
-            if (image) layer.add(new Konva.Image({ x, y, rotation, width: w, height: h, image }));
+
+            if (image) {
+layer.add(new Konva.Image({ x, y, rotation, width: w, height: h, image }));
+}
         } else if (el.type === 'text') {
             layer.add(
                 new Konva.Text({
@@ -153,11 +166,15 @@ async function buildOffscreenStage(
             });
         } else if (el.type === 'qr') {
             const image = images.get(el.id);
-            if (image) layer.add(new Konva.Image({ x, y, rotation, width: w, height: h, image }));
+
+            if (image) {
+layer.add(new Konva.Image({ x, y, rotation, width: w, height: h, image }));
+}
         }
     }
 
     layer.draw();
+
     return { stage, container };
 }
 
@@ -178,6 +195,7 @@ export async function exportTemplateAsPng(
     options: ExportOptions = {},
 ): Promise<void> {
     const { stage, container } = await buildOffscreenStage(elements, orientation, resolveText, options);
+
     try {
         downloadDataUrl(stage.toDataURL({ pixelRatio: PIXEL_RATIO }), filename);
     } finally {
@@ -194,6 +212,7 @@ export async function exportTemplateAsPdf(
     options: ExportOptions = {},
 ): Promise<void> {
     const { stage, container } = await buildOffscreenStage(elements, orientation, resolveText, options);
+
     try {
         const dataUrl = stage.toDataURL({ pixelRatio: PIXEL_RATIO });
         const { width, height } = stageSize(orientation);

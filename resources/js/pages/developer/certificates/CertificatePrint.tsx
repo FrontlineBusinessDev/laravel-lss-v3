@@ -1,10 +1,11 @@
 import { Award, Download } from 'lucide-react';
 import { useState } from 'react';
-import { LogoMark } from '@/components/Logo';
 import { Button } from '@/components/Button';
+import { LogoMark } from '@/components/Logo';
 import { usePermission } from '@/hooks/use-permissions';
-import { renderCitation } from './certificateUtils';
 import { exportTemplateAsPdf, exportTemplateAsPng } from './certificateExport';
+import { renderCitation } from './certificateUtils';
+import { PatternSvg } from './PatternSvg';
 import type { CertificateTemplate, TemplateElement } from './types';
 
 export interface CertificateDoc {
@@ -49,15 +50,42 @@ export function certificateDocTokens(doc: CertificateDoc) {
 }
 
 export function resolveElementText(el: TemplateElement, doc: CertificateDoc): string {
-  if (el.token === 'recipientName') return doc.recipientName;
-  if (el.token === 'subtitle') return doc.subtitle;
-  if (el.token === 'citationText') return doc.citationText;
-  if (el.token === 'certificateNo') return `Certificate No. ${doc.certificateNo}`;
-  if (el.token === 'issuedDate') return doc.issuedDate ? `Issued ${doc.issuedDate}` : 'Not yet issued';
-  if (el.token === 'courseTitle') return doc.courseTitle || doc.subtitle;
-  if (el.token === 'issuerName') return doc.issuerName || '';
-  if (el.token === 'completionDate') return doc.issuedDate ? `Issued ${doc.issuedDate}` : 'Not yet issued';
-  if (el.token === 'certificateId') return `Certificate No. ${doc.certificateNo}`;
+  if (el.token === 'recipientName') {
+return doc.recipientName;
+}
+
+  if (el.token === 'subtitle') {
+return doc.subtitle;
+}
+
+  if (el.token === 'citationText') {
+return doc.citationText;
+}
+
+  if (el.token === 'certificateNo') {
+return `Certificate No. ${doc.certificateNo}`;
+}
+
+  if (el.token === 'issuedDate') {
+return doc.issuedDate ? `Issued ${doc.issuedDate}` : 'Not yet issued';
+}
+
+  if (el.token === 'courseTitle') {
+return doc.courseTitle || doc.subtitle;
+}
+
+  if (el.token === 'issuerName') {
+return doc.issuerName || '';
+}
+
+  if (el.token === 'completionDate') {
+return doc.issuedDate ? `Issued ${doc.issuedDate}` : 'Not yet issued';
+}
+
+  if (el.token === 'certificateId') {
+return `Certificate No. ${doc.certificateNo}`;
+}
+
   return renderCitation(el.text ?? '', certificateDocTokens(doc));
 }
 
@@ -83,6 +111,7 @@ function TemplateRenderedSheet({
   // authorized admin/issuer action) and PDF/PNG export always embed it regardless of role.
   const hideSignature = variant !== 'print' && hasRole('trainee');
   const aspect = template.orientation === 'portrait' ? '1 / 1.4142' : '1.4142 / 1';
+
   return (
     <div
       className={`force-light relative w-full ${maxWidthClass} shadow-card`}
@@ -117,6 +146,7 @@ function TemplateRenderedSheet({
               }}
             />
           )}
+          {el.type === 'pattern' && <PatternSvg kind={el.text ?? ''} color={el.color} orientation={template.orientation} />}
           {el.type === 'qr' && (
             doc.verificationUrl ? (
               <img src={`${doc.verificationUrl}/qr`} alt="Certificate verification QR code" className="h-full w-full object-contain" />
@@ -167,6 +197,7 @@ export function CertificateSheet({ doc, variant = 'preview', breakAfter, maxWidt
     const template = doc.template;
     async function handleExport(format: 'png' | 'pdf') {
       setExporting(format);
+
       try {
         const filename = `certificate-${doc.certificateNo || doc.key}.${format}`;
         const resolve = (el: TemplateElement) => resolveElementText(el, doc);
@@ -176,6 +207,7 @@ export function CertificateSheet({ doc, variant = 'preview', breakAfter, maxWidt
           borderColor: template.border_color || undefined,
           verificationUrl: doc.verificationUrl || undefined,
         };
+
         if (format === 'png') {
           await exportTemplateAsPng(template.layout, template.orientation, resolve, filename, options);
         } else {

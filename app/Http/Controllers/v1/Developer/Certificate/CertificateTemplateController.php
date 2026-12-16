@@ -30,7 +30,7 @@ class CertificateTemplateController extends BaseController
             'name' => ['required', 'string', 'max:255'],
             'layout' => ['required', 'array'],
             'layout.*.id' => ['required', 'string'],
-            'layout.*.type' => ['required', Rule::in(['text', 'image', 'qr', 'line', 'outcomes', 'shape', 'signature'])],
+            'layout.*.type' => ['required', Rule::in(['text', 'image', 'qr', 'line', 'outcomes', 'shape', 'signature', 'pattern'])],
             'layout.*.x' => ['required', 'numeric'],
             'layout.*.y' => ['required', 'numeric'],
             'layout.*.width' => ['required', 'numeric'],

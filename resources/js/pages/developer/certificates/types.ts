@@ -15,7 +15,8 @@ export interface CertificateCitation {
   [key: string]: unknown;
 }
 
-export type TemplateElementType = 'text' | 'image' | 'qr' | 'line' | 'outcomes' | 'shape' | 'signature';
+/** `pattern` is a background decoration; its kind (dots, lines, grid, rings, guilloche) lives in `text`, stroke colour in `color`. */
+export type TemplateElementType = 'text' | 'image' | 'qr' | 'line' | 'outcomes' | 'shape' | 'signature' | 'pattern';
 export type TemplateAlign = 'left' | 'center' | 'right';
 export type TemplateShapeKind = 'rectangle' | 'circle';
 

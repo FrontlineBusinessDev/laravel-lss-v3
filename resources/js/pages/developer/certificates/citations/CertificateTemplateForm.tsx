@@ -10,11 +10,9 @@ import { PILL_PRIMARY, PILL_SECONDARY } from '@/pages/developer/batches/ui/Batch
 import { CertificateSheet  } from '../CertificatePrint';
 import type {CertificateDoc} from '../CertificatePrint';
 import type { CertificateTemplate, CertificateType } from '../types';
-import {
-  buildLayout, CUSTOM_THEME, HEAD_FONTS, isFormLayout, maxSignatories, NAME_FONTS, parseForm,
-  SAMPLE_SIGNATURE, THEMES 
-} from './templateForm';
-import type {TemplateFormState} from './templateForm';
+import { DesignPicker } from './DesignPicker';
+import { buildLayout, isFormLayout, maxSignatories, parseForm, SAMPLE_SIGNATURE, templateColors } from './templateForm';
+import type { TemplateFormState } from './templateForm';
 
 interface Props {
   open: boolean;
@@ -25,17 +23,6 @@ interface Props {
 }
 
 const MAX_SIGNATURE_BYTES = 1024 * 1024;
-const PILL_ON = 'border-brand-500 bg-brand-500 text-white';
-const PILL_OFF = 'border-neutral-200 bg-white text-neutral-600 hover:bg-brand-50';
-
-function Choice({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
-  return (
-    <button type="button" aria-pressed={on} onClick={onClick} className={cn('h-10 rounded-pill border px-3 text-xs font-bold', on ? PILL_ON : PILL_OFF)}>
-      {label}
-    </button>
-  );
-}
-
 function sampleDoc(type: CertificateType, template: CertificateTemplate): CertificateDoc {
   const trainee = type === 'trainee';
 
@@ -63,14 +50,15 @@ function TemplateFormBody({ certificateType, initial, onClose, onSaved }: Omit<P
   const setSig = (i: number, p: Partial<TemplateFormState['sigs'][number]>) =>
     patch({ sigs: form.sigs.map((s, k) => (k === i ? { ...s, ...p } : s)) });
 
+  const colors = templateColors(form);
   const layout = useMemo(() => buildLayout(form, certificateType), [form, certificateType]);
   const template = useMemo(
     () => ({
       id: initial?.id ?? 0, certificate_type: certificateType, name: form.name, layout, page_size: 'a4', is_default: false,
-      orientation: certificateType === 'trainee' ? 'portrait' : 'landscape', background_color: '#ffffff', border_color: form.main,
+      orientation: certificateType === 'trainee' ? 'portrait' : 'landscape', background_color: colors.background, border_color: colors.border,
       status: initial?.status ?? 'active', created_at: '', updated_at: '',
     }) as CertificateTemplate,
-    [form, layout, certificateType, initial],
+    [form, layout, certificateType, initial, colors.background, colors.border],
   );
   const doc = useMemo(() => sampleDoc(certificateType, template), [certificateType, template]);
 
@@ -131,43 +119,7 @@ return;
             <input className={softInputCls} value={form.sub} onChange={(e) => patch({ sub: e.target.value })} />
           </Field>
 
-          <div>
-            <div className="text-[13px] font-bold text-ink">Color theme</div>
-            <div className="mb-2 text-xs text-neutral-500">{THEMES.find((t) => t.id === form.themeId)?.label ?? 'Custom'}</div>
-            <div className="flex flex-wrap gap-2">
-              {THEMES.map((t) => (
-                <button
-                  key={t.id} type="button" aria-label={t.label} title={t.label} aria-pressed={form.themeId === t.id}
-                  onClick={() => patch({ themeId: t.id, main: t.main, accent: t.accent })}
-                  className={cn('size-11 rounded-full border-[3px]', form.themeId === t.id ? 'border-ink' : 'border-white shadow-card')}
-                  style={{ background: `linear-gradient(135deg, ${t.main} 55%, ${t.accent} 55%)` }}
-                />
-              ))}
-              <Choice label="Custom" on={form.themeId === CUSTOM_THEME} onClick={() => patch({ themeId: CUSTOM_THEME })} />
-            </div>
-            {form.themeId === CUSTOM_THEME && (
-              <div className="mt-3 flex gap-3">
-                {([['Main color', 'main'], ['Accent / trim', 'accent']] as const).map(([label, key]) => (
-                  <label key={key} className="flex flex-1 flex-col gap-1 text-xs font-semibold text-neutral-500">
-                    {label}
-                    <input type="color" value={form[key]} onChange={(e) => patch({ [key]: e.target.value })} className="h-11 w-full cursor-pointer rounded-xl border border-neutral-200 bg-white p-1" />
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div>
-            <div className="mb-2 text-[13px] font-bold text-ink">Design</div>
-            {([['Heading font', HEAD_FONTS, 'headFont'], ['Name font', NAME_FONTS, 'nameFont']] as const).map(([label, opts, key]) => (
-              <div key={key} className="mb-2.5">
-                <div className="mb-1 text-xs font-semibold text-neutral-500">{label}</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {opts.map((o) => <Choice key={o.label} label={o.label} on={form[key] === o.value} onClick={() => patch({ [key]: o.value })} />)}
-                </div>
-              </div>
-            ))}
-          </div>
+          <DesignPicker form={form} patch={patch} />
 
           <Field soft label="Main title">
             <input className={softInputCls} value={form.head} maxLength={28} onChange={(e) => patch({ head: e.target.value })} />
