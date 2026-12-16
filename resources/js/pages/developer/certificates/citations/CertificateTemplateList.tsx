@@ -106,13 +106,13 @@ export function CertificateTemplateList({
 
         return (
             <div
-                className="flex items-center gap-3 px-4 py-2.5 text-sm"
+                className="flex items-center gap-3 px-5 py-3.5 text-sm transition-colors hover:bg-neutral-50"
                 data-cy="certificate-template-list-row"
             >
-                <div className="min-w-0 flex-1 font-medium text-ink">
+                <div className="min-w-0 flex-1 font-bold text-ink">
                     {row.name}
                 </div>
-                <span className="w-16 shrink-0 rounded-pill bg-brand-50 px-2 py-0.5 text-center text-xs font-medium text-brand-700">
+                <span className="w-20 shrink-0 rounded-pill bg-brand-50 px-2 py-1 text-center text-xs font-bold text-brand-700">
                     {TYPE_LABEL[row.certificate_type]}
                 </span>
                 <span className="w-24 shrink-0 text-xs text-neutral-500 capitalize">
@@ -120,7 +120,7 @@ export function CertificateTemplateList({
                 </span>
                 <span
                     className={cn(
-                        'w-20 shrink-0 rounded-pill px-2 py-0.5 text-center text-xs font-medium',
+                        'w-20 shrink-0 rounded-pill px-2 py-1 text-center text-xs font-bold',
                         row.status === 'active'
                             ? 'bg-success-50 text-success-800'
                             : 'bg-neutral-100 text-neutral-500',
@@ -130,10 +130,10 @@ export function CertificateTemplateList({
                 </span>
                 <button
                     onClick={() => setEditing(row)}
-                    className="rounded-md p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl text-brand-600 transition-colors hover:bg-brand-50"
                     aria-label="Edit template"
                 >
-                    <Pencil size={14} />
+                    <Pencil size={16} />
                 </button>
                 <RowMenu actions={menu} />
             </div>
@@ -142,7 +142,11 @@ export function CertificateTemplateList({
 
     return (
         <div data-cy="certificate-template-list-div">
+            <p className="mb-4 max-w-3xl text-sm text-neutral-500">
+                Trainee certificates are portrait and list each trainee&apos;s learning outcomes. Seminar certificates are landscape and list the key takeaways. One template per type is active at a time.
+            </p>
             <DataTableCardField<CertificateTemplate>
+                variant="soft"
                 apiUrl="/certificates/templates"
                 apiQueryKey="certificates-templates"
                 columns={columns}

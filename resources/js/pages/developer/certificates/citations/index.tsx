@@ -9,7 +9,6 @@ import {
     Trash2,
     X,
 } from 'lucide-react';
-import { Button } from '@/components/Button';
 import { RowMenu, type RowMenuAction } from '@/components/RowMenu';
 import { Modal } from '@/components/Modal';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
@@ -17,6 +16,7 @@ import type { ColumnDef } from '@/types/reusable/data-table';
 import { STATUS_FILTER_PAIRS } from '@/types/reusable/status';
 import { cn } from '@/lib/utils';
 import CertificatesPrimaryLayout from '@/layouts/certificates/CertificatesPrimaryLayout';
+import { PILL_PRIMARY, PILL_SECONDARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import { CertificateSheet } from '../CertificatePrint';
 import { renderCitation } from '../certificateUtils';
 import { AddEditCitationModal } from '../AddEditCitationModal';
@@ -55,7 +55,7 @@ const columns: ColumnDef<CertificateCitation>[] = [
 ];
 
 const listHeader = (
-    <div className="hidden bg-neutral-50 px-4 py-2.5 text-left text-xs font-medium text-neutral-500 sm:grid sm:grid-cols-[2fr_1fr_1fr_2.5rem] sm:items-center sm:gap-3">
+    <div className="hidden border-b border-neutral-200 bg-neutral-50 px-5 py-3.5 text-left text-xs font-bold text-neutral-500 sm:grid sm:grid-cols-[2fr_1fr_1fr_2.5rem] sm:items-center sm:gap-3">
         <span>Title</span>
         <span>Applies to</span>
         <span>Status</span>
@@ -105,11 +105,11 @@ export default function CitationsPage() {
 
         return (
             <div
-                className="flex flex-col gap-2 px-4 py-3 text-sm sm:grid sm:grid-cols-[2fr_1fr_1fr_2.5rem] sm:items-center sm:gap-3"
+                className="flex flex-col gap-2 px-5 py-3.5 text-sm transition-colors hover:bg-neutral-50 sm:grid sm:grid-cols-[2fr_1fr_1fr_2.5rem] sm:items-center sm:gap-3"
                 data-cy="citations-index-row"
             >
                 <div className="min-w-0" data-cy="citations-index-div-title">
-                    <div className="flex items-center gap-1.5 truncate font-medium text-ink">
+                    <div className="flex items-center gap-1.5 truncate font-bold text-ink">
                         {row.title}
                         {row.critical && (
                             <Lock
@@ -128,7 +128,7 @@ export default function CitationsPage() {
                 <span>
                     <span
                         className={cn(
-                            'inline-flex items-center rounded-pill px-2.5 py-0.5 text-xs font-medium',
+                            'inline-flex h-[26px] items-center rounded-pill px-3 text-xs font-bold',
                             row.status === 'active'
                                 ? 'bg-success-50 text-success-800'
                                 : 'bg-neutral-100 text-neutral-500',
@@ -140,17 +140,17 @@ export default function CitationsPage() {
                 <div className="flex justify-end gap-0.5">
                     <button
                         onClick={() => setPreviewing(row)}
-                        className="rounded-md p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600"
+                        className="flex h-9 w-9 items-center justify-center rounded-xl text-brand-600 transition-colors hover:bg-brand-50"
                         aria-label="Preview citation"
                     >
-                        <Eye size={14} />
+                        <Eye size={17} />
                     </button>
                     <button
                         onClick={() => setEditing(row)}
-                        className="rounded-md p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600"
+                        className="flex h-9 w-9 items-center justify-center rounded-xl text-brand-600 transition-colors hover:bg-brand-50"
                         aria-label="Edit citation"
                     >
-                        <Pencil size={14} />
+                        <Pencil size={16} />
                     </button>
                     <RowMenu actions={menu} />
                 </div>
@@ -171,18 +171,21 @@ export default function CitationsPage() {
         <CertificatesPrimaryLayout
             data-cy="citations-index-layout"
             actionNode={
-                <Button
-                    variant="primary"
-                    size="sm"
-                    icon={Plus}
+                <button
+                    type="button"
+                    className={`${PILL_PRIMARY} shadow-popover`}
                     onClick={() => setEditing('new')}
                     data-cy="citations-index-button-add"
                 >
-                    Add citation
-                </Button>
+                    <Plus size={16} /> Add citation
+                </button>
             }
         >
+            <p className="mb-4 max-w-3xl text-sm text-neutral-500">
+                Citations are the short write-ups printed on a certificate. Write one once, use placeholders for the recipient&apos;s details, and reuse it for every trainee or seminar.
+            </p>
             <DataTableCardField<CertificateCitation>
+                variant="soft"
                 apiUrl="/certificates/citations"
                 apiQueryKey="certificates-citations"
                 columns={columns}
@@ -220,7 +223,8 @@ export default function CitationsPage() {
                 open={!!previewing}
                 onClose={() => setPreviewing(null)}
                 title="Citation preview"
-                maxWidth={640}
+                variant="soft"
+                maxWidth={680}
             >
                 {previewing && (
                     <div className="flex flex-col gap-4">
@@ -238,13 +242,13 @@ export default function CitationsPage() {
                             }}
                         />
                         <div className="flex justify-end">
-                            <Button
-                                variant="secondary"
-                                icon={X}
+                            <button
+                                type="button"
+                                className={PILL_SECONDARY}
                                 onClick={() => setPreviewing(null)}
                             >
-                                Close preview
-                            </Button>
+                                <X size={16} /> Close preview
+                            </button>
                         </div>
                     </div>
                 )}

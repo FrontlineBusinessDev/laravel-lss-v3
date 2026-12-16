@@ -22,16 +22,16 @@ export default function CertificatesPrimaryLayout({
 
     return (
         <div data-cy="certificates-primary-layout-div-1">
-            <div className="mb-4 flex items-center justify-between gap-2">
+            <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h1
-                        className="text-xl font-semibold text-ink"
+                        className="text-3xl font-extrabold tracking-tight text-ink"
                         data-cy="certificates-primary-layout-h1-certificates"
                     >
                         Certificates
                     </h1>
                     <p
-                        className="text-sm text-neutral-500"
+                        className="mt-1 text-sm text-neutral-500"
                         data-cy="certificates-primary-layout-p-subtitle"
                     >
                         Issue and manage trainee and seminar certificates, and
@@ -41,7 +41,7 @@ export default function CertificatesPrimaryLayout({
                 <div>{actionNode}</div>
             </div>
             <div
-                className="lss-scrollbar mb-4 flex gap-5 overflow-x-auto border-b border-neutral-200 pl-0.5"
+                className="mb-5 flex flex-wrap gap-1.5 border-b border-neutral-200"
                 data-cy="certificates-primary-layout-div-4"
             >
                 {NAV_LINKS.map((link) => {
@@ -51,10 +51,10 @@ export default function CertificatesPrimaryLayout({
                             key={link.id}
                             href={link.href}
                             className={cn(
-                                'pb-2.5 text-sm font-medium whitespace-nowrap transition-colors',
+                                '-mb-px inline-flex h-[46px] items-center border-b-[3px] px-4 text-sm font-bold whitespace-nowrap transition-colors',
                                 isActive
-                                    ? 'border-b-2 border-brand-500 font-semibold text-ink'
-                                    : 'text-neutral-500 hover:text-neutral-700',
+                                    ? 'border-brand-500 text-brand-600'
+                                    : 'border-transparent text-neutral-500 hover:text-ink',
                             )}
                             data-cy="certificates-primary-layout-link-nav"
                         >

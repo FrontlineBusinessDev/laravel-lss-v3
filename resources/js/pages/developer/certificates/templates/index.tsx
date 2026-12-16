@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Plus } from 'lucide-react';
-import { Button } from '@/components/Button';
 import CertificatesPrimaryLayout from '@/layouts/certificates/CertificatesPrimaryLayout';
+import { PILL_PRIMARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import { CertificateTemplateList } from '../citations/CertificateTemplateList';
 
 /**
@@ -23,15 +23,14 @@ export default function index() {
         <CertificatesPrimaryLayout
             data-cy="certificate-templates-index-layout"
             actionNode={
-                <Button
-                    variant="primary"
-                    size="sm"
-                    icon={Plus}
+                <button
+                    type="button"
+                    className={`${PILL_PRIMARY} shadow-popover`}
                     onClick={() => openNew()}
                     data-cy="certificate-templates-index-button-new"
                 >
-                    New template
-                </Button>
+                    <Plus size={16} /> New template
+                </button>
             }
         >
             <div data-cy="certificate-templates-index-div">
