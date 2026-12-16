@@ -3,12 +3,13 @@ import { Info, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { errorInputCls, Field, inputCls, textareaCls } from '@/components/form/Field';
+import { errorInputCls, Field, softInputCls, softTextareaCls } from '@/components/form/Field';
 import { InfoNote } from '@/components/FormField';
 import { Modal } from '@/components/Modal';
 import { useToast } from '@/components/Toast';
 import { apiFetchJson } from '@/lib/apiFetch';
 import { cn } from '@/lib/utils';
+import { PILL_PRIMARY, PILL_SECONDARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import type { CertificateAppliesTo, CertificateCitation } from './types';
 
 interface FormValues {
@@ -130,33 +131,34 @@ export function AddEditCitationModal({ open, initial, onClose, onSaved }: AddEdi
       onClose={onClose}
       title={isEdit ? 'Edit citation' : 'Add citation'}
       description="Citations are the write-ups printed on trainee and seminar certificates. Use tokens below to auto-fill recipient details at generation time."
-      maxWidth={520}
+      maxWidth={560}
+      variant="soft"
       data-cy="add-edit-citation-modal-modal"
     >
       <form onSubmit={handleFormSubmit(onValid)} className="space-y-0" data-cy="add-edit-citation-modal-form-submit">
-        <Field label="Citation title" error={errors.title?.message} data-cy="add-edit-citation-modal-field-title">
+        <Field soft label="Citation title" error={errors.title?.message} data-cy="add-edit-citation-modal-field-title">
           <input
             placeholder="e.g. Standard OJT Completion"
-            className={cn(inputCls, errors.title && errorInputCls)}
+            className={cn(softInputCls, errors.title && errorInputCls)}
             {...register('title')}
             data-cy="add-edit-citation-modal-text-field-title"
           />
         </Field>
 
-        <Field label="Applies to" data-cy="add-edit-citation-modal-field-applies-to">
+        <Field soft label="Applies to" data-cy="add-edit-citation-modal-field-applies-to">
           <Controller
             control={control}
             name="applies_to"
             render={({ field }) => (
-              <div className="flex overflow-hidden rounded-md border border-neutral-200" data-cy="add-edit-citation-modal-div-applies-to">
+              <div className="flex gap-1 rounded-xl border border-neutral-200 bg-neutral-50 p-1" data-cy="add-edit-citation-modal-div-applies-to">
                 {APPLIES_TO_OPTIONS.map((opt) => (
                   <button
                     key={opt}
                     type="button"
                     onClick={() => field.onChange(opt)}
                     className={cn(
-                      'flex-1 px-2.5 py-1.5 text-xs font-medium capitalize transition-colors',
-                      field.value === opt ? 'bg-brand-500 text-white' : 'bg-white text-neutral-600 hover:bg-neutral-50',
+                      'h-10 flex-1 rounded-[10px] text-[13px] font-bold capitalize transition-colors',
+                      field.value === opt ? 'bg-brand-500 text-white' : 'text-neutral-500 hover:text-ink',
                     )}
                     data-cy="add-edit-citation-modal-button-applies-to"
                   >
@@ -168,11 +170,11 @@ export function AddEditCitationModal({ open, initial, onClose, onSaved }: AddEdi
           />
         </Field>
 
-        <Field label="Citation text" error={errors.body_text?.message} data-cy="add-edit-citation-modal-field-body">
+        <Field soft label="Citation text" error={errors.body_text?.message} data-cy="add-edit-citation-modal-field-body">
           <textarea
             placeholder='e.g. This is to certify that {{name}} has successfully completed {{hours}} hours...'
             rows={5}
-            className={cn(textareaCls, errors.body_text && errorInputCls)}
+            className={cn(softTextareaCls, errors.body_text && errorInputCls)}
             {...register('body_text')}
             data-cy="add-edit-citation-modal-text-area-field-body"
           />
@@ -184,7 +186,7 @@ export function AddEditCitationModal({ open, initial, onClose, onSaved }: AddEdi
               key={t}
               type="button"
               onClick={() => insertToken(t)}
-              className="rounded-pill border border-dashed border-neutral-300 px-2 py-1 font-mono text-[10px] text-neutral-500 hover:border-brand-300 hover:text-brand-600"
+              className="h-8 rounded-pill border border-neutral-200 bg-brand-50 px-3 font-mono text-xs font-semibold text-brand-600 hover:border-brand-300"
               data-cy="add-edit-citation-modal-button-token"
             >
               {t}
@@ -197,8 +199,8 @@ export function AddEditCitationModal({ open, initial, onClose, onSaved }: AddEdi
           <span>Tokens are replaced automatically with each recipient&rsquo;s details when a certificate is generated or printed.</span>
         </InfoNote>
 
-        <label className="mb-5 -mt-2 flex cursor-pointer items-start gap-2 rounded-md bg-neutral-50 px-3 py-2.5 text-xs text-neutral-600" data-cy="add-edit-citation-modal-label-critical">
-          <input type="checkbox" {...register('critical')} className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded accent-brand-500" data-cy="add-edit-citation-modal-input-critical" />
+        <label className="mb-5 -mt-2 flex cursor-pointer items-start gap-2.5 rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-[13px] leading-relaxed text-neutral-600" data-cy="add-edit-citation-modal-label-critical">
+          <input type="checkbox" {...register('critical')} className="mt-0.5 h-4 w-4 shrink-0 rounded accent-brand-500" data-cy="add-edit-citation-modal-input-critical" />
           <span>
             <strong className="text-neutral-700">Mark as critical.</strong> Critical citations are protected from permanent deletion — they can only be
             archived, to preserve the historical record of certificates already issued using them.
@@ -206,7 +208,7 @@ export function AddEditCitationModal({ open, initial, onClose, onSaved }: AddEdi
         </label>
 
         {formError && (
-          <p className="text-danger-700 rounded-md bg-danger-50 px-3 py-2 text-xs" data-cy="add-edit-citation-modal-p-form-error">
+          <p className="mb-4 rounded-xl border border-danger-100 bg-danger-50 px-3.5 py-2.5 text-[13px] font-semibold text-danger-600" data-cy="add-edit-citation-modal-p-form-error">
             {formError}
           </p>
         )}
@@ -216,7 +218,7 @@ export function AddEditCitationModal({ open, initial, onClose, onSaved }: AddEdi
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="flex-1 rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60"
+            className={`${PILL_SECONDARY} flex-1 justify-center`}
             data-cy="add-edit-citation-modal-button-close"
           >
             Cancel
@@ -224,7 +226,7 @@ export function AddEditCitationModal({ open, initial, onClose, onSaved }: AddEdi
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-500/90 disabled:opacity-60"
+            className={`${PILL_PRIMARY} flex-1 justify-center`}
             data-cy="add-edit-citation-modal-button-submit"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" data-cy="add-edit-citation-modal-loader" />}

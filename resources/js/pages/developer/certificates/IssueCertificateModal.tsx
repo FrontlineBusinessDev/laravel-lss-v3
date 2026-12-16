@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { CheckCircle2, ExternalLink } from 'lucide-react';
 import { Modal } from '@/components/Modal';
-import { Button } from '@/components/Button';
 import { useToast } from '@/components/Toast';
 import { AsyncSelectField } from '@/hooks/use-async-select-field';
 import { apiFetchJson } from '@/lib/apiFetch';
+import { PILL_PRIMARY, PILL_SECONDARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import type { FieldOption } from '@/types/reusable/fields';
 import { CertificateSheet, type CertificateDoc } from './CertificatePrint';
 import { renderCitation } from './certificateUtils';
@@ -151,7 +151,8 @@ export function IssueCertificateModal({
       onClose={handleClose}
       title={showSuccess ? 'Certificate issued' : 'Issue certificate'}
       description={showSuccess ? undefined : `Choose the citation and (optionally) the layout template for ${recipientName}'s certificate.`}
-      maxWidth={640}
+      maxWidth={680}
+      variant="soft"
       data-cy="issue-certificate-modal-modal"
     >
       {showSuccess ? (
@@ -161,25 +162,22 @@ export function IssueCertificateModal({
             The certificate for <span className="font-medium text-ink">{recipientName}</span> has been issued.
           </p>
           <div className="mt-2 flex w-full gap-2">
-            <Button variant="secondary" className="flex-1" onClick={handleClose}>
-              Done
-            </Button>
+            <button type="button" className={`${PILL_SECONDARY} flex-1 justify-center`} onClick={handleClose}>Done</button>
             {issuedVerificationUrl && (
-              <Button
-                variant="primary"
-                className="flex-1"
-                icon={ExternalLink}
+              <button
+                type="button"
+                className={`${PILL_PRIMARY} flex-1 justify-center`}
                 onClick={() => window.open(issuedVerificationUrl, '_blank', 'noopener')}
               >
-                View public certificate
-              </Button>
+                <ExternalLink size={16} /> View public certificate
+              </button>
             )}
           </div>
         </div>
       ) : (
         <>
           <div className="mb-3.5" data-cy="issue-certificate-modal-div-citation">
-            <label className="mb-1.5 block text-xs font-medium text-neutral-600">Citation</label>
+            <label className="mb-1.5 block text-[13px] font-bold text-ink">Citation</label>
             <AsyncSelectField
               value={citationId}
               onChange={(v) => {
@@ -192,7 +190,7 @@ export function IssueCertificateModal({
           </div>
 
           <div className="mb-5" data-cy="issue-certificate-modal-div-template">
-            <label className="mb-1.5 block text-xs font-medium text-neutral-600">Template (optional)</label>
+            <label className="mb-1.5 block text-[13px] font-bold text-ink">Template (optional)</label>
             <AsyncSelectField
               value={templateId}
               onChange={(v) => {
@@ -206,27 +204,21 @@ export function IssueCertificateModal({
 
           {previewDoc && (
             <div className="mb-5" data-cy="issue-certificate-modal-div-preview">
-              <label className="mb-1.5 block text-xs font-medium text-neutral-600">Preview</label>
-              <CertificateSheet doc={previewDoc} variant="preview" />
+              <label className="mb-1.5 block text-[13px] font-bold text-ink">Preview</label>
+              <div className="rounded-2xl border border-dashed border-neutral-200 bg-neutral-50 p-4">
+                <CertificateSheet doc={previewDoc} variant="preview" />
+              </div>
             </div>
           )}
 
           <div className="flex gap-2" data-cy="issue-certificate-modal-div-actions">
-            <Button variant="secondary" className="flex-1" onClick={handleClose} data-cy="issue-certificate-modal-button-close">
-              Cancel
-            </Button>
-            <Button
-              variant="secondary"
-              className="flex-1"
-              disabled={!citationId || previewing}
-              onClick={() => void handlePreview()}
-              data-cy="issue-certificate-modal-button-preview"
-            >
+            <button type="button" className={`${PILL_SECONDARY} flex-1 justify-center`} onClick={handleClose} data-cy="issue-certificate-modal-button-close">Cancel</button>
+            <button type="button" className={`${PILL_SECONDARY} flex-1 justify-center disabled:opacity-50`} disabled={!citationId || previewing} onClick={() => void handlePreview()} data-cy="issue-certificate-modal-button-preview">
               {previewing ? 'Loading…' : previewDoc ? 'Refresh preview' : 'Preview'}
-            </Button>
-            <Button variant="primary" className="flex-1" disabled={!citationId || saving} onClick={() => void handleIssue()} data-cy="issue-certificate-modal-button-issue">
+            </button>
+            <button type="button" className={`${PILL_PRIMARY} flex-1 justify-center disabled:opacity-50`} disabled={!citationId || saving} onClick={() => void handleIssue()} data-cy="issue-certificate-modal-button-issue">
               {saving ? 'Issuing…' : 'Issue certificate'}
-            </Button>
+            </button>
           </div>
         </>
       )}
