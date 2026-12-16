@@ -74,11 +74,11 @@ export function Toolbar<T>({
         <div className="mb-4" data-cy="toolbar-div-1">
             {/* Top row: search + controls */}
             <div
-                className="flex max-w-200 flex-col gap-3 sm:flex-row sm:items-center"
+                className={soft ? 'flex flex-wrap items-center gap-3' : 'flex max-w-200 flex-col gap-3 sm:flex-row sm:items-center'}
                 data-cy="toolbar-div-2"
             >
                 {/* Global search */}
-                <div className="relative flex-1" data-cy="toolbar-div-3">
+                <div className={soft ? 'relative min-w-[220px] flex-1' : 'relative flex-1'} data-cy="toolbar-div-3">
                     <Search
                         className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
                         strokeWidth={1.75}

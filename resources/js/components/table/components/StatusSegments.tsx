@@ -19,7 +19,7 @@ export function StatusSegments({
         <div
             role="group"
             aria-label="Status"
-            className="flex flex-wrap gap-1 rounded-pill border border-neutral-200 bg-neutral-50 p-[3px]"
+            className="flex shrink-0 gap-1 rounded-pill border border-neutral-200 bg-neutral-50 p-[3px]"
         >
             {tabs.map((tab) => {
                 const on = value === tab.value;
@@ -32,7 +32,7 @@ export function StatusSegments({
                         aria-pressed={on}
                         onClick={() => onChange(tab.value)}
                         className={cn(
-                            'inline-flex h-[38px] items-center gap-1.5 rounded-pill px-3.5 text-[13px] font-bold transition-colors',
+                            'inline-flex h-[38px] whitespace-nowrap items-center gap-1.5 rounded-pill px-3.5 text-[13px] font-bold transition-colors',
                             on
                                 ? 'bg-brand-500 text-white'
                                 : 'text-neutral-500 hover:text-ink',

@@ -14,7 +14,7 @@ import { BulkIssueButton } from '../BulkIssueCertificates';
 import { IssueCertificateModal } from '../IssueCertificateModal';
 import { seminarCertStatus, type SeminarCertificateRow } from '../types';
 
-const GRID = 'sm:grid sm:grid-cols-[1.6fr_1.4fr_1fr_1fr_1fr_2.5rem_2.5rem] sm:items-center sm:gap-3';
+const GRID = 'sm:grid sm:grid-cols-[1.6fr_1.4fr_1fr_1fr_1fr_3.5rem_4.5rem] sm:items-center sm:gap-3';
 
 const STATUS_FILTER_OPTIONS = [
   { value: 'all', label: 'All' },
@@ -94,7 +94,7 @@ export default function SeminarCertificatesPage() {
           <div className="truncate font-bold text-ink">{row.name}</div>
           <div className="truncate text-xs text-neutral-500">{row.email}</div>
         </div>
-        <span className="truncate text-neutral-600">{row.seminar?.topic ?? '—'}</span>
+        <span className="min-w-0 truncate text-neutral-600">{row.seminar?.topic ?? '—'}</span>
         <span className="font-mono text-xs text-neutral-600">{row.certificate?.certificate_no ?? '—'}</span>
         <span>
           <span className={cn('inline-flex h-[26px] items-center rounded-pill px-3 text-xs font-bold', STATUS_STYLE[status])}>

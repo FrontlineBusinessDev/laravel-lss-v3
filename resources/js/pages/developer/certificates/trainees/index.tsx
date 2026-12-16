@@ -14,7 +14,7 @@ import { BulkIssueButton } from '../BulkIssueCertificates';
 import { IssueCertificateModal } from '../IssueCertificateModal';
 import { traineeCertName, traineeCertStatus, type TraineeCertificateRow } from '../types';
 
-const GRID = 'sm:grid sm:grid-cols-[1.6fr_1.2fr_1fr_1fr_1fr_2.5rem_2.5rem] sm:items-center sm:gap-3';
+const GRID = 'sm:grid sm:grid-cols-[1.6fr_1.2fr_1fr_1fr_1fr_3.5rem_4.5rem] sm:items-center sm:gap-3';
 
 const STATUS_FILTER_OPTIONS = [
   { value: 'all', label: 'All' },
