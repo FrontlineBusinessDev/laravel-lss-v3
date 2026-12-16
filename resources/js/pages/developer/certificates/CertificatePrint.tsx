@@ -37,7 +37,7 @@ interface CertificateSheetProps {
   maxWidthClass?: string;
 }
 
-/** Whole-element token values, and the {{inline_token}} vocabulary insertable into any free-text element via TemplateElementPanel's quick-insert chips. */
+/** Whole-element token values, and the {{inline_token}} vocabulary insertable into any free-text element. */
 export function certificateDocTokens(doc: CertificateDoc) {
   return {
     trainee_name: doc.recipientName,

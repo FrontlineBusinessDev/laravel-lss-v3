@@ -9,7 +9,7 @@ export interface CitationTokens {
   hours?: string | number;
   seminarTopic?: string;
   date?: string;
-  /** Inline {{trainee_name}} etc. quick-insert tokens available in template text elements — see TemplateElementPanel's token chips. */
+  /** Inline {{trainee_name}} etc. quick-insert tokens available in template text elements. */
   trainee_name?: string;
   course_title?: string;
   completion_date?: string;

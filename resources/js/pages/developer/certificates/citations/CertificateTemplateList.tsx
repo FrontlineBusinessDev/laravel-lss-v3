@@ -5,7 +5,7 @@ import { apiFetchJson } from '@/lib/apiFetch';
 import { useToast } from '@/components/Toast';
 import type { CertificateTemplate, CertificateType } from '../types';
 import { TemplateCard } from '../templates/TemplateCard';
-import { CertificateTemplateBuilder } from './CertificateTemplateBuilder';
+import { CertificateTemplateForm } from './CertificateTemplateForm';
 import { NewTemplateTypeModal } from './NewTemplateTypeModal';
 
 const columns: ColumnDef<CertificateTemplate>[] = [
@@ -111,7 +111,7 @@ export function CertificateTemplateList({
                 }}
             />
 
-            <CertificateTemplateBuilder
+            <CertificateTemplateForm
                 open={!!editing || !!creatingType}
                 certificateType={
                     editing?.certificate_type ?? creatingType ?? 'trainee'
