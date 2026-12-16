@@ -15,6 +15,7 @@ use App\Http\Controllers\v1\Developer\Certificate\TraineeCertificateController;
 use App\Http\Controllers\v1\Developer\Dashboard\DashboardController;
 use App\Http\Controllers\v1\Developer\Developer\SystemLogController;
 use App\Http\Controllers\v1\Developer\Documents\DocumentsController;
+use App\Http\Controllers\v1\Developer\Documents\DocumentsOverviewController;
 use App\Http\Controllers\v1\Developer\Evaluation\EvaluationSeminarQuestionnaire;
 use App\Http\Controllers\v1\Developer\Evaluation\EvaluationSelfQuestionnaire;
 use App\Http\Controllers\v1\Developer\Evaluation\EvaluationTrainerQuestionnaire;
@@ -525,6 +526,8 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin|developer')->group(function () {
         Route::get('/documents', [DocumentsController::class, 'index'])->name('documents.index');
         Route::get('/documents/pagination-search', [DocumentsController::class, 'paginationSearch'])->name('documents.pagination-search');
+        Route::get('/documents/overview', [DocumentsOverviewController::class, 'overview'])->name('documents.overview');
+        Route::get('/documents/checklist', [DocumentsOverviewController::class, 'checklist'])->name('documents.checklist');
     });
 
     // Trainer-only placeholder module — role-gated, deliberately NOT reusing

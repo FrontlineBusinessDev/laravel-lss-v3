@@ -1,19 +1,32 @@
+import { useQuery } from '@tanstack/react-query';
+import { Download, Eye, FileText, Upload } from 'lucide-react';
 import { useState } from 'react';
-import { Download, Eye, FileText } from 'lucide-react';
+import { documentsService } from '@/api-service-layer/developer/documents';
 import {
-    AttachmentViewerModal,
-    type ViewableAttachment,
+    AttachmentViewerModal
+    
 } from '@/components/modal/AttachmentViewerModal';
-import { TooltipIconButton } from '@/components/TooltipIconButton';
+import type {ViewableAttachment} from '@/components/modal/AttachmentViewerModal';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
+import { TooltipIconButton } from '@/components/TooltipIconButton';
 import { cn } from '@/lib/utils';
+import { PILL_PRIMARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import {
     columns,
-    documentTypeLabel,
     formatUploadedAt,
-    humanFileSize,
-    type DocumentRow,
+    humanFileSize
+    
 } from '@/types/modules/developer/documents';
+import type {DocumentRow} from '@/types/modules/developer/documents';
+import { DocumentsChecklist } from './DocumentsChecklist';
+import { DocumentsSummary } from './DocumentsSummary';
+import { TypeBadge } from './typeStyle';
+import { UploadDocumentModal } from './UploadDocumentModal';
+
+const TABS = [
+    { id: 'all', label: 'All documents' },
+    { id: 'checklist', label: 'Checklist' },
+] as const;
 
 const GRID = 'sm:grid sm:grid-cols-[1.6fr_1.4fr_1.2fr_1fr_2.5rem_2.5rem] sm:items-center sm:gap-3';
 
@@ -39,9 +52,13 @@ export default function DocumentsIndex() {
     const [previewing, setPreviewing] = useState<ViewableAttachment | null>(
         null,
     );
+    const [tab, setTab] = useState<'all' | 'checklist'>('all');
+    const [uploading, setUploading] = useState(false);
+    const { data: overview } = useQuery({ queryKey: ['documents-overview'], queryFn: documentsService.overview });
 
     function renderRow(row: DocumentRow) {
         const canPreview = !row.file_missing && !!(row.view_url || row.download_url);
+
         return (
             <div
                 className={cn('px-4 py-3 text-sm', GRID)}
@@ -55,9 +72,7 @@ export default function DocumentsIndex() {
                         {row.batch_code ?? '—'}
                     </div>
                 </div>
-                <span className="text-xs text-neutral-700">
-                    {documentTypeLabel(row.document_type)}
-                </span>
+                <span><TypeBadge type={row.document_type} /></span>
                 <span className="font-mono text-xs text-neutral-600">
                     {formatUploadedAt(row.created_at)}
                 </span>
@@ -106,33 +121,45 @@ export default function DocumentsIndex() {
 
     return (
         <>
-            <div className="mb-4 flex items-center gap-2">
-                <FileText size={18} className="text-neutral-500" />
-                <div>
-                    <h1 className="text-xl font-semibold text-ink">
-                        Documents
-                    </h1>
-                    <p className="text-sm text-neutral-500">
-                        Every trainee document, across every trainee, in one place.
-                    </p>
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-center gap-3.5">
+                    <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700"><FileText size={24} /></span>
+                    <div>
+                        <h1 className="text-[26px] font-extrabold tracking-tight text-ink">Documents</h1>
+                        <p className="text-sm text-neutral-500">Every trainee document, across every trainee, in one place.</p>
+                    </div>
                 </div>
+                <button type="button" className={`${PILL_PRIMARY} shadow-popover`} onClick={() => setUploading(true)} data-cy="documents-index-button-upload">
+                    <Upload size={16} /> Upload document
+                </button>
             </div>
-            <DataTableCardField<DocumentRow>
-                apiUrl="/documents"
-                apiQueryKey="documents"
-                columns={columns}
-                enableCreate={false}
-                enableEdit={false}
-                defaultSortBy="created_at"
-                defaultSortDir="desc"
-                listHeader={listHeader}
-                renderCard={renderRow}
-                data-cy="documents-index-data-table-field"
-            />
-            <AttachmentViewerModal
-                attachment={previewing}
-                onClose={() => setPreviewing(null)}
-            />
+            <div role="tablist" aria-label="Documents sections" className="mb-4 flex gap-1.5 border-b border-neutral-200">
+                {TABS.map(({ id, label }) => (
+                    <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cn('-mb-px flex h-11 items-center gap-2 border-b-[3px] px-4 text-sm font-bold transition-colors', tab === id ? 'border-brand-500 text-brand-700' : 'border-transparent text-neutral-500 hover:text-ink')}>
+                        {label}
+                        <span className={cn('inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-pill px-1.5 text-xs font-extrabold', id === 'checklist' ? 'bg-danger-50 text-danger-800' : 'bg-brand-50 text-brand-700')}>
+                            {id === 'all' ? (overview?.documents ?? 0) : (overview ? overview.trainees - overview.complete : 0)}
+                        </span>
+                    </button>
+                ))}
+            </div>
+            <DocumentsSummary />
+            {tab === 'checklist' ? <DocumentsChecklist /> : (
+                <DataTableCardField<DocumentRow>
+                    apiUrl="/documents"
+                    apiQueryKey="documents"
+                    columns={columns}
+                    enableCreate={false}
+                    enableEdit={false}
+                    defaultSortBy="created_at"
+                    defaultSortDir="desc"
+                    listHeader={listHeader}
+                    renderCard={renderRow}
+                    data-cy="documents-index-data-table-field"
+                />
+            )}
+            <AttachmentViewerModal attachment={previewing} onClose={() => setPreviewing(null)} />
+            <UploadDocumentModal open={uploading} onClose={() => setUploading(false)} />
         </>
     );
 }
