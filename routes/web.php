@@ -434,6 +434,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('settings')->name('settings.')->group(function () {
         // Base /settings page (redirects to the first sub-module the user can access).
         Route::get('/', [SettingController::class, 'index'])->name('index');
+        Route::get('/counts', [SettingController::class, 'counts'])->name('counts');
 
         // Users & Roles admin JSON API consumed by the settings DataTableField.
         // Coarse access is gated by the Spatie permission; UserController layers on

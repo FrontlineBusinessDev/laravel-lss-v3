@@ -1,6 +1,9 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { Settings as SettingsIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
+import { settingsCountsService } from '@/api-service-layer/developer/settings-counts';
+import type { SettingsCounts } from '@/api-service-layer/developer/settings-counts';
 import { Dropdown } from '@/components/Dropdown';
 import { usePermission } from '@/hooks/use-permissions';
 import { cn } from '@/lib/utils';
@@ -17,12 +20,14 @@ const NAV_LINKS = [
         label: 'Users',
         href: '/settings/users',
         permission: 'manage users',
+        countKey: 'users',
     },
     {
         id: 'Partner schools',
         label: 'Partner Schools',
         href: '/settings/partner-schools',
         permission: 'manage settings partner schools',
+        countKey: 'partner_schools',
     },
     {
         id: 'Academic',
@@ -41,12 +46,14 @@ const NAV_LINKS = [
         label: 'Leave Categories',
         href: '/settings/leave-categories',
         permission: 'manage leave',
+        countKey: 'leave_categories',
     },
     {
         id: 'Payment methods',
         label: 'Payment Methods',
         href: '/settings/payment-methods',
         permission: 'manage settings payment methods',
+        countKey: 'payment_methods',
     },
     {
         id: 'Import',
@@ -66,6 +73,11 @@ export default function SettingsPrimaryLayout({
     const { url } = usePage(); // Used to automatically highlight the active tab
     const section = SETTINGS_SECTIONS[url.split('?')[0]];
     const canImport = hasRole('admin') || hasRole('developer');
+    const [counts, setCounts] = useState<SettingsCounts>({});
+
+    useEffect(() => {
+        settingsCountsService.get().then(setCounts).catch(() => setCounts({}));
+    }, [url]);
 
     const visibleLinks = NAV_LINKS.filter((link) =>
         link.permission === null ? canImport : can(link.permission),
@@ -73,6 +85,8 @@ export default function SettingsPrimaryLayout({
     const activeHref =
         visibleLinks.find((link) => url.startsWith(link.href))?.href ??
         visibleLinks[0]?.href;
+    const currentLink = NAV_LINKS.find((link) => url.startsWith(link.href));
+    const sectionCount = currentLink && 'countKey' in currentLink ? counts[currentLink.countKey] : undefined;
 
     return (
         <>
@@ -102,7 +116,7 @@ export default function SettingsPrimaryLayout({
                                 key={link.id}
                                 href={link.href}
                                 className={cn(
-                                    'flex h-11 items-center border-b-[3px] px-4 text-sm font-bold whitespace-nowrap transition-colors',
+                                    'flex h-11 items-center gap-1.5 border-b-[3px] px-4 text-sm font-bold whitespace-nowrap transition-colors',
                                     isActive
                                         ? 'border-brand-500 text-brand-700'
                                         : 'border-transparent text-neutral-500 hover:text-ink',
@@ -110,6 +124,11 @@ export default function SettingsPrimaryLayout({
                                 data-cy="settings-primary-layout-link-link-href"
                             >
                                 {link.label}
+                                {'countKey' in link && counts[link.countKey] && (
+                                    <span className={cn('rounded-pill px-1.5 text-[11px] font-bold', isActive ? 'bg-brand-50 text-brand-700' : 'bg-neutral-100 text-neutral-500')}>
+                                        {counts[link.countKey]?.total}
+                                    </span>
+                                )}
                             </Link>
                         );
                     })}
@@ -129,7 +148,12 @@ export default function SettingsPrimaryLayout({
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-3" data-cy="settings-primary-layout-section">
                         <div className="min-w-0">
                             {section && <h2 className="text-lg font-extrabold text-ink">{section.title}</h2>}
-                            {section && <p className="text-[13px] text-neutral-500">{section.desc}</p>}
+                            {section && (
+                                <p className="text-[13px] text-neutral-500">
+                                    {section.desc}
+                                    {sectionCount && ` · ${sectionCount.total} total · ${sectionCount.active} active`}
+                                </p>
+                            )}
                         </div>
                         {actionNode}
                     </div>

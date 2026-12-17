@@ -1,4 +1,5 @@
 import { userService } from '@/api-service-layer/admin/user';
+import { Avatar } from '@/components/Avatar';
 import { useGlobalModal } from '@/components/global-modal';
 import type { RowMenuAction } from '@/components/RowMenu';
 import {
@@ -33,6 +34,12 @@ import UserModal from './UserModal';
 const PERMISSION = 'manage users';
 
 const ADMIN_LIKE_ROLES = ['admin', 'developer'];
+
+const ROLE_PILL: Record<string, string> = {
+    admin: 'bg-violet-50 text-violet-700',
+    trainer: 'bg-brand-50 text-brand-700',
+    developer: 'bg-neutral-100 text-neutral-700',
+};
 
 function buildColumns(actorRole: string): ColumnDef<UserRow>[] {
     return [
@@ -154,6 +161,7 @@ export default function index() {
                     className="flex items-center gap-1.5 font-medium text-ink"
                     data-cy="index-div-4"
                 >
+                    <Avatar name={row.name} size="sm" className="shrink-0" />
                     <span className="truncate" data-cy="index-span-5">
                         {row.name}
                     </span>
@@ -181,7 +189,13 @@ export default function index() {
                                 data-cy="index-shield-check-9"
                             />
                         )}
-                    {row.roles.length ? row.roles.map(cap).join(', ') : '—'}
+                    {row.roles.length
+                        ? row.roles.map((r) => (
+                              <span key={r} className={`rounded-pill px-2.5 py-0.5 text-xs font-bold ${ROLE_PILL[r] ?? 'bg-neutral-100 text-neutral-600'}`}>
+                                  {cap(r)}
+                              </span>
+                          ))
+                        : '—'}
                 </div>
             </SettingsRow>
         );

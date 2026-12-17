@@ -4,7 +4,13 @@ namespace App\Http\Controllers\v1\Developer\Settings;
 
 use App\Http\Controllers\v1\Controller;
 use App\Http\Responses\InertiaPageResponse;
+use App\Models\LeaveCategory;
+use App\Models\PartnerSchools;
+use App\Models\PaymentMethod;
+use App\Models\User;
+use App\Support\Statuses;
 use App\Support\Permissions;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -41,5 +47,33 @@ class SettingController extends Controller implements HasMiddleware
         abort(404);
         // Use CSR for authenticated dashboard
         return InertiaPageResponse::csr('settings/index');
+    }
+
+    /**
+     * Total / active record counts for the Settings tab badges and section
+     * stat lines. A section is only counted when the user holds its permission.
+     */
+    public function counts(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $sections = [
+            'users' => [Permissions::MANAGE_USERS, User::class],
+            'partner_schools' => [Permissions::MANAGE_SETTINGS_PARTNER_SCHOOLS, PartnerSchools::class],
+            'leave_categories' => [Permissions::MANAGE_SETTINGS, LeaveCategory::class],
+            'payment_methods' => [Permissions::MANAGE_SETTINGS_PAYMENT_METHODS, PaymentMethod::class],
+        ];
+        $data = [];
+
+        foreach ($sections as $key => [$permission, $model]) {
+            if (! $user->can($permission)) {
+                continue;
+            }
+            $data[$key] = [
+                'total' => $model::query()->count(),
+                'active' => $model::query()->whereRaw('LOWER(status) = ?', [Statuses::ACTIVE])->count(),
+            ];
+        }
+
+        return response()->json(['success' => true, 'message' => '', 'data' => $data]);
     }
 }
