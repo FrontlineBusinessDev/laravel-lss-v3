@@ -1,9 +1,11 @@
+import type { PageProps } from '@inertiajs/core';
 import { leaveRequestService } from '@/api-service-layer/leave-request';
 import { Avatar } from '@/components/Avatar';
 import { Modal } from '@/components/Modal';
 import { RowMenu } from '@/components/RowMenu';
 import type { RowMenuAction } from '@/components/RowMenu';
 import { SettingsListHeader } from '@/components/settings';
+import { StatChips } from '@/components/StatChips';
 import DataTableCardField from '@/components/table/DataTableCardField';
 import { useToast } from '@/components/Toast';
 import { formatDate } from '@/lib/date';
@@ -19,6 +21,7 @@ import type { LeaveRequests } from '@/types/modules/leave/leave-requests';
 import { columns as baseColumns } from '@/types/modules/leave/leave-requests';
 import { Check, Eye, Trash2, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
+import { usePage } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import { LeaveDetailsModal } from './LeaveDetailsModal';
 import { PENDING_LEAVE_KEY, PendingLeaveSection } from './PendingLeaveSection';
@@ -75,6 +78,11 @@ function leaveDays(row: LeaveRequests): string {
 }
 
 export default function LeaveManagementPage() {
+    const { counts } = usePage<
+        PageProps & {
+            counts: { pending: number; approved: number; declined: number };
+        }
+    >().props;
     const { showToast } = useToast();
     const queryClient = useQueryClient();
     const refreshRef = useRef<(() => void) | null>(null);
@@ -238,6 +246,14 @@ export default function LeaveManagementPage() {
                     Review, approve, or decline trainee leave applications.
                 </p>
             </div>
+
+            <StatChips
+                items={[
+                    { label: 'pending', value: counts.pending },
+                    { label: 'approved', value: counts.approved },
+                    { label: 'declined', value: counts.declined },
+                ]}
+            />
 
             <PendingLeaveSection header={listHeader} renderRow={renderRow} />
 

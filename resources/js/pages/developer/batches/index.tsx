@@ -21,6 +21,7 @@ import {
     SettingsRow,
     TextCell,
 } from '@/components/settings';
+import { StatChips } from '@/components/StatChips';
 import { Switch } from '@/components/Switch';
 import type { CardActions } from '@/components/table';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
@@ -254,7 +255,7 @@ export default function BatchesListPage() {
                         className="mt-1 text-sm text-neutral-500"
                         data-cy="index-p-manage-batches-data"
                     >
-                        {counts.total} total batches · {counts.active} active
+                        Manage Batches data.
                     </p>
                 </div>
                 <AddBatchButton
@@ -265,6 +266,12 @@ export default function BatchesListPage() {
                     }}
                 />
             </div>
+            <StatChips
+                items={[
+                    { label: 'total batches', value: counts.total },
+                    { label: 'active', value: counts.active },
+                ]}
+            />
             <DataTableCardField<AppBatches>
                 variant="soft"
                 apiUrl="/batches"

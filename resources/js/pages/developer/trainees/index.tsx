@@ -10,6 +10,7 @@ import {
 } from '@/components/settings';
 import type { CardActions } from '@/components/table';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
+import { StatChips } from '@/components/StatChips';
 import type { StatusKind } from '@/types/reusable/status-kind';
 import type { AppTrainees } from '@/types/modules/trainees/trainees';
 import { columns } from '@/types/modules/trainees/trainees';
@@ -150,9 +151,16 @@ export default function TraineesListPage() {
                     className="mt-1 text-sm text-neutral-500"
                     data-cy="index-p-manage-trainees"
                 >
-                    {counts.total} total trainees · {counts.active} active · {counts.archived} archived
+                    Manage Trainees data.
                 </p>
             </div>
+            <StatChips
+                items={[
+                    { label: 'total trainees', value: counts.total },
+                    { label: 'active', value: counts.active },
+                    { label: 'archived', value: counts.archived },
+                ]}
+            />
             <DataTableCardField<AppTrainees>
                 variant="soft"
                 apiUrl="/trainees"
