@@ -160,7 +160,7 @@ export function PaginationBar({
                     : `${meta.total} records`}
             </span>
             <div
-                className="flex items-center gap-0.5"
+                className="flex max-w-full flex-wrap items-center justify-center gap-0.5"
                 data-cy="pagination-div-6"
             >
                 <PageBtn

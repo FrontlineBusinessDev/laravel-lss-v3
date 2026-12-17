@@ -57,7 +57,7 @@ export function ReportScopeBar({ scope, activeCount, scopeText, onChange, onClea
 
     return (
         <div className="no-print mb-4 flex flex-wrap items-center gap-3" data-cy="reports-scope-bar">
-            <div role="group" aria-label="Period" className="flex items-center gap-1 rounded-xl border border-neutral-200 bg-neutral-50 p-1">
+            <div role="group" aria-label="Period" className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-neutral-200 bg-neutral-50 p-1 whitespace-nowrap">
                 <span className="px-2 text-xs font-bold text-neutral-500">Period</span>
                 {[ALL_TIME, ...periodYears()].map((p) => (
                     <button
