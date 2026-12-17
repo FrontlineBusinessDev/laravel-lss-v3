@@ -17,6 +17,7 @@ import { EditPaymentInfoModal } from './EditPaymentInfoModal';
 import { PaymentDetailModal } from './PaymentDetailModal';
 import { PaymentReportPrint } from './PaymentReportPrint';
 import { PaymentStatusPill } from './PaymentStatusPill';
+import { PaymentTotalsCards } from './PaymentTotalsCards';
 import { formatCurrency } from './paymentsUtils';
 import { traineeFullName    } from './types';
 import type {AppPaymentDetail, AppPaymentRow, AppPaymentTransaction} from './types';
@@ -76,6 +77,7 @@ export default function PaymentsPage() {
     payment: AppPaymentTransaction | null;
   } | null>(null);
   const [printId, setPrintId] = useState<number | null>(null);
+  const [tableFilters, setTableFilters] = useState<{ filters: Record<string, string | string[]>; search: string }>({ filters: {}, search: '' });
   const [refreshToken, setRefreshToken] = useState(0);
   const [refreshTable, setRefreshTable] = useState<() => void>(() => () => {});
 
@@ -134,6 +136,8 @@ export default function PaymentsPage() {
         <p className="mt-1 text-sm text-neutral-500" data-cy="payments-index-p-subtitle">Search, filter, and manage trainee payment records</p>
       </div>
 
+      <PaymentTotalsCards filters={tableFilters.filters} search={tableFilters.search} refreshToken={refreshToken} />
+
       <DataTableCardField<AppPaymentRow>
         variant="soft"
         viewType="table"
@@ -146,6 +150,7 @@ export default function PaymentsPage() {
         listHeader={listHeader}
         renderCard={(row) => renderRow(row)}
         onRefreshRef={(fn) => setRefreshTable(() => fn)}
+        onFiltersChange={(filters, search) => setTableFilters({ filters, search })}
       />
 
       <PaymentDetailModal

@@ -1,11 +1,10 @@
-import { Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { TaskPriority } from '@/types/task';
 import { GROUP_STATUS_LABEL } from '@/types/task';
 
 const STATUS_PILL: Record<string, string> = {
     open: 'border-warning-100 bg-warning-50 text-warning-800',
-    completed: 'border-success-600 bg-success-600 text-white pill-solid-green',
+    completed: 'border-success-100 bg-success-50 text-success-800',
     locked: 'border-neutral-200 bg-neutral-50 text-neutral-600',
     mixed: 'border-brand-100 bg-brand-50 text-brand-700',
 };
@@ -32,11 +31,7 @@ export function TaskStatusPill({
             )}
             data-cy={dataCy}
         >
-            {status === 'locked' ? (
-                <Lock size={11} />
-            ) : (
-                <span className="h-1.5 w-1.5 rounded-full bg-current" />
-            )}
+            <span className="h-1.5 w-1.5 rounded-full bg-current" />
             {GROUP_STATUS_LABEL[status] ?? status}
         </span>
     );

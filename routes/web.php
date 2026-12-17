@@ -361,6 +361,7 @@ Route::middleware('auth')->group(function () {
     });
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::get('/payments/pagination-search', [PaymentController::class, 'paginationSearch'])->name('payments.pagination-search');
+    Route::get('/payments/totals', [PaymentController::class, 'totals'])->name('payments.totals');
     Route::get('/payments/{id}', [PaymentController::class, 'show'])->name('payments.show');
     Route::get('/schedule', [ScheduleController::class, 'index'])->name('schedule.index');
     Route::middleware('permission:'.Permissions::MANAGE_SEMINARS)->group(function () {
