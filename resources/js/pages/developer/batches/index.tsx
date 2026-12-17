@@ -1,4 +1,5 @@
-import { router } from '@inertiajs/react';
+import type { PageProps } from '@inertiajs/core';
+import { router, usePage } from '@inertiajs/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
     Archive,
@@ -55,6 +56,7 @@ const STATUS_BADGE: Record<string, StatusKind> = {
     terminated: 'terminated',
 };
 export default function BatchesListPage() {
+    const { counts } = usePage<PageProps & { counts: { total: number; active: number } }>().props;
     const { showToast } = useToast();
     const queryClient = useQueryClient();
     const modal = useGlobalModal<AppBatches | null>('batch', null);
@@ -252,7 +254,7 @@ export default function BatchesListPage() {
                         className="mt-1 text-sm text-neutral-500"
                         data-cy="index-p-manage-batches-data"
                     >
-                        Manage Batches data.
+                        {counts.total} total batches · {counts.active} active
                     </p>
                 </div>
                 <AddBatchButton

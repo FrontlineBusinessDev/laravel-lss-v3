@@ -8,6 +8,8 @@ use App\Models\LeaveRequest;
 use App\Models\Task;
 use App\Models\TaskRating;
 use App\Models\User;
+use App\Http\Responses\InertiaPageResponse;
+use App\Support\Statuses;
 use App\Support\QrCode;
 use App\Support\TraineeCascadeDeleter;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,6 +42,17 @@ class BatchesController extends BaseController
     protected string $model = Batches::class;
 
     protected string $view = 'developer/batches/index';
+
+    public function index(Request $request): mixed
+    {
+        return InertiaPageResponse::csr($this->view, [
+            'user' => auth()->user(),
+            'counts' => [
+                'total' => Batches::count(),
+                'active' => Batches::where('status', Statuses::ACTIVE)->count(),
+            ],
+        ]);
+    }
 
     protected array $searchable = ['batch_code'];
 

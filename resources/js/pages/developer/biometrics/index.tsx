@@ -108,13 +108,15 @@ export default function BiometricsPage() {
         [imports],
     );
     const mostRecentImportId = sortedImports[0]?.id ?? null;
+    const oldestImportId = sortedImports[sortedImports.length - 1]?.id ?? null;
     const importOptions = [
         'Most recent import',
+        'Oldest import',
         'All records',
         ...sortedImports.map((i) => String(i.id)),
     ];
     const importOptionLabel = (id: string) => {
-        if (id === 'Most recent import' || id === 'All records') return id;
+        if (['Most recent import', 'Oldest import', 'All records'].includes(id)) return id;
         const imp = imports.find((i) => String(i.id) === id);
         return imp ? `${imp.file_name} (${imp.imported_at})` : id;
     };
@@ -128,7 +130,14 @@ export default function BiometricsPage() {
             )
                 return false;
             if (
+                importFilter === 'Oldest import' &&
+                oldestImportId &&
+                record.import_id !== oldestImportId
+            )
+                return false;
+            if (
                 importFilter !== 'Most recent import' &&
+                importFilter !== 'Oldest import' &&
                 importFilter !== 'All records' &&
                 String(record.import_id) !== importFilter
             )
@@ -753,6 +762,12 @@ export default function BiometricsPage() {
                                         </th>
                                         <th
                                             className="px-4 py-3.5 font-bold"
+                                            data-cy="index-th-days-present"
+                                        >
+                                            Days present
+                                        </th>
+                                        <th
+                                            className="px-4 py-3.5 font-bold"
                                             data-cy="index-th-total-training-hours"
                                         >
                                             Total training hours
@@ -799,6 +814,12 @@ export default function BiometricsPage() {
                                                 <span className="rounded-lg bg-brand-50 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-brand-700">
                                                     {row.batch_code}
                                                 </span>
+                                            </td>
+                                            <td
+                                                className="px-4 py-3.5 text-sm font-semibold text-ink"
+                                                data-cy="index-td-days-present"
+                                            >
+                                                {row.records.filter((r) => r.total_hours > 0).length}
                                             </td>
                                             <td
                                                 className="px-4 py-3.5 font-mono text-xs font-medium text-ink"

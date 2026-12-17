@@ -1,4 +1,5 @@
-import { router } from '@inertiajs/react';
+import type { PageProps } from '@inertiajs/core';
+import { router, usePage } from '@inertiajs/react';
 import { Archive, ArchiveRestore, Trash2 } from 'lucide-react';
 import { Avatar } from '@/components/Avatar';
 import type { RowMenuAction } from '@/components/RowMenu';
@@ -45,6 +46,9 @@ const STATUS_BADGE: Record<string, StatusKind> = {
 };
 
 export default function TraineesListPage() {
+    const { counts } = usePage<PageProps & {
+        counts: { total: number; active: number; archived: number };
+    }>().props;
     const renderRow = (row: AppTrainees, actions: CardActions) => {
         const name = `${row.first_name} ${row.last_name}`.trim();
         const completed = Boolean(row.date_completed);
@@ -146,7 +150,7 @@ export default function TraineesListPage() {
                     className="mt-1 text-sm text-neutral-500"
                     data-cy="index-p-manage-trainees"
                 >
-                    Manage Trainees data.
+                    {counts.total} total trainees · {counts.active} active · {counts.archived} archived
                 </p>
             </div>
             <DataTableCardField<AppTrainees>

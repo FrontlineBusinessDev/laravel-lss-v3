@@ -6,6 +6,7 @@ use App\Http\Controllers\v1\BaseController;
 use App\Mail\TraineeActivatedMail;
 use App\Mail\UserInviteMail;
 use App\Models\AcademicLearningOutcomes;
+use App\Http\Responses\InertiaPageResponse;
 use App\Models\Trainees;
 use App\Rules\UniqueEmailAcrossIdentities;
 use App\Support\PasswordSetupUrl;
@@ -27,6 +28,18 @@ class TraineesController extends BaseController
 {
     protected string $model = Trainees::class;
     protected string $view = 'developer/trainees/index';
+
+    public function index(Request $request): mixed
+    {
+        return InertiaPageResponse::csr($this->view, [
+            'user' => auth()->user(),
+            'counts' => [
+                'total' => Trainees::count(),
+                'active' => Trainees::where('status', Statuses::ACTIVE)->count(),
+                'archived' => Trainees::where('status', Statuses::INACTIVE)->count(),
+            ],
+        ]);
+    }
     protected array $searchable = ['first_name', 'last_name', 'email', 'mobile_number'];
     protected array $filterable = [
         'status',
