@@ -11,6 +11,42 @@ import type { ColumnDef } from '@/types/reusable/data-table';
 import { Dropdown } from '../../Dropdown';
 import { StatusFilter, StatusFilterTab } from './StatusFilter';
 
+/** Select filters with at most this many options render as chips instead of a dropdown. */
+const CHIP_MAX = 6;
+
+function ChipGroup({
+    label,
+    options,
+    value,
+    onChange,
+}: {
+    label: string;
+    options: { label: string; value: string }[];
+    value: string;
+    onChange: (value: string) => void;
+}) {
+    return (
+        <div role="group" aria-label={label}>
+            <span className="mb-1.5 block text-xs font-bold text-neutral-500">
+                {label}
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+                {options.map((o) => (
+                    <button
+                        key={o.value}
+                        type="button"
+                        aria-pressed={value === o.value}
+                        onClick={() => onChange(o.value)}
+                        className={`h-8 rounded-pill px-3 text-xs font-bold transition-colors ${value === o.value ? 'bg-brand-500 text-white' : 'bg-brand-50 text-brand-700 hover:bg-brand-100'}`}
+                    >
+                        {o.value === '' ? 'All' : o.label}
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+}
+
 interface CardFilterPanelProps<T> {
     filterCols: ColumnDef<T>[];
     enableStatusFilter: boolean;
@@ -31,10 +67,10 @@ export function CardFilterPanel<T>({
     statusFilterOptions,
 }: CardFilterPanelProps<T>) {
     return (
-        <div className="mt-3 space-y-4 rounded-xl border border-slate-200 p-4">
+        <div className="mt-3 space-y-4 rounded-[20px] border border-neutral-200 bg-white p-4 shadow-card">
             {enableStatusFilter && (
                 <div>
-                    <span className="mb-1.5 block text-xs font-medium">
+                    <span className="mb-1.5 block text-xs font-bold text-neutral-500">
                         Status
                     </span>
                     <StatusFilter
@@ -57,9 +93,21 @@ export function CardFilterPanel<T>({
                         .map((col, i) => {
                             if (col.type == 'select' && col.typeData) {
                                 const selectValue = columnFilters[col.key];
+                                const options = col.typeData as {
+                                    label: string;
+                                    value: string;
+                                }[];
 
-                                return (
-                                    <div className="relative block" key={i}>
+                                return options.length <= CHIP_MAX ? (
+                                    <ChipGroup
+                                        key={col.key}
+                                        label={col.label}
+                                        options={options}
+                                        value={typeof selectValue === 'string' ? selectValue : ''}
+                                        onChange={(value) => onColumnFilter(col.key, value)}
+                                    />
+                                ) : (
+                                    <div className="relative block" key={col.key}>
                                         <label
                                             htmlFor={col.label}
                                             className="mb-1 block text-xs font-medium"
@@ -67,20 +115,9 @@ export function CardFilterPanel<T>({
                                             {col.label}
                                         </label>
                                         <Dropdown
-                                            options={
-                                                col.typeData as {
-                                                    label: string;
-                                                    value: string;
-                                                }[]
-                                            }
-                                            value={
-                                                typeof selectValue === 'string'
-                                                    ? selectValue
-                                                    : ''
-                                            }
-                                            onChange={(value) =>
-                                                onColumnFilter(col.key, value)
-                                            }
+                                            options={options}
+                                            value={typeof selectValue === 'string' ? selectValue : ''}
+                                            onChange={(value) => onColumnFilter(col.key, value)}
                                         />
                                     </div>
                                 );

@@ -39,7 +39,7 @@ export function StatusFilter({
 }: StatusFilterProps) {
     return (
         <div
-            className="inline-flex items-center rounded-xl border border-slate-200 p-0.5"
+            className="flex flex-wrap gap-1.5"
             data-cy="status-filter-div-1"
         >
             {tabs.map((tab) => (
@@ -47,7 +47,8 @@ export function StatusFilter({
                     key={tab.value}
                     type="button"
                     onClick={() => onChange(tab.value)}
-                    className={`rounded-lg bg-white px-3 py-2 text-sm font-medium transition-colors ${value === tab.value ? 'text-brand-400' : 'text-slate-600 hover:bg-slate-50'}`}
+                    aria-pressed={value === tab.value}
+                    className={`h-8 rounded-pill px-3 text-xs font-bold transition-colors ${value === tab.value ? 'bg-brand-500 text-white' : 'bg-brand-50 text-brand-700 hover:bg-brand-100'}`}
                     data-cy="status-filter-button-button"
                 >
                     {tab.label}

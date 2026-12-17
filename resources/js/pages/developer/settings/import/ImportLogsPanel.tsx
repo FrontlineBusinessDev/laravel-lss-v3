@@ -133,10 +133,7 @@ export function ImportLogsPanel({ refreshKey = 0 }: { refreshKey?: number }) {
     );
 
     return (
-        <div className="mt-6">
-            <h2 className="mb-2 text-sm font-semibold text-ink">
-                Recent imports
-            </h2>
+        <div>
             <DataTableCardField<ImportLogRow>
                 apiUrl="/settings/import/logs"
                 apiQueryKey="settings-import-logs"
