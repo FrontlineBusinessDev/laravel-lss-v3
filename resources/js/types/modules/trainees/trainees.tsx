@@ -52,7 +52,7 @@ export const STATUS_FILTER_PAIRS = [
 export const columns: ColumnDef<AppTrainees>[] = [
     {
         key: 'status',
-        label: 'status',
+        label: 'Status',
         searchable: true,
         filterable: true,
         exactFilters: true,
