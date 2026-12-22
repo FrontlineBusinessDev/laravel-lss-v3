@@ -420,7 +420,7 @@ export default function TasksPage() {
                 <button
                     type="button"
                     onClick={() => setAddModalOpen(true)}
-                    className={PILL_PRIMARY}
+                    className={`${PILL_PRIMARY} whitespace-nowrap`}
                     data-cy="index-button-set-add-modal-open"
                 >
                     <Plus size={16} strokeWidth={2.4} />

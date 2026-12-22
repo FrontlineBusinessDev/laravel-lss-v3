@@ -60,7 +60,7 @@ export function SeminarKpiTiles({
                 icon={<CalendarDays size={20} />}
                 tone="bg-brand-50 text-brand-600"
                 value={active.length}
-                label="Active seminars"
+                label="Upcoming seminars"
             />
             <Tile
                 icon={<Users size={20} />}

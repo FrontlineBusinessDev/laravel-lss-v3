@@ -39,7 +39,7 @@ export default function TasksPrimaryLayout({
                         Daily trainee task assignment and reporting
                     </p>
                 </div>
-                <div>{actionNode}</div>
+                <div className="shrink-0">{actionNode}</div>
             </div>
             <div
                 className="lss-scrollbar mb-4 flex gap-1 overflow-x-auto border-b border-neutral-200"

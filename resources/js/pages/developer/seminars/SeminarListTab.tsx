@@ -1,4 +1,5 @@
 import { Search, X, ChevronLeft, ChevronRight, Copy, Eye, Pencil, CheckCircle2, Lock, Ban, Users } from 'lucide-react';
+import { router } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Dropdown } from '@/components/Dropdown';
@@ -187,6 +188,9 @@ return;
                       {s.registeredCount}
                       {s.maxParticipants ? ` / ${s.maxParticipants}` : ''}
                     </span>
+                    <button type="button" onClick={() => router.visit('/seminars/participants')} aria-label={`View participants of ${s.topic}`} className="ml-1.5 text-xs font-semibold text-brand-600 hover:underline">
+                      View
+                    </button>
                     {s.maxParticipants ? <span className="mt-1.5 block h-1.5 w-28 overflow-hidden rounded-pill bg-neutral-100">
                         <span className="block h-full rounded-pill bg-brand-500" style={{
                       width: `${Math.min(100, Math.round(s.registeredCount / s.maxParticipants * 100))}%`
