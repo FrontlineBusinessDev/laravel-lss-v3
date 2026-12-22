@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\v1\Developer\Documents;
 
 use App\Http\Controllers\v1\BaseController;
+use App\Mail\MissingDocumentsReminderMail;
+use App\Models\Notification;
 use App\Models\TraineeDocument;
 use App\Models\Trainees;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * Summary tiles, per-type counts and the per-trainee completeness checklist
@@ -17,6 +20,14 @@ class DocumentsOverviewController extends BaseController
     protected string $model = TraineeDocument::class;
 
     public const TYPES = ['resume', 'endorsement-letter', 'moa', 'liability-waiver', 'scanned-evaluations'];
+
+    public const LABELS = [
+        'resume' => 'Resume',
+        'endorsement-letter' => 'Endorsement Letter',
+        'moa' => 'MOA',
+        'liability-waiver' => 'Liability Waiver',
+        'scanned-evaluations' => 'Scanned Evaluations',
+    ];
 
     public function overview(): JsonResponse
     {
@@ -74,5 +85,37 @@ class DocumentsOverviewController extends BaseController
             'counts' => $counts,
             'types' => self::TYPES,
         ], 'ok');
+    }
+
+    /**
+     * Emails an active trainee the list of required documents still missing,
+     * and logs it to their in-app notifications when they have an account.
+     * Repeatable admin action; nothing is stored about the reminder itself.
+     */
+    public function remind(int $id): JsonResponse
+    {
+        $trainee = Trainees::query()->where('status', 'active')
+            ->with('documents:id,trainee_id,document_type')->findOrFail($id);
+        $missing = array_values(array_diff(self::TYPES, $trainee->documents->pluck('document_type')->all()));
+
+        if ($missing === []) {
+            return $this->sendError('This trainee already has every required document.', [], 422);
+        }
+
+        $names = array_map(fn ($t) => self::LABELS[$t], $missing);
+
+        if ($trainee->user_id) {
+            Notification::create([
+                'user_id' => $trainee->user_id,
+                'type' => 'documents.reminder_manual',
+                'title' => 'Missing documents reminder',
+                'body' => 'Please submit your missing documents: '.implode(', ', $names).'.',
+                'data' => ['trainee_id' => $trainee->id, 'missing' => $missing],
+            ]);
+        }
+
+        Mail::to($trainee->email)->queue(new MissingDocumentsReminderMail($trainee, $names));
+
+        return $this->sendResponse(['missing' => $names], 'Reminder sent.');
     }
 }

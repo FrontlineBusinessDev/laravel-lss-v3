@@ -530,6 +530,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/documents/pagination-search', [DocumentsController::class, 'paginationSearch'])->name('documents.pagination-search');
         Route::get('/documents/overview', [DocumentsOverviewController::class, 'overview'])->name('documents.overview');
         Route::get('/documents/checklist', [DocumentsOverviewController::class, 'checklist'])->name('documents.checklist');
+        Route::post('/documents/checklist/{id}/remind', [DocumentsOverviewController::class, 'remind'])->name('documents.checklist.remind');
     });
 
     // Trainer-only placeholder module — role-gated, deliberately NOT reusing

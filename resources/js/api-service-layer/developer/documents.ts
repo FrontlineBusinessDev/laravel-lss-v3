@@ -37,6 +37,8 @@ export const documentsService = {
     overview: async (): Promise<DocumentsOverview> => unwrap<DocumentsOverview>(await http.get('/documents/overview')),
     checklist: async (params: { search: string; status: ChecklistStatus; page: number }): Promise<Checklist> =>
         unwrap<Checklist>(await http.get(`/documents/checklist?${buildQueryString({ ...params, search: params.search || undefined })}`)),
+    remind: async (traineeId: number): Promise<{ missing: string[] }> =>
+        unwrap<{ missing: string[] }>(await http.post(`/documents/checklist/${traineeId}/remind`)),
     upload: async (traineeId: number, body: FormData): Promise<unknown> =>
         unwrap(await http.post(`/trainees/${traineeId}/documents`, body)),
 };
