@@ -14,7 +14,6 @@ import { useRef, useState } from 'react';
 import { batchService } from '@/api-service-layer/admin/batch';
 import type { BatchInput } from '@/api-service-layer/admin/batch';
 import { useGlobalModal } from '@/components/global-modal';
-import { Modal } from '@/components/Modal';
 import type { RowMenuAction } from '@/components/RowMenu';
 import {
     SettingsListHeader,
@@ -34,6 +33,7 @@ import { columns } from '@/types/modules/batches/batches';
 import { BatchRegistrationModal } from './BatchRegistrationModal';
 import { CreateBatchModal } from './CreateBatchModal';
 import { AddBatchButton, BatchStatusPill } from './ui/BatchParts';
+import { TerminateBatchModal } from './ui/TerminateBatchModal';
 
 const PERMISSION = 'manage batches';
 
@@ -69,7 +69,6 @@ export default function BatchesListPage() {
     const [terminateTarget, setTerminateTarget] = useState<AppBatches | null>(
         null,
     );
-    const [terminating, setTerminating] = useState(false);
     const linkActions = useBatchLinkActions();
 
     const closeModal = () => {
@@ -96,29 +95,6 @@ export default function BatchesListPage() {
         },
     });
 
-    const confirmTerminate = async () => {
-        if (!terminateTarget) {
-            return;
-        }
-
-        setTerminating(true);
-
-        try {
-            await batchService.terminate(terminateTarget.id);
-            showToast('Batch terminated', 'info');
-            refreshRef.current?.();
-            setTerminateTarget(null);
-        } catch (err) {
-            showToast(
-                err instanceof Error
-                    ? err.message
-                    : 'Failed to terminate batch.',
-                'error',
-            );
-        } finally {
-            setTerminating(false);
-        }
-    };
     const renderRow = (row: AppBatches, actions: CardActions) => {
         // `inactive` is the archive state; completed/terminated are lifecycle
         // end-states. All non-active rows expose Restore + Delete (like the
@@ -313,43 +289,11 @@ export default function BatchesListPage() {
                 data-cy="index-batch-registration-modal-set-qr-target"
             />
 
-            {/* Terminate confirmation */}
-            <Modal
-                variant="soft"
-                open={terminateTarget !== null}
-                onClose={() => !terminating && setTerminateTarget(null)}
-                title="Terminate batch"
-                description={
-                    terminateTarget
-                        ? `Set ${terminateTarget.batch_code} to terminated? You can restore it later.`
-                        : undefined
-                }
-                data-cy="index-modal-terminate-batch"
-            >
-                <div
-                    className="mt-2 flex justify-end gap-2"
-                    data-cy="index-div-19"
-                >
-                    <button
-                        type="button"
-                        onClick={() => setTerminateTarget(null)}
-                        disabled={terminating}
-                        className="inline-flex h-11 items-center rounded-pill border border-neutral-200 bg-white px-5 text-sm font-semibold text-ink transition-colors hover:bg-brand-50 disabled:opacity-60"
-                        data-cy="index-button-button"
-                    >
-                        Cancel
-                    </button>
-                    <button
-                        type="button"
-                        onClick={confirmTerminate}
-                        disabled={terminating}
-                        className="inline-flex h-11 items-center rounded-pill bg-danger-600 px-5 text-sm font-bold text-white transition-colors hover:bg-danger-600/90 disabled:opacity-60"
-                        data-cy="index-button-button-2"
-                    >
-                        {terminating ? 'Terminating…' : 'Terminate'}
-                    </button>
-                </div>
-            </Modal>
+            <TerminateBatchModal
+                batch={terminateTarget}
+                onClose={() => setTerminateTarget(null)}
+                onTerminated={() => refreshRef.current?.()}
+            />
         </>
     );
 }
