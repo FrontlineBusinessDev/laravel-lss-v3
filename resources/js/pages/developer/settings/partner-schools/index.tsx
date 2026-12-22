@@ -1,3 +1,4 @@
+import { Avatar } from '@/components/Avatar';
 import { useGlobalModal } from '@/components/global-modal';
 import {
     AddRecordButton,
@@ -17,12 +18,11 @@ import { columns } from '@/types/modules/settings/partner-schools';
 import PartnerSchoolModal from './PartnerSchoolModal';
 
 const PERMISSION = 'manage settings partner schools';
-const customGRID = 'sm:grid-cols-[3rem_1fr_1.6fr_2.2fr_1.2fr_0.9fr_2.5rem]';
+const customGRID = 'sm:grid-cols-[2.6fr_1fr_1.2fr_1.6fr_0.7fr_2.5rem]';
 const listHeader = (
     <SettingsListHeader
         grid={customGRID}
         labels={[
-            'Logo',
             'School Name',
             'Abbreviation',
             'Contact Name',
@@ -47,13 +47,20 @@ const renderRow = (row: PartnerSchools, actions: CardActions) => {
             menu={buildRecordMenu(actions, isArchived)}
             data-cy="index-settings-row-2"
         >
-            <Thumbnail
-                src={row.image}
-                alt={`${row.school_name} logo`}
-                className="h-10 w-10 rounded-lg border border-slate-200 object-cover"
-                data-cy="index-thumbnail-4"
-            />
-            <TextCell data-cy="index-text-cell-5"> {row.school_name}</TextCell>
+            <TextCell data-cy="index-text-cell-5">
+                <span className="flex min-w-0 items-center gap-2.5">
+                    <Thumbnail
+                        src={row.image}
+                        alt=""
+                        className="h-8 w-8 shrink-0 rounded-full border border-neutral-200 object-cover"
+                        fallback={<Avatar name={row.school_name} size="sm" />}
+                        data-cy="index-thumbnail-4"
+                    />
+                    <span className="truncate" title={row.school_name}>
+                        {row.school_name}
+                    </span>
+                </span>
+            </TextCell>
             <TextCell data-cy="index-text-cell-6">{row.abbreviation}</TextCell>
             <TextCell muted data-cy="index-text-cell-7">
                 {[row.contact_first_name, row.contact_last_name]

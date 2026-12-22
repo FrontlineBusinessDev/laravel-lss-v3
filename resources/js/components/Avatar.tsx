@@ -25,7 +25,8 @@ function deriveInitials(name: string): string {
         name
             .trim()
             .split(/\s+/)
-            .filter(Boolean)
+            // Skip separators such as the "-" in "ACLC - Batangas City".
+            .filter((word) => /[\p{L}\p{N}]/u.test(word))
             .map((word) => word[0])
             .slice(0, 2)
             .join('')
