@@ -9,6 +9,8 @@ interface StatCardProps {
   hint?: string;
   className?: string;
   loading?: boolean;
+  /** `tile` is the larger rounded KPI tile with an icon chip. */
+  variant?: 'compact' | 'tile';
 }
 const TONE_TEXT: Record<NonNullable<StatCardProps['tone']>, string> = {
   default: 'text-ink',
@@ -32,8 +34,28 @@ export function StatCard({
   tone = 'default',
   hint,
   className,
-  loading = false
+  loading = false,
+  variant = 'compact'
 }: StatCardProps) {
+  if (variant === 'tile') {
+    return (
+      <div className={cn('flex min-w-0 flex-col gap-3 rounded-[20px] border border-neutral-200 bg-white p-5 shadow-card', className)} data-cy="stat-card-tile">
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-xs font-semibold text-neutral-500">{label}</span>
+          {Icon && (
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+              <Icon size={18} strokeWidth={1.9} />
+            </span>
+          )}
+        </div>
+        <Skeleton loading={loading} fixture={<StatFixture />}>
+          <div className={cn('truncate text-3xl leading-none font-extrabold tracking-tight', TONE_TEXT[tone])} title={String(value)}>{value}</div>
+          {hint && <div className="mt-1.5 text-xs text-neutral-500">{hint}</div>}
+        </Skeleton>
+      </div>
+    );
+  }
+
   return <div className={cn('group min-w-0 rounded-lg border border-neutral-200 bg-white p-3.5 transition-colors duration-150 hover:border-neutral-300', className)} data-cy="stat-card-div-1">
       <div className="flex items-start justify-between gap-2" data-cy="stat-card-div-2">
         <span className="min-w-0 truncate text-xs text-neutral-500" data-cy="stat-card-span-3">{label}</span>

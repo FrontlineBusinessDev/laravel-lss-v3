@@ -13,7 +13,7 @@ export default function AcademicInfoTab({
     return (
         <TrainerLayout title="Trainee">
             <TrainerTraineeDetailLayout trainee={trainee}>
-                <div className="grid grid-cols-1 gap-4 rounded-lg border border-neutral-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 rounded-[20px] border border-neutral-200 bg-white shadow-card p-5 sm:grid-cols-2 lg:grid-cols-3">
                     <Field label="Batch" value={trainee.batch?.batch_code} />
                     <Field label="School" value={trainee.school?.school_name} />
                     <Field

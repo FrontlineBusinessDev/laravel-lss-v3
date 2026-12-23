@@ -194,7 +194,7 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
     return (
         <TrainerLayout title="Trainee">
             <TrainerTraineeDetailLayout trainee={trainee}>
-                <div className="rounded-lg border border-neutral-200 bg-white p-5">
+                <div className="rounded-[20px] border border-neutral-200 bg-white shadow-card p-5">
                     <div className="mb-4 flex items-center justify-between">
                         <div>
                             <h3 className="text-sm font-semibold text-ink">
@@ -302,7 +302,7 @@ export default function DocumentsTab({ trainee }: { trainee: TraineeDetail }) {
                                                     !state.link?.trim() ||
                                                     state.link === state.savedLink
                                                 }
-                                                className="h-9 shrink-0 rounded-md bg-brand-500 px-3 text-xs font-medium text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                                className="h-9 shrink-0 rounded-pill bg-brand-500 px-3 text-xs font-medium text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
                                             >
                                                 {state.uploading ? 'Saving…' : 'Save'}
                                             </button>

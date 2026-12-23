@@ -57,7 +57,7 @@ export default function index() {
     }, [allEntries, filters]);
 
     return (
-        <TrainerLayout title="Schedule">
+        <TrainerLayout title="Schedule" description="Batch timelines and calendar for your assigned batches.">
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-neutral-500">
                     {filteredEntries.length} of {allEntries.length} training schedules · batch timelines &amp; calendar
@@ -94,7 +94,7 @@ export default function index() {
                         <YearlyCalendarView entries={filteredEntries} year={year} onYearChange={setYear} onSelect={setSelected} />
                     )}
 
-                    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-neutral-200 bg-white p-3">
+                    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[20px] border border-neutral-200 bg-white shadow-card p-3">
                         <span className="text-[11px] font-medium text-neutral-500">School color key:</span>
                         {filterOptions.schools.map((school) => {
                             const color = getSchoolColor(school);

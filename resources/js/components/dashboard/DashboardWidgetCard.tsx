@@ -44,13 +44,13 @@ export function DashboardWidgetCard({
     return (
         <div
             className={cn(
-                'rounded-lg border border-neutral-200 bg-white p-4',
+                'rounded-[20px] border border-neutral-200 bg-white p-5 shadow-card',
                 className,
             )}
         >
             <div className="mb-3 flex items-center gap-2">
                 <Icon size={16} className="text-brand-500" />
-                <h2 className="text-sm font-semibold text-ink">{title}</h2>
+                <h2 className="text-base font-bold text-ink">{title}</h2>
             </div>
 
             {error && !isLoading ? (

@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 import { SettingsListHeader, TextCell } from '@/components/settings';
-import { StatusBadge } from '@/components/StatusBadge';
+import { BatchStatusPill } from '@/pages/developer/batches/ui/BatchParts';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
 import TrainerLayout from '@/layouts/trainer/TrainerLayout';
 import type { StatusKind } from '@/types/reusable/status-kind';
@@ -11,6 +11,7 @@ const customGRID = 'sm:grid-cols-[0.9fr_1.4fr_1.2fr_0.7fr_0.6fr]!';
 
 const listHeader = (
     <SettingsListHeader
+        soft
         grid={customGRID}
         labels={['Batch Code', 'Program', 'Industry', 'Setup', 'Trainees']}
     />
@@ -38,7 +39,7 @@ export default function TrainerBatchesPage() {
                         router.visit(`/trainer/batches/${row.id}`);
                     }
                 }}
-                className={`grid ${customGRID} cursor-pointer items-center gap-3 px-4 py-3 transition-colors hover:bg-neutral-50/70`}
+                className={`grid ${customGRID} cursor-pointer items-center gap-3 px-4 py-3 transition-colors hover:bg-brand-50`}
             >
                 <TextCell>{row.batch_code}</TextCell>
                 <TextCell muted>{row.academic_program_type?.name ?? '—'}</TextCell>
@@ -50,7 +51,7 @@ export default function TrainerBatchesPage() {
                 </TextCell>
                 <div className="flex items-center justify-between gap-2">
                     <TextCell muted>{row.trainees_count ?? 0}</TextCell>
-                    <StatusBadge status={badge} />
+                    <BatchStatusPill status={badge} />
                 </div>
             </div>
         );
@@ -59,6 +60,7 @@ export default function TrainerBatchesPage() {
     return (
         <TrainerLayout title="Batches" description="Batches you're assigned to.">
             <DataTableCardField<AppBatches>
+                variant="soft"
                 apiUrl="/trainer/batches"
                 apiQueryKey="trainer-batches"
                 columns={columns}

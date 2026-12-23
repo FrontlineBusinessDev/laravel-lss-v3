@@ -146,7 +146,7 @@ return;
                     {gateway.trainers.map((trainer) => (
                         <div
                             key={trainer.id}
-                            className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white p-4"
+                            className="flex items-center justify-between gap-3 rounded-[20px] border border-neutral-200 bg-white shadow-card p-4"
                         >
                             <div className="flex items-center gap-2.5">
                                 {trainer.submitted ? (

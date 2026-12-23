@@ -64,7 +64,7 @@ function EnrollmentSwitcher({
     if (history.length < 2) return null;
 
     return (
-        <div className="mb-4 rounded-lg border border-neutral-200 bg-white p-3">
+        <div className="mb-4 rounded-[20px] border border-neutral-200 bg-white shadow-card p-3">
             {!isCurrentEnrollment && (
                 <p className="mb-2 text-xs font-medium text-warning-600">
                     Viewing a past enrollment — read only.
@@ -117,7 +117,7 @@ function Field({
 
 function Card({ children }: { children: React.ReactNode }) {
     return (
-        <div className="rounded-lg border border-neutral-200 bg-white p-5">
+        <div className="rounded-[20px] border border-neutral-200 bg-white shadow-card p-5">
             {children}
         </div>
     );
@@ -573,7 +573,7 @@ function DocumentsSection({
                                                     state.link ===
                                                         state.savedLink
                                                 }
-                                                className="h-9 shrink-0 rounded-md bg-brand-500 px-3 text-xs font-medium text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                                className="h-9 shrink-0 rounded-pill bg-brand-500 px-3 text-xs font-medium text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
                                             >
                                                 {state.uploading
                                                     ? 'Saving…'
@@ -768,23 +768,28 @@ function PaymentDetailsSection({ trainee }: { trainee: TraineeDetail }) {
         <Card>
             <div className="mb-4 grid grid-cols-2 gap-2.5 lg:grid-cols-5">
                 <StatCard
+                    variant="tile"
                     label="Gross amount"
                     value={currency(trainee.gross_amount)}
                 />
                 <StatCard
+                    variant="tile"
                     label="Total discount"
                     value={currency(trainee.total_discount_amount)}
                 />
                 <StatCard
+                    variant="tile"
                     label="Net amount required"
                     value={currency(trainee.net_amount_required)}
                 />
                 <StatCard
+                    variant="tile"
                     label="Total paid"
                     value={currency(trainee.total_paid)}
                     tone="success"
                 />
                 <StatCard
+                    variant="tile"
                     label="Outstanding balance"
                     value={currency(outstanding)}
                     tone={outstanding > 0 ? 'warning' : 'default'}
@@ -956,17 +961,17 @@ export default function MyInfoPage({
                 history={enrollmentHistory}
                 isCurrentEnrollment={isCurrentEnrollment}
             />
-            <div className="mb-4 flex flex-wrap gap-1 border-b border-neutral-200">
+            <div className="lss-scrollbar mb-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-neutral-200">
                 {TABS.map((t) => (
                     <button
                         key={t}
                         type="button"
                         onClick={() => setTab(t)}
                         className={cn(
-                            'rounded-t-md px-3 py-2 text-sm font-medium transition-colors',
+                            '-mb-px h-11 border-b-[3px] px-4 text-sm font-bold whitespace-nowrap transition-colors',
                             tab === t
-                                ? 'border-b-2 border-brand-500 text-brand-600'
-                                : 'text-neutral-500 hover:text-neutral-700',
+                                ? 'border-brand-500 text-brand-700'
+                                : 'border-transparent text-neutral-500 hover:text-ink',
                         )}
                     >
                         {t}

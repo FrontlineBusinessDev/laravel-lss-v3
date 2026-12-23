@@ -9,6 +9,7 @@ import { useToast } from '@/components/Toast';
 import TrainerLayout from '@/layouts/trainer/TrainerLayout';
 import type { Announcements } from '@/types/modules/announcements/announcements';
 import { columns as baseColumns } from '@/types/modules/announcements/announcements';
+import { announcementListHeader, renderAnnouncementRow } from '@/pages/developer/announcements/AnnouncementRow';
 import { AddAnnouncementModal } from './AddAnnouncementModal';
 
 const PERMISSION = 'manage announcements';
@@ -54,23 +55,25 @@ export default function TrainerAnnouncementsPage() {
         );
 
     return (
-        <TrainerLayout title="Announcements">
-            <div className="mb-4 flex items-center justify-between">
-                <p className="text-sm text-neutral-500">
-                    Announcements you've posted, plus anything reaching your
-                    assigned batches.
-                </p>
+        <TrainerLayout
+            title="Announcements"
+            description="Announcements you've posted, plus anything reaching your assigned batches."
+            actionNode={
                 <AddRecordButton
-                    label="New announcement"
-                    permission={PERMISSION}
-                    onClick={() => {
-                        setEditing(undefined);
-                        setModalOpen(true);
-                    }}
-                />
-            </div>
-
+                        label="New announcement"
+                        permission={PERMISSION}
+                        onClick={() => {
+                            setEditing(undefined);
+                            setModalOpen(true);
+                        }}
+                    />
+            }
+        >
             <DataTableCardField<Announcements>
+                variant="soft"
+                viewType="table"
+                listHeader={announcementListHeader}
+                renderCard={renderAnnouncementRow}
                 apiUrl="/trainer/announcements"
                 apiQueryKey="trainer-announcements"
                 columns={columns}

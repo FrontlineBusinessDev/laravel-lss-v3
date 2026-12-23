@@ -9,7 +9,7 @@ import { UpcomingEndsAlert } from './UpcomingEndsAlert';
 
 export default function index() {
     return (
-        <TrainerLayout title="Dashboard">
+        <TrainerLayout title="Dashboard" description="Overview of your assigned batches.">
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                 <TraineeMetricCard />
                 <UpcomingEndsAlert />

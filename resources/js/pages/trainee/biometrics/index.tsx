@@ -37,7 +37,7 @@ export default function index({ trainee }: Props) {
     return (
         <>
             <TraineeLayout title="Biometrics" description="Your attendance logs · view and print only.">
-                <div className="rounded-lg border border-neutral-200 bg-white p-5" data-cy="trainee-biometrics-div-1">
+                <div className="rounded-[20px] border border-neutral-200 bg-white shadow-card p-5" data-cy="trainee-biometrics-div-1">
                     <div className="no-print mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between" data-cy="trainee-biometrics-div-2">
                         <div data-cy="trainee-biometrics-div-3" />
                         <div className="flex flex-wrap items-end gap-2" data-cy="trainee-biometrics-div-filters">

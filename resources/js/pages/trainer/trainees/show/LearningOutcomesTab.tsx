@@ -15,7 +15,7 @@ export default function LearningOutcomesTab({ trainee }: { trainee: TraineeDetai
     return (
         <TrainerLayout title="Trainee">
             <TrainerTraineeDetailLayout trainee={trainee}>
-                <div className="rounded-lg border border-neutral-200 bg-white p-5">
+                <div className="rounded-[20px] border border-neutral-200 bg-white shadow-card p-5">
                     <div className="mb-4 flex items-center justify-between">
                         <div>
                             <h3 className="text-sm font-semibold text-ink">

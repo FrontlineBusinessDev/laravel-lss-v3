@@ -3,7 +3,7 @@ import { FolderOpen } from 'lucide-react';
 import { Modal } from '@/components/Modal';
 import type { RowMenuAction } from '@/components/RowMenu';
 import { RowMenu } from '@/components/RowMenu';
-import { TextCell } from '@/components/settings';
+import { SettingsListHeader, TextCell } from '@/components/settings';
 import { StatCard } from '@/components/StatCard';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
 import { traineeTasksService } from '@/api-service-layer/trainee/tasks';
@@ -55,6 +55,14 @@ const columns: ColumnDef<ApiTask>[] = [
         sortable: true,
     },
 ];
+
+const listHeader = (
+    <SettingsListHeader
+        grid={GRID}
+        labels={['Status', 'Task', 'Batch', 'Trainer', 'Time spent', 'Completed']}
+        soft
+    />
+);
 
 export default function DailyTaskSheetTab() {
     const [viewTask, setViewTask] = useState<ApiTask | null>(null);
@@ -131,16 +139,21 @@ export default function DailyTaskSheetTab() {
         <>
             <div className="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-2">
                 <StatCard
+                    variant="tile"
                     label="Total number of tasks"
                     value={aggregates.total_tasks}
                 />
                 <StatCard
+                    variant="tile"
                     label="Total hours rendered"
                     value={`${aggregates.total_hours}h`}
                     tone="success"
                 />
             </div>
             <DataTableCardField<ApiTask>
+                variant="soft"
+                viewType="table"
+                listHeader={listHeader}
                 apiUrl="/trainee/tasks"
                 apiQueryKey="trainee-tasks-completed"
                 columns={columns}

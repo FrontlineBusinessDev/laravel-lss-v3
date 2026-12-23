@@ -9,7 +9,7 @@ export function InfoSummaryCard({ summary }: { summary: DashboardSummary }) {
     const remaining = Math.max(required - rendered, 0);
 
     return (
-        <div className="rounded-lg border border-neutral-200 bg-white p-4">
+        <div className="rounded-[20px] border border-neutral-200 bg-white shadow-card p-4">
             <h2 className="mb-3 text-sm font-semibold text-ink">
                 Training progress
             </h2>
@@ -24,11 +24,13 @@ export function InfoSummaryCard({ summary }: { summary: DashboardSummary }) {
                 />
                 <div className="grid grid-cols-1 gap-3">
                     <StatCard
+                        variant="tile"
                         label="Batch"
                         value={summary.batch_code ?? '—'}
                         icon={UsersRound}
                     />
                     <StatCard
+                        variant="tile"
                         label="Overall task rating"
                         value={
                             summary.average_rating !== null

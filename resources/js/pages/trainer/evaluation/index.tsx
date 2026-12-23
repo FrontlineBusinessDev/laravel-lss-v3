@@ -27,16 +27,18 @@ export default function TrainerEvaluationOverviewPage() {
     const maxBatch = Math.max(1, ...metrics.answers_by_batch.map((b) => b.answer_count));
 
     return (
-        <TrainerLayout title="Evaluation Overview">
+        <TrainerLayout title="Evaluation Overview" description="Trainer evaluations submitted by your trainees.">
             <div className="flex flex-col gap-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <StatCard
+                        variant="tile"
                         label="Total submissions"
                         value={metrics.total_submissions}
                         icon={ClipboardList}
                         hint="Trainer evaluations from your batches"
                     />
                     <StatCard
+                        variant="tile"
                         label="Average rating"
                         value={metrics.average_score?.toFixed(1) ?? '—'}
                         icon={Star}
@@ -44,14 +46,15 @@ export default function TrainerEvaluationOverviewPage() {
                         hint="Out of 5 stars"
                     />
                     <StatCard
+                        variant="tile"
                         label="Batches with responses"
                         value={metrics.answers_by_batch.length}
                         tone="success"
                     />
                 </div>
 
-                <div className="rounded-lg border border-neutral-200 bg-white p-5">
-                    <h3 className="mb-3 text-sm font-semibold text-ink">
+                <div className="rounded-[20px] border border-neutral-200 bg-white shadow-card p-5">
+                    <h3 className="mb-3 text-base font-bold text-ink">
                         Submissions by batch
                     </h3>
                     {metrics.answers_by_batch.length === 0 ? (
@@ -86,10 +89,11 @@ export default function TrainerEvaluationOverviewPage() {
                 </div>
 
                 <div>
-                    <h2 className="mb-3 text-sm font-semibold text-ink">
+                    <h2 className="mb-3 text-lg font-extrabold tracking-tight text-ink">
                         Evaluation records
                     </h2>
                     <DataTableCardField<TrainerEvaluationRow>
+                        variant="soft"
                         apiUrl="/trainer/evaluation"
                         apiQueryKey="trainer-evaluation-records"
                         columns={trainerEvaluationColumns}

@@ -24,7 +24,7 @@ export function PaymentMethodSelector({ paymentMethods }: Props) {
 
     if (paymentMethods.length === 0) {
         return (
-            <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-neutral-500 shadow-sm">
+            <div className="mb-6 rounded-[20px] border border-neutral-200 bg-white shadow-card p-5 text-sm text-neutral-500 shadow-sm">
                 No active payment methods configured yet. Please check back
                 later or contact the admin team.
             </div>
@@ -40,7 +40,7 @@ export function PaymentMethodSelector({ paymentMethods }: Props) {
     };
 
     return (
-        <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-6 rounded-[20px] border border-neutral-200 bg-white shadow-card p-5 shadow-sm">
             <h2 className="mb-3 text-sm font-semibold text-ink">
                 How to make a payment
             </h2>
@@ -119,7 +119,7 @@ export function PaymentMethodSelector({ paymentMethods }: Props) {
                             href={active.payment_link}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-md bg-brand-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700"
+                            className="inline-flex items-center gap-1.5 rounded-pill bg-brand-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700"
                         >
                             Open Payment Link
                             <ExternalLink className="size-3.5" />

@@ -42,7 +42,7 @@ export default function TasksPrimaryLayout({
                 <div className="shrink-0">{actionNode}</div>
             </div>
             <div
-                className="lss-scrollbar mb-4 flex gap-1 overflow-x-auto border-b border-neutral-200"
+                className="lss-scrollbar mb-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-neutral-200"
                 data-cy="tasks-primary-layout-div-4"
             >
                 {NAV_LINKS.map((link) => {

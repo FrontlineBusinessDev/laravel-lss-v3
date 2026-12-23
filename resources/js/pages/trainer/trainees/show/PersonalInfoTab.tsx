@@ -12,7 +12,7 @@ export default function PersonalInfoTab({
     return (
         <TrainerLayout title="Trainee">
             <TrainerTraineeDetailLayout trainee={trainee}>
-                <div className="grid grid-cols-1 gap-4 rounded-lg border border-neutral-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 rounded-[20px] border border-neutral-200 bg-white shadow-card p-5 sm:grid-cols-2 lg:grid-cols-3">
                     <Field label="First name" value={trainee.first_name} />
                     <Field label="Last name" value={trainee.last_name} />
                     <Field label="Email" value={trainee.email} />

@@ -4,7 +4,7 @@ import type { DashboardTask } from '@/types/modules/dashboard/trainee-dashboard'
 
 export function OngoingTasksCard({ tasks }: { tasks: DashboardTask[] }) {
     return (
-        <div className="rounded-lg border border-neutral-200 bg-white p-4">
+        <div className="rounded-[20px] border border-neutral-200 bg-white shadow-card p-4">
             <div className="mb-3 flex items-center gap-2">
                 <ListChecks size={16} className="text-brand-500" />
                 <h2 className="text-sm font-semibold text-ink">

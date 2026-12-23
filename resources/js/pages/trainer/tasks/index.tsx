@@ -9,6 +9,7 @@ import { SettingsListHeader, TextCell } from '@/components/settings';
 import { TaskPriorityBadge } from '@/components/task/TaskPriorityBadge';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
 import { useToast } from '@/components/Toast';
+import { PILL_PRIMARY } from '@/pages/developer/batches/ui/BatchDetailParts';
 import TrainerLayout from '@/layouts/trainer/TrainerLayout';
 import { apiFetchJson } from '@/lib/apiFetch';
 import { cn } from '@/lib/utils';
@@ -44,6 +45,7 @@ const columns: ColumnDef<ApiTask>[] = [
 
 const listHeader = (
     <SettingsListHeader
+        soft
         grid={customGRID}
         labels={[
             'Status',
@@ -59,6 +61,11 @@ const listHeader = (
         ]}
     />
 );
+
+const TABS = [
+    { id: 'management', label: 'Task Management' },
+    { id: 'daily', label: 'Daily Task Sheet' },
+] as const;
 
 /**
  * Task Management + Daily Task Sheet, scoped to this trainer's assigned
@@ -196,34 +203,28 @@ export default function TrainerTasksPage() {
     };
 
     return (
-        <TrainerLayout title="Tasks">
-            <div className="mb-4 flex items-center justify-between">
-                <div className="flex gap-1 rounded-md border border-neutral-200 bg-neutral-50 p-1 text-sm font-medium">
-                    <button
-                        type="button"
-                        onClick={() => setTab('management')}
-                        className={cn(
-                            'rounded-[5px] px-3 py-1.5 transition-colors',
-                            tab === 'management' ? 'bg-white text-ink shadow-card' : 'text-neutral-500',
-                        )}
-                    >
-                        Task Management
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setTab('daily')}
-                        className={cn(
-                            'rounded-[5px] px-3 py-1.5 transition-colors',
-                            tab === 'daily' ? 'bg-white text-ink shadow-card' : 'text-neutral-500',
-                        )}
-                    >
-                        Daily Task Sheet
-                    </button>
+        <TrainerLayout title="Tasks" description="Daily trainee task assignment and reporting">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200">
+                <div className="flex gap-1">
+                    {TABS.map((item) => (
+                        <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setTab(item.id)}
+                            className={cn(
+                                '-mb-px h-11 border-b-[3px] px-4 text-sm font-bold whitespace-nowrap transition-colors',
+                                tab === item.id ? 'border-brand-500 text-brand-700' : 'border-transparent text-neutral-500 hover:text-ink',
+                            )}
+                        >
+                            {item.label}
+                        </button>
+                    ))}
                 </div>
                 {tab === 'management' && (
                     <Button
                         variant="primary"
                         icon={Plus}
+                        className={`${PILL_PRIMARY} mb-2`}
                         onClick={() => {
                             setEditingTask(null);
                             setAddModalOpen(true);
@@ -237,6 +238,7 @@ export default function TrainerTasksPage() {
             {tab === 'management' ? (
                 <>
                     <DataTableCardField<ApiTask>
+                        variant="soft"
                         apiUrl="/tasks"
                         apiQueryKey="trainer-tasks"
                         columns={columns}
@@ -285,6 +287,7 @@ export default function TrainerTasksPage() {
                             </Button>
                             <Button
                                 variant="primary"
+                                className="rounded-pill font-bold"
                                 onClick={() => void saveRemarks()}
                                 disabled={viewTask?.status === 'locked'}
                             >

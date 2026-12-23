@@ -292,7 +292,7 @@ export default function DailyTaskSheetTab() {
 
     return (
         <div>
-            <div className="no-print mb-3 flex items-start gap-1.5 rounded-lg border border-neutral-200 bg-white p-3 text-[11px] text-neutral-400">
+            <div className="no-print mb-3 flex items-start gap-1.5 rounded-[20px] border border-neutral-200 bg-white shadow-card p-3 text-[11px] text-neutral-400">
                 <Info size={12} className="mt-0.5 shrink-0" />
                 {
                     'Showing completed tasks only. Open or locked tasks aren’t part of the Daily Task Sheet report.'
@@ -305,6 +305,7 @@ export default function DailyTaskSheetTab() {
                 </span>
                 <Button
                     variant="secondary"
+                    className="rounded-pill font-bold"
                     size="sm"
                     icon={Printer}
                     onClick={() => window.print()}
@@ -316,6 +317,7 @@ export default function DailyTaskSheetTab() {
 
             <div className="no-print">
                 <DataTableCardField<ApiDailyTaskRow>
+                    variant="soft"
                     apiUrl="/tasks/daily-task"
                     apiQueryKey="trainer-daily-task-sheet"
                     columns={columns}

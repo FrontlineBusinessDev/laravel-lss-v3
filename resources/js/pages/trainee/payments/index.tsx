@@ -4,6 +4,9 @@ import { AttachmentViewerModal } from '@/components/modal/AttachmentViewerModal'
 import { StatCard } from '@/components/StatCard';
 import DataTableCardField from '@/components/table/DataTableCardField';
 import { formatCell } from '@/components/table/utils';
+import { SettingsListHeader } from '@/components/settings';
+import { GRID as ROW_GRID } from '@/types/reusable/data-table';
+import { cn } from '@/lib/utils';
 import TraineeLayout from '@/layouts/trainee/TraineeLayout';
 import type {
     PaymentMethod,
@@ -14,6 +17,8 @@ import { columns } from '@/types/modules/payments/trainee-payment';
 import type { CardActions } from '@/types/reusable/card';
 import { PaymentMethodSelector } from './PaymentMethodSelector';
 
+const PAYMENT_GRID = 'sm:grid-cols-[1.2fr_1.6fr_1fr_8rem]!';
+
 const currency = (value: string | number) =>
     `₱${Number(value).toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
 
@@ -21,6 +26,14 @@ interface Props {
     summary: TraineePaymentSummary;
     paymentMethods: PaymentMethod[];
 }
+
+const listHeader = (
+    <SettingsListHeader
+        grid={PAYMENT_GRID}
+        labels={columns.map((col) => col.label)}
+        soft
+    />
+);
 
 export default function TraineePaymentsPage({
     summary,
@@ -31,15 +44,21 @@ export default function TraineePaymentsPage({
     const outstanding = Number(summary.outstanding_balance);
 
     const renderRow = (row: TraineePaymentRow, actions: CardActions) => (
-        <tr className="border-b border-slate-100 last:border-0 hover:bg-slate-50/60">
+        <div
+            className={cn(
+                'flex min-h-15 flex-col gap-1 px-4 py-3 hover:bg-brand-50',
+                ROW_GRID,
+                PAYMENT_GRID,
+            )}
+        >
             {columns.map((col) => (
-                <td key={col.key} className="px-4 py-3 text-sm">
+                <div key={col.key} className="min-w-0 text-sm">
                     {col.render
                         ? col.render(row[col.key], row)
                         : formatCell(row[col.key])}
-                </td>
+                </div>
             ))}
-            <td className="px-4 py-3 text-right whitespace-nowrap">
+            <div className="flex justify-end whitespace-nowrap">
                 {row.receipt_view_url ? (
                     <button
                         type="button"
@@ -54,28 +73,32 @@ export default function TraineePaymentsPage({
                         No receipt
                     </span>
                 )}
-            </td>
-        </tr>
+            </div>
+        </div>
     );
 
     return (
-        <TraineeLayout title="Payments">
+        <TraineeLayout title="Payments" description="Your balance and payment history.">
             <div className="mb-6 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
                 <StatCard
+                    variant="tile"
                     label="Total amount due"
                     value={currency(summary.net_amount_required)}
                 />
                 <StatCard
+                    variant="tile"
                     label="Total payment received"
                     value={currency(summary.total_paid)}
                     tone="success"
                 />
                 <StatCard
+                    variant="tile"
                     label="Total discount"
                     value={currency(summary.total_discount_amount)}
                     tone="accent"
                 />
                 <StatCard
+                    variant="tile"
                     label="Outstanding balance"
                     value={currency(outstanding)}
                     tone={outstanding > 0 ? 'warning' : 'default'}
@@ -84,10 +107,13 @@ export default function TraineePaymentsPage({
 
             <PaymentMethodSelector paymentMethods={paymentMethods} />
 
-            <h2 className="mb-3 text-sm font-semibold text-ink">
+            <h2 className="mb-3 text-lg font-extrabold tracking-tight text-ink">
                 Payment transaction history
             </h2>
             <DataTableCardField<TraineePaymentRow>
+                variant="soft"
+                viewType="table"
+                listHeader={listHeader}
                 apiUrl="/trainee/payments"
                 apiQueryKey="trainee-payments-own"
                 columns={columns}

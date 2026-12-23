@@ -42,7 +42,7 @@ export default function TraineeTasksPrimaryLayout({
                 <div className="shrink-0">{actionNode}</div>
             </div>
             <div
-                className="lss-scrollbar mb-4 flex gap-5 overflow-x-auto border-b border-neutral-200 pl-0.5"
+                className="lss-scrollbar mb-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-neutral-200"
                 data-cy="tasks-primary-layout-div-4"
             >
                 {NAV_LINKS.map((link) => {
@@ -55,10 +55,10 @@ export default function TraineeTasksPrimaryLayout({
                             key={link.id}
                             href={link.href}
                             className={cn(
-                                'pb-2.5 text-sm font-medium whitespace-nowrap transition-colors',
+                                '-mb-px flex h-11 items-center border-b-[3px] px-4 text-sm font-bold whitespace-nowrap transition-colors',
                                 isActive
-                                    ? 'border-b-2 border-brand-500 font-semibold text-ink'
-                                    : 'text-neutral-500 hover:text-neutral-700',
+                                    ? 'border-brand-500 text-brand-700'
+                                    : 'border-transparent text-neutral-500 hover:text-ink',
                             )}
                             data-cy="tasks-primary-layout-link-link-href"
                         >

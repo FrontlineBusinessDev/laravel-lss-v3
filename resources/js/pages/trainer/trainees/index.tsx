@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import { Avatar } from '@/components/Avatar';
 import { SettingsListHeader, SettingsRow, TextCell } from '@/components/settings';
-import { StatusBadge } from '@/components/StatusBadge';
+import { BatchStatusPill } from '@/pages/developer/batches/ui/BatchParts';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
 import TrainerLayout from '@/layouts/trainer/TrainerLayout';
 import type { StatusKind } from '@/types/reusable/status-kind';
@@ -12,6 +12,7 @@ const TRAINEE_GRID = 'sm:grid-cols-[1.8fr_2fr_1fr_1.2fr_2.5rem]!';
 
 const listHeader = (
     <SettingsListHeader
+        soft
         grid={TRAINEE_GRID}
         labels={['Full name', 'Email', 'Required hrs', 'Status']}
     />
@@ -41,12 +42,13 @@ export default function TrainerTraineesPage() {
                         router.visit(`/trainer/trainees/${row.id}`);
                     }
                 }}
-                className="cursor-pointer transition-colors hover:bg-neutral-50/70"
+                className="cursor-pointer transition-colors hover:bg-brand-50"
             >
                 <SettingsRow
+                    soft
                     grid={TRAINEE_GRID}
                     isArchived={row.status !== 'active'}
-                    badge={<StatusBadge status={badge} />}
+                    badge={<BatchStatusPill status={badge} />}
                     menu={[]}
                 >
                     <div className="flex items-center gap-2.5 font-medium text-ink">
@@ -68,6 +70,7 @@ export default function TrainerTraineesPage() {
     return (
         <TrainerLayout title="Trainees" description="Trainees across your assigned batches.">
             <DataTableCardField<AppTrainees>
+                variant="soft"
                 apiUrl="/trainer/trainees"
                 apiQueryKey="trainer-trainees"
                 columns={columns}

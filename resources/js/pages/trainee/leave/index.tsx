@@ -2,7 +2,7 @@ import { leaveRequestService } from '@/api-service-layer/leave-request';
 import { Button } from '@/components/Button';
 import { SelectField, TextAreaField, TextField } from '@/components/FormField';
 import { Modal } from '@/components/Modal';
-import { StatusBadge } from '@/components/StatusBadge';
+import { SettingsListHeader } from '@/components/settings';
 import DataTableCardField from '@/components/table/DataTableCardField';
 import { formatCell, tableListInvalidateKeys } from '@/components/table/utils';
 import {
@@ -10,6 +10,10 @@ import {
     emptyFileFieldValue,
 } from '@/hooks/use-file-upload-field';
 import { useToast } from '@/components/Toast';
+import { GRID as ROW_GRID } from '@/types/reusable/data-table';
+import { cn } from '@/lib/utils';
+import { PILL_PRIMARY } from '@/pages/developer/batches/ui/BatchDetailParts';
+import { BatchStatusPill } from '@/pages/developer/batches/ui/BatchParts';
 import TraineeLayout from '@/layouts/trainee/TraineeLayout';
 import type { StatusKind } from '@/types/reusable/status-kind';
 import type { LeaveRequests } from '@/types/modules/leave/leave-requests';
@@ -21,6 +25,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Eye, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { LeaveDetailsModal } from '@/pages/developer/leave/LeaveDetailsModal';
+
+const LEAVE_GRID = 'sm:grid-cols-[0.8fr_1fr_1.6fr_2fr_5rem]!';
 
 const REQUIRED_DOCUMENT_HELP_TEXT =
     'For School-Related Leave, uploading a supporting document is required. The supporting document must be signed or approved by the trainee’s school coordinator or authorized school representative.';
@@ -36,7 +42,7 @@ const columns = traineeColumns.map((col) =>
         ? {
               ...col,
               render: (value: unknown) => (
-                  <StatusBadge
+                  <BatchStatusPill
                       status={STATUS_BADGE[value as string] ?? 'pending'}
                   />
               ),
@@ -61,6 +67,14 @@ const emptyValues: FormValues = {
     return_date: '',
     reason: '',
 };
+
+const listHeader = (
+    <SettingsListHeader
+        grid={LEAVE_GRID}
+        labels={columns.map((col) => col.label)}
+        soft
+    />
+);
 
 export default function TraineeLeavePage() {
     const { showToast } = useToast();
@@ -96,15 +110,21 @@ export default function TraineeLeavePage() {
     );
 
     const renderRow = (row: LeaveRequests, actions: CardActions) => (
-        <tr className="border-b border-slate-100 last:border-0 hover:bg-slate-50/60">
+        <div
+            className={cn(
+                'flex min-h-15 flex-col gap-1 px-4 py-3 hover:bg-brand-50',
+                ROW_GRID,
+                LEAVE_GRID,
+            )}
+        >
             {columns.map((col) => (
-                <td key={col.key} className="px-4 py-3 text-sm">
+                <div key={col.key} className="min-w-0 text-sm">
                     {col.render
                         ? col.render(row[col.key], row)
                         : formatCell(row[col.key])}
-                </td>
+                </div>
             ))}
-            <td className="px-4 py-3 text-right whitespace-nowrap">
+            <div className="flex justify-end whitespace-nowrap">
                 <button
                     type="button"
                     onClick={() => setDetailsTarget(row)}
@@ -123,8 +143,8 @@ export default function TraineeLeavePage() {
                         <Trash2 className="size-4" />
                     </button>
                 )}
-            </td>
-        </tr>
+            </div>
+        </div>
     );
 
     function set<K extends keyof FormValues>(key: K, value: FormValues[K]) {
@@ -177,15 +197,18 @@ export default function TraineeLeavePage() {
     return (
         <TraineeLayout
             title="Leave"
-            description="New leave request"
+            description="File and track your leave requests."
             actionNode={
-                <Button variant="primary" onClick={() => setFormOpen(true)}>
+                <Button variant="primary" className={PILL_PRIMARY} onClick={() => setFormOpen(true)}>
                     <Plus className="mr-1.5 size-4" />
                     New leave request
                 </Button>
             }
         >
             <DataTableCardField<LeaveRequests>
+                variant="soft"
+                viewType="table"
+                listHeader={listHeader}
                 apiUrl="/leave"
                 apiQueryKey="leave-requests-own"
                 columns={columns}
@@ -267,6 +290,7 @@ export default function TraineeLeavePage() {
                 </div>
                 <Button
                     variant="primary"
+                    className="rounded-pill font-bold"
                     onClick={handleSubmit}
                     disabled={submitting}
                 >

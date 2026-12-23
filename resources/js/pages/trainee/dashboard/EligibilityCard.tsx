@@ -66,6 +66,7 @@ export function EligibilityCard({
                 {eligibility.status !== 'eligible' && (
                     <Button
                         variant="secondary"
+                        className="rounded-pill font-bold"
                         size="sm"
                         onClick={() => setOpen(true)}
                     >

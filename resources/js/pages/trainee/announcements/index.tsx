@@ -30,7 +30,7 @@ export default function index() {
 
     return (
         <TraineeLayout title="Announcements" description="Broadcasts to all trainees, your batch, or you specifically.">
-            <div className="rounded-lg border border-neutral-200 bg-white p-4" data-cy="trainee-announcements-div-1">
+            <div className="rounded-[20px] border border-neutral-200 bg-white shadow-card p-4" data-cy="trainee-announcements-div-1">
                 {error && (
                     <p className="mb-3 rounded-md bg-danger-50 px-2.5 py-1.5 text-xs text-danger-700" data-cy="trainee-announcements-p-error">
                         {error}

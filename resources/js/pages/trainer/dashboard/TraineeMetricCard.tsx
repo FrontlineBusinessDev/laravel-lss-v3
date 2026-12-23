@@ -12,6 +12,7 @@ export function TraineeMetricCard() {
 
     return (
         <StatCard
+            variant="tile"
             label="Ongoing Trainees"
             value={data?.ongoing_trainees ?? 0}
             loading={isLoading}

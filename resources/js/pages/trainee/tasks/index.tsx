@@ -1,7 +1,7 @@
 import { Modal } from '@/components/Modal';
 import type { RowMenuAction } from '@/components/RowMenu';
 import { RowMenu } from '@/components/RowMenu';
-import { TextCell } from '@/components/settings';
+import { SettingsListHeader, TextCell } from '@/components/settings';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
 import { TaskPriorityBadge } from '@/components/task/TaskPriorityBadge';
 import { TaskTimer } from '@/components/task/TaskTimer';
@@ -62,6 +62,14 @@ const columns: ColumnDef<ApiTask>[] = [
         sortable: true,
     },
 ];
+
+const listHeader = (
+    <SettingsListHeader
+        grid={GRID}
+        labels={['Status', 'Priority', 'Task', 'Time goal', 'Time spent', 'Batch', 'Date', 'Timer']}
+        soft
+    />
+);
 
 export default function TraineeTasksPage() {
     const { showToast } = useToast();
@@ -163,6 +171,9 @@ export default function TraineeTasksPage() {
     return (
         <TraineeTasksPrimaryLayout data-cy="trainee-tasks-layout">
             <DataTableCardField<ApiTask>
+                variant="soft"
+                viewType="table"
+                listHeader={listHeader}
                 apiUrl="/trainee/tasks"
                 apiQueryKey="trainee-tasks-open"
                 columns={columns}

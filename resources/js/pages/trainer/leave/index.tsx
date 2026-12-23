@@ -1,22 +1,15 @@
-import { CheckCircle2, Eye, XCircle } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { leaveRequestService } from '@/api-service-layer/leave-request';
 import { Modal } from '@/components/Modal';
-import { StatusBadge } from '@/components/StatusBadge';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
 import { useToast } from '@/components/Toast';
-import { formatDate } from '@/lib/date';
+import { PILL_BTN, PILL_SECONDARY } from '@/pages/developer/batches/ui/BatchDetailParts';
+import { LeaveRow, leaveListHeader } from '@/pages/developer/leave/LeaveRow';
 import TrainerLayout from '@/layouts/trainer/TrainerLayout';
 import { LeaveDetailsModal } from '@/pages/developer/leave/LeaveDetailsModal';
-import type { StatusKind } from '@/types/reusable/status-kind';
 import type { LeaveRequests } from '@/types/modules/leave/leave-requests';
 import { columns as baseColumns } from '@/types/modules/leave/leave-requests';
-
-const STATUS_BADGE: Record<string, StatusKind> = {
-    pending: 'pending',
-    approved: 'approved',
-    declined: 'declined',
-};
 
 // Batch column dropped — every row visible here already belongs to one of
 // this trainer's assigned batches (LeaveRequestController::newQuery()).
@@ -80,72 +73,23 @@ export default function TrainerLeavePage() {
         }
     }
 
-    const renderRow = (row: LeaveRequests) => {
-        const badge: StatusKind = STATUS_BADGE[row.status] ?? 'pending';
-        const busy = busyId === row.id;
-
-        return (
-            <div className="group flex items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
-                <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                        <h3 className="truncate text-base font-semibold">
-                            {row.trainee
-                                ? `${row.trainee.first_name} ${row.trainee.last_name}`
-                                : '—'}
-                        </h3>
-                        <StatusBadge status={badge} />
-                    </div>
-                    <dl className="mt-1 space-y-0.5">
-                        <dd className="truncate text-sm">
-                            {row.leave_category?.name ?? '—'}
-                        </dd>
-                        <dd className="truncate text-sm">
-                            {formatDate(row.leave_date)} –{' '}
-                            {formatDate(row.return_date)}
-                        </dd>
-                        <dd className="truncate text-sm">{row.reason}</dd>
-                    </dl>
-                </div>
-                <div className="flex shrink-0 items-center gap-2 pt-0.5">
-                    <button
-                        type="button"
-                        onClick={() => setDetailsTarget(row)}
-                        title="View details"
-                        className="rounded-md p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100"
-                    >
-                        <Eye className="size-4" />
-                    </button>
-                    {row.status === 'pending' && (
-                        <>
-                            <button
-                                type="button"
-                                onClick={() => void approve(row)}
-                                disabled={busy}
-                                title="Approve"
-                                className="rounded-md p-1.5 text-emerald-600 transition-colors hover:bg-emerald-50"
-                            >
-                                <CheckCircle2 className="size-4" />
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setDeclineTarget(row)}
-                                disabled={busy}
-                                title="Decline"
-                                className="rounded-md p-1.5 text-rose-600 transition-colors hover:bg-rose-50"
-                            >
-                                <XCircle className="size-4" />
-                            </button>
-                        </>
-                    )}
-                </div>
-            </div>
-        );
-    };
+    const renderRow = (row: LeaveRequests) => (
+        <LeaveRow
+            row={row}
+            busy={busyId === row.id}
+            menu={[{ label: 'View details', icon: Eye, onClick: () => setDetailsTarget(row) }]}
+            onApprove={approve}
+            onDecline={setDeclineTarget}
+        />
+    );
 
     return (
         <TrainerLayout title="Leave" description="Review, approve, or decline leave requests from your assigned batches.">
 
             <DataTableCardField<LeaveRequests>
+                variant="soft"
+                viewType="table"
+                listHeader={leaveListHeader}
                 apiUrl="/leave"
                 apiQueryKey="trainer-leave-requests"
                 columns={columns}
@@ -156,6 +100,7 @@ export default function TrainerLeavePage() {
             />
 
             <Modal
+                variant="soft"
                 open={declineTarget !== null}
                 onClose={() => !busyId && setDeclineTarget(null)}
                 title="Decline leave request"
@@ -182,7 +127,7 @@ export default function TrainerLeavePage() {
                         type="button"
                         onClick={() => setDeclineTarget(null)}
                         disabled={busyId !== null}
-                        className="rounded-md border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60"
+                        className={PILL_SECONDARY}
                     >
                         Cancel
                     </button>
@@ -190,7 +135,7 @@ export default function TrainerLeavePage() {
                         type="button"
                         onClick={() => void confirmDecline()}
                         disabled={busyId !== null}
-                        className="rounded-md bg-danger-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-danger-600/90 disabled:opacity-60"
+                        className={`${PILL_BTN} bg-danger-600 font-bold text-white hover:bg-danger-600/90`}
                     >
                         {busyId !== null ? 'Declining…' : 'Decline'}
                     </button>

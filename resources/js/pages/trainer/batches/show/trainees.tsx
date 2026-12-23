@@ -3,7 +3,7 @@ import { ArrowLeft, Briefcase, GraduationCap, Hash, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { SettingsListHeader, TextCell } from '@/components/settings';
-import { StatusBadge } from '@/components/StatusBadge';
+import { BatchStatusPill } from '@/pages/developer/batches/ui/BatchParts';
 import { DataTableCardField } from '@/components/table/DataTableCardField';
 import TrainerLayout from '@/layouts/trainer/TrainerLayout';
 import { cn } from '@/lib/utils';
@@ -36,7 +36,7 @@ function SummaryCard({
     children: ReactNode;
 }) {
     return (
-        <div className="rounded-lg border border-neutral-200 bg-white p-3.5">
+        <div className="rounded-[20px] border border-neutral-200 bg-white shadow-card p-3.5">
             <div className="mb-1 flex items-center gap-1.5 text-xs text-neutral-500">
                 <Icon size={13} /> {label}
             </div>
@@ -57,6 +57,7 @@ export default function TrainerBatchTraineesPage({ record }: Props) {
 
     const listHeader = (
         <SettingsListHeader
+            soft
             grid={TRAINEE_GRID}
             labels={['Trainee', 'School', 'Required hrs', 'Status']}
         />
@@ -86,7 +87,7 @@ export default function TrainerBatchTraineesPage({ record }: Props) {
                 </div>
                 <TextCell muted>{row.school?.school_name ?? '—'}</TextCell>
                 <TextCell muted>{row.required_hours ?? '—'} hrs</TextCell>
-                <StatusBadge status={rowBadge} />
+                <BatchStatusPill status={rowBadge} />
                 <div />
             </div>
         );
@@ -107,7 +108,7 @@ export default function TrainerBatchTraineesPage({ record }: Props) {
                     <span className="font-mono text-lg font-semibold text-ink">
                         {record.batch_code}
                     </span>
-                    <StatusBadge status={badge} />
+                    <BatchStatusPill status={badge} />
                 </div>
                 <p className="text-xs text-neutral-500">
                     {record.academic_program_type?.name ?? '—'} ·{' '}
@@ -139,6 +140,7 @@ export default function TrainerBatchTraineesPage({ record }: Props) {
             </div>
 
             <DataTableCardField<TraineeRow>
+                variant="soft"
                 apiUrl={`/trainer/batches/${record.id}/trainees`}
                 apiQueryKey={['trainer-batch-trainees', String(record.id)]}
                 columns={columns}

@@ -4,7 +4,7 @@ import type { DashboardOnLeave } from '@/types/modules/dashboard/trainee-dashboa
 
 export function OnLeaveCard({ onLeave }: { onLeave: DashboardOnLeave[] }) {
     return (
-        <div className="rounded-lg border border-neutral-200 bg-white p-4">
+        <div className="rounded-[20px] border border-neutral-200 bg-white shadow-card p-4">
             <div className="mb-3 flex items-center gap-2">
                 <CalendarOff size={16} className="text-brand-500" />
                 <h2 className="text-sm font-semibold text-ink">

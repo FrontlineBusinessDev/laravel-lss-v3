@@ -97,7 +97,7 @@ export function SelfAssessmentCard() {
 
     return (
         <>
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-neutral-200 bg-white shadow-card p-4">
                 <div className="flex items-center gap-2.5">
                     {state?.submitted ? (
                         <CheckCircle2 size={18} className="text-success-600" />
