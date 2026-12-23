@@ -20,7 +20,7 @@ function giveDocument(int $traineeId, string $type): void
     ]);
 }
 
-test('reminder emails the trainee only the documents still missing', function () {
+test('reminder emails the trainee only the required documents still missing', function () {
     $trainee = makeTrainee(['status' => 'active']);
     giveDocument($trainee->id, 'resume');
     giveDocument($trainee->id, 'moa');
@@ -28,20 +28,26 @@ test('reminder emails the trainee only the documents still missing', function ()
     $this->actingAs(userWithRole('admin'))
         ->postJson(route('documents.checklist.remind', $trainee->id))
         ->assertOk()
-        ->assertJsonPath('data.missing', ['Endorsement Letter', 'Liability Waiver', 'Scanned Evaluations']);
+        ->assertJsonPath('data.missing', ['Liability Waiver', 'Scanned Evaluations']);
 
     Mail::assertQueued(MissingDocumentsReminderMail::class, fn ($mail) => $mail->hasTo($trainee->email)
-        && $mail->missing === ['Endorsement Letter', 'Liability Waiver', 'Scanned Evaluations']);
+        && $mail->missing === ['Liability Waiver', 'Scanned Evaluations']);
 });
 
-test('reminder is refused when the trainee has every required document', function () {
+test('reminder is refused when only the optional endorsement letter is missing', function () {
     $trainee = makeTrainee(['status' => 'active']);
 
-    foreach (['resume', 'endorsement-letter', 'moa', 'liability-waiver', 'scanned-evaluations'] as $type) {
+    foreach (['resume', 'moa', 'liability-waiver', 'scanned-evaluations'] as $type) {
         giveDocument($trainee->id, $type);
     }
 
-    $this->actingAs(userWithRole('admin'))
+    $admin = userWithRole('admin');
+
+    $this->actingAs($admin)
+        ->getJson(route('documents.checklist'))
+        ->assertJsonPath('data.rows.0.canRemind', false);
+
+    $this->actingAs($admin)
         ->postJson(route('documents.checklist.remind', $trainee->id))
         ->assertStatus(422);
 

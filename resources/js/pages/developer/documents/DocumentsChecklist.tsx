@@ -80,7 +80,7 @@ export function DocumentsChecklist() {
                                     <span className="text-xs font-semibold text-neutral-500">{r.count}/{types.length} documents</span>
                                 </span>
                                 <span className="flex justify-end">
-                                    {r.count < types.length && (
+                                    {r.canRemind && (
                                         <button type="button" disabled={remind.isPending} onClick={() => remind.mutate({ id: r.id, name: r.name })} aria-label={`Send reminder to ${r.name}`} className="inline-flex h-9 items-center rounded-pill border border-neutral-200 bg-white px-3.5 text-[13px] font-bold whitespace-nowrap text-brand-600 transition-colors hover:bg-brand-50 disabled:opacity-60">
                                             Send reminder
                                         </button>

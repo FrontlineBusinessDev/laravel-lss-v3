@@ -6,7 +6,7 @@ Hi {{ $trainee->first_name }}, we are still missing the following documents on y
 - {{ $name }}
 @endforeach
 
-Log in to the Trainee Portal and open the Documents tab to upload them.
+Log in to the Trainee Portal, open My Info, then go to the Documents tab to upload them.
 
 --
 Learning Solutions

@@ -7,6 +7,7 @@ use App\Mail\MissingDocumentsReminderMail;
 use App\Models\Notification;
 use App\Models\TraineeDocument;
 use App\Models\Trainees;
+use App\Support\RequiredDocumentTypes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -66,6 +67,7 @@ class DocumentsOverviewController extends BaseController
                 'batch' => $t->batch?->batch_code,
                 'types' => $types->all(),
                 'count' => $types->count(),
+                'canRemind' => array_diff(RequiredDocumentTypes::TYPES, $types->all()) !== [],
             ];
         });
 
@@ -96,7 +98,7 @@ class DocumentsOverviewController extends BaseController
     {
         $trainee = Trainees::query()->where('status', 'active')
             ->with('documents:id,trainee_id,document_type')->findOrFail($id);
-        $missing = array_values(array_diff(self::TYPES, $trainee->documents->pluck('document_type')->all()));
+        $missing = array_values(array_diff(RequiredDocumentTypes::TYPES, $trainee->documents->pluck('document_type')->all()));
 
         if ($missing === []) {
             return $this->sendError('This trainee already has every required document.', [], 422);

@@ -22,6 +22,8 @@ export interface ChecklistRow {
     batch: string | null;
     types: string[];
     count: number;
+    /** A required (non-optional) document is still missing. */
+    canRemind: boolean;
 }
 
 export interface Checklist {

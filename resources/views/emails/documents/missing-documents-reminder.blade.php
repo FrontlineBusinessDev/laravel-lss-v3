@@ -15,5 +15,5 @@
                 @endforeach
             </ul>
 
-            <p style="font-family:'Plus Jakarta Sans',Arial,sans-serif; font-size:13px; line-height:1.6; color:#9099a3; margin:0;">Log in to the Trainee Portal and open the Documents tab to upload them.</p>
+            <p style="font-family:'Plus Jakarta Sans',Arial,sans-serif; font-size:13px; line-height:1.6; color:#9099a3; margin:0;">Log in to the Trainee Portal, open My Info, then go to the Documents tab to upload them.</p>
 @endsection
